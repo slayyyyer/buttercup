@@ -91,16 +91,16 @@ jobs:
             exit 1
           }
 
-          brew tap-new slayyyyer/buffy-ci >/dev/null 2>tap.err || die "tap-new: $(tr '\n' '|' < tap.err | tail -c 400)"
-          tap="$(brew --repository slayyyyer/buffy-ci)" || die "could not resolve the tap path"
+          brew tap-new slayyyyer/buttercup-ci >/dev/null 2>tap.err || die "tap-new: $(tr '\n' '|' < tap.err | tail -c 400)"
+          tap="$(brew --repository slayyyyer/buttercup-ci)" || die "could not resolve the tap path"
           # tap-new only scaffolds Formula/, so Casks/ has to exist before the copy.
           mkdir -p "$tap/Casks" || die "could not create $tap/Casks"
-          cp Casks/buffy.rb "$tap/Casks/buffy.rb" || die "could not copy the cask into $tap"
+          cp Casks/buttercup.rb "$tap/Casks/buttercup.rb" || die "could not copy the cask into $tap"
           # Homebrew will not load a cask from an untrusted third-party tap.
-          brew trust slayyyyer/buffy-ci >trust.out 2>trust.err || die "brew trust: $(tr '\n' '|' < trust.err | tail -c 400)"
-          brew info --cask slayyyyer/buffy-ci/buffy >info.out 2>info.err || die "brew info: $(tr '\n' '|' < info.err | tail -c 400)"
+          brew trust slayyyyer/buttercup-ci >trust.out 2>trust.err || die "brew trust: $(tr '\n' '|' < trust.err | tail -c 400)"
+          brew info --cask slayyyyer/buttercup-ci/buttercup >info.out 2>info.err || die "brew info: $(tr '\n' '|' < info.err | tail -c 400)"
           cat info.out
 
       - name: Check the cask style
         shell: bash
-        run: brew style Casks/buffy.rb
+        run: brew style Casks/buttercup.rb

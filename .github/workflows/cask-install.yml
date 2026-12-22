@@ -1,18 +1,21 @@
 name: Cask install
 
 # The other workflows prove the cask parses. This one downloads the release dmg,
-# installs it the way a user would, and checks what actually landed. It costs a
-# ~120 MB download and a macOS runner, so it runs only when the cask changes.
+# installs it the way a user would, and checks what actually landed. Then it does
+# the same as somebody who still has the cask under her old name. It costs two
+# ~120 MB downloads and a macOS runner, so it runs only when the cask changes.
 
 on:
   workflow_dispatch:
   push:
     paths:
       - "Casks/**"
+      - "cask_renames.json"
       - ".github/workflows/cask-install.yml"
   pull_request:
     paths:
       - "Casks/**"
+      - "cask_renames.json"
       - ".github/workflows/cask-install.yml"
 
 permissions:
@@ -39,29 +42,31 @@ jobs:
         # tested rather than whatever is already on main.
         run: |
           set -euo pipefail
-          brew tap-new slayyyyer/buffy-ci >/dev/null
-          tap="$(brew --repository slayyyyer/buffy-ci)"
+          brew tap-new slayyyyer/buttercup-ci >/dev/null
+          tap="$(brew --repository slayyyyer/buttercup-ci)"
           mkdir -p "$tap/Casks"
-          cp Casks/buffy.rb "$tap/Casks/buffy.rb"
-          brew trust slayyyyer/buffy-ci
+          cp Casks/buttercup.rb "$tap/Casks/buttercup.rb"
+          brew trust slayyyyer/buttercup-ci
           # brew verifies sha256 itself before unpacking, so a mismatch fails here.
-          brew install --cask slayyyyer/buffy-ci/buffy
+          brew install --cask slayyyyer/buttercup-ci/buttercup
 
-      - name: Confirm Buffy.app landed
+      - name: Confirm the app landed
         shell: bash
         run: |
           set -euo pipefail
 
           die() { echo "::error title=Install check failed::$1"; exit 1; }
 
-          app="/Applications/Buffy.app"
+          # The cask says what the app is called.
+          name="$(sed -nE 's/^ *app "(.+)\.app"$/\1/p' Casks/buttercup.rb)"
+          app="/Applications/$name.app"
           [ -d "$app" ] || die "$app is missing after the install"
-          [ -x "$app/Contents/MacOS/Buffy" ] || die "the app bundle has no Buffy executable"
+          [ -x "$app/Contents/MacOS/$name" ] || die "the app bundle has no $name executable"
 
           expected="$(node -p "require('./package.json').version")"
           installed="$(plutil -extract CFBundleShortVersionString raw "$app/Contents/Info.plist")"
           [ "$installed" = "$expected" ] || die "installed $installed, expected $expected"
-          echo "installed Buffy $installed"
+          echo "installed $name $installed"
 
       - name: Confirm the downloaded dmg matches its published hash
         shell: bash
@@ -71,13 +76,13 @@ jobs:
           die() { echo "::error title=Checksum check failed::$1"; exit 1; }
 
           case "$(uname -m)" in
-            arm64)  key="arm";   slug="mac-arm64" ;;
-            x86_64) key="intel"; slug="mac-x64" ;;
+            arm64)  key="arm";   arch="arm64" ;;
+            x86_64) key="intel"; arch="x64" ;;
             *) die "unexpected architecture $(uname -m)" ;;
           esac
 
           version="$(node -p "require('./package.json').version")"
-          url="https://github.com/slayyyyer/buttercup/releases/download/v${version}/Buffy-${version}-${slug}.dmg"
+          url="$(sed -nE 's/^ *url "(.+)"$/\1/p' Casks/buttercup.rb | sed "s/#{version}/$version/g; s/#{arch}/$arch/g")"
 
           # Homebrew verifies sha256 before installing, so the install above is
           # already a match. This re-derives the checksum from the bytes on disk,
@@ -88,14 +93,14 @@ jobs:
             echo "using Homebrew's download: $dmg"
           else
             echo "no dmg under $(brew --cache); fetching $url"
-            dmg="$(mktemp -t buffy).dmg"
+            dmg="$(mktemp -t buttercup).dmg"
             curl -fL --retry 3 -o "$dmg" "$url" || die "could not download $url"
           fi
 
           actual="$(shasum -a 256 "$dmg" | awk '{print $1}')"
 
           # The cask's own value for this architecture.
-          cask_hash="$(grep -oE "${key}: *\"[0-9a-f]{64}\"" Casks/buffy.rb | grep -oE "[0-9a-f]{64}" || true)"
+          cask_hash="$(grep -oE "${key}: *\"[0-9a-f]{64}\"" Casks/buttercup.rb | grep -oE "[0-9a-f]{64}" || true)"
           [ -n "$cask_hash" ] || die "could not read the $key hash out of the cask"
 
           published="$(curl -fsSL "${url}.sha256" | awk '{print $1}')"
@@ -106,5 +111,46 @@ jobs:
 
       - name: Uninstall, since a zap leaves user data
         shell: bash
-        continue-on-error: true
-        run: brew uninstall --cask slayyyyer/buffy-ci/buffy
+        run: |
+          set -euo pipefail
+          brew uninstall --cask slayyyyer/buttercup-ci/buttercup
+          brew untap slayyyyer/buttercup-ci
+
+      - name: Update from the cask that had her old name
+        shell: bash
+        # Up to 5.0.0 the cask was `buffy`, and `cask_renames.json` is what brings
+        # those copies along. The one in the tag of 5.0.0 still installs 4.0.0, so
+        # this is a real update. It can leave once nobody has the old cask any more.
+        run: |
+          set -euo pipefail
+
+          die() { echo "::error title=Update check failed::$1"; exit 1; }
+
+          tap="$RUNNER_TEMP/tap"
+          commit() { git -C "$tap" add -A && git -C "$tap" -c user.name=ci -c user.email=ci@example.invalid commit -qm "$1"; }
+
+          git fetch -q --depth 1 origin tag v5.0.0
+          git init -q "$tap"
+          mkdir "$tap/Casks"
+          git show v5.0.0:Casks/buffy.rb > "$tap/Casks/buffy.rb"
+          commit "Her old name"
+          brew tap slayyyyer/buttercup-ci "$tap"
+          brew trust slayyyyer/buttercup-ci
+          brew install --cask slayyyyer/buttercup-ci/buffy
+          [ -d /Applications/Buffy.app ] || die "the old cask did not install Buffy.app"
+
+          rm "$tap/Casks/buffy.rb"
+          cp Casks/buttercup.rb "$tap/Casks/"
+          cp cask_renames.json "$tap/"
+          commit "Her new name"
+          brew update
+          brew upgrade --cask buffy
+
+          brew list --cask --versions
+          expected="$(node -p "require('./package.json').version")"
+          brew list --cask --versions | grep -qx "buttercup $expected" || die "Homebrew does not list buttercup $expected"
+          name="$(sed -nE 's/^ *app "(.+)\.app"$/\1/p' Casks/buttercup.rb)"
+          installed="$(plutil -extract CFBundleShortVersionString raw "/Applications/$name.app/Contents/Info.plist")"
+          [ "$installed" = "$expected" ] || die "$name.app is $installed, expected $expected"
+          [ "$name" = Buffy ] || [ ! -e /Applications/Buffy.app ] || die "Buffy.app is still there"
+          echo "4.0.0 became $name $installed"

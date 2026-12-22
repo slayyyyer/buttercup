@@ -1,21 +1,21 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import { COMPACT, FRAME, FULL, buffy, loadCharacters, paint } from './helpers/characters.js';
+import { COMPACT, FRAME, FULL, buttercup, loadCharacters, paint } from './helpers/characters.js';
 import { loadClassic } from './helpers/classic.js';
 import { recordingContext } from './helpers/recording-context.js';
 
 const { characters } = loadCharacters();
 const { effectPlacements, drawStateEffects } = characters;
-await Promise.all(Object.keys(buffy.wardrobe).map((outfit) => characters.preload('buffy', { outfit })));
+await Promise.all(Object.keys(buttercup.wardrobe).map((outfit) => characters.preload('buttercup', { outfit })));
 
 // Her manifest's boxes in a frame `k` times as big as at window scale 1.
 function placedAt(k) {
-  const scale = (k * FRAME.height) / buffy.size.height;
+  const scale = (k * FRAME.height) / buttercup.size.height;
   const box = ({ x, y, width = 0, height = 0 }) => ({ cx: x * scale, cy: y * scale, width: width * scale, height: height * scale });
   return effectPlacements(
     { x: 0, y: 0, width: k * FRAME.width, height: k * FRAME.height },
-    { head: box(buffy.headBox), tap: box(buffy.tap), paint: box(buffy.paint) },
+    { head: box(buttercup.headBox), tap: box(buttercup.tap), paint: box(buttercup.paint) },
   );
 }
 
@@ -67,8 +67,8 @@ function effectsAt(mood, now, reducedMotion = false) {
 }
 
 test('no effect ever covers her face', () => {
-  const scale = FRAME.height / buffy.size.height;
-  const face = Object.fromEntries(Object.entries(buffy.face).map(([key, value]) => [key, value * scale]));
+  const scale = FRAME.height / buttercup.size.height;
+  const face = Object.fromEntries(Object.entries(buttercup.face).map(([key, value]) => [key, value * scale]));
   for (const [name, mood] of Object.entries(MOODS)) {
     // The paint she squeezes hops up past her chin, and no further than her mouth.
     const bottom = name === 'compacting' ? face.y + face.height * 0.2 : face.y + face.height / 2;
@@ -94,9 +94,9 @@ test('no effect is cut off by the side of her window', () => {
 
 test('confetti falls past both sides of her, from above her head to below her chin', () => {
   const drawn = TIMES.flatMap((now) => effectsAt(MOODS.celebration, now));
-  const scale = FRAME.height / buffy.size.height;
-  const head = { left: (buffy.headBox.x - buffy.headBox.width / 2) * scale, right: (buffy.headBox.x + buffy.headBox.width / 2) * scale };
-  const chin = (buffy.face.y + buffy.face.height / 2) * scale;
+  const scale = FRAME.height / buttercup.size.height;
+  const head = { left: (buttercup.headBox.x - buttercup.headBox.width / 2) * scale, right: (buttercup.headBox.x + buttercup.headBox.width / 2) * scale };
+  const chin = (buttercup.face.y + buttercup.face.height / 2) * scale;
   for (const side of [drawn.filter(({ x }) => x < head.left), drawn.filter(({ x }) => x > head.right)]) {
     assert.ok(side.some(({ y }) => y < 0.1 * FRAME.height) && side.some(({ y }) => y > chin));
   }
@@ -118,8 +118,8 @@ test('the needs-you ring goes round her head, behind her', () => {
   const ring = calls.findIndex(isRing);
   assert.ok(ring >= 0 && ring < calls.findIndex(({ name }) => name === 'drawImage'));
   const { ring: { cx, cy, rx, ry } } = placedAt(1);
-  const { x, y, width, height } = buffy.headBox;
-  const scale = FRAME.height / buffy.size.height;
+  const { x, y, width, height } = buttercup.headBox;
+  const scale = FRAME.height / buttercup.size.height;
   for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) {
     const edge = [(x + (dx * width) / 2) * scale, (y + (dy * height) / 2) * scale];
     assert.ok(((edge[0] - cx) / rx) ** 2 + ((edge[1] - cy) / ry) ** 2 < 1, 'the ring has her head inside it');
@@ -143,7 +143,7 @@ test('compact shows the needs-you ring and its badge whole, and no other effect'
 });
 
 test('her thought bubble has a picture of its own for each thing she does', () => {
-  const { HOBBIES } = loadClassic(new URL('../overlay/hobbies.js', import.meta.url)).BuffyHobbies;
+  const { HOBBIES } = loadClassic(new URL('../overlay/hobbies.js', import.meta.url)).ButtercupHobbies;
   const thought = (options) => paint(characters, { look: { outfit: 'studio' }, ...options }).find(({ name }) => name === 'fillText')?.args[0];
   const moods = [{ state: 'thinking' }, { state: 'working' }, { state: 'done' }, { state: 'sleepy' }, ...HOBBIES.map((hobby) => ({ hobby }))];
   const pictures = moods.map((mood) => thought({ ...mood, thoughtBubbles: 'emoji' }));

@@ -66,7 +66,7 @@ async function run(args) {
   await win.loadURL(pathToFileURL(path.join(__dirname, 'sheet.html')).href + query);
   const wc = win.webContents;
   const { manifest, expressions } = await wc.executeJavaScript(
-    '({ manifest: BUFFY_MANIFEST, expressions: BuffyPixelFace.EXPRESSIONS })',
+    '({ manifest: BUTTERCUP_MANIFEST, expressions: ButtercupPixelFace.EXPRESSIONS })',
   );
 
   if (args.icon) {

@@ -1,4 +1,4 @@
-/* global window, document, performance, requestAnimationFrame, Blob, Image, URL, BuffyCharacters, BuffyPixelFace */
+/* global window, document, performance, requestAnimationFrame, Blob, Image, URL, ButtercupCharacters, ButtercupPixelFace */
 // In-page drawing for the review sheets and the frame-cost probe. Uses the real renderer.
 (function sheetPage() {
   'use strict';
@@ -8,12 +8,12 @@
 
   function drawCell(ctx, cell) {
     if (cell.view) ctx.translate(-cell.view.x, -cell.view.y);
-    BuffyCharacters.draw(ctx, cell.options);
+    ButtercupCharacters.draw(ctx, cell.options);
   }
 
   // Draws the labelled grid on one canvas and resolves to its size in pixels.
   window.renderSheet = async function renderSheet(cells, { columns = 5, scale = 1 } = {}) {
-    for (const cell of cells) await BuffyCharacters.preload('buffy', cell.options.look);
+    for (const cell of cells) await ButtercupCharacters.preload('buttercup', cell.options.look);
     const cols = Math.max(1, Math.min(columns, cells.length || 1));
     const rows = Math.ceil(cells.length / cols) || 1;
     const colWidths = new Array(cols).fill(120);
@@ -77,7 +77,7 @@
 
   // Draws a cell on her icon's tile, rosy with a white edge, and resolves to its PNG.
   window.renderIcon = async function renderIcon(cell) {
-    await BuffyCharacters.preload('buffy', cell.options.look);
+    await ButtercupCharacters.preload('buttercup', cell.options.look);
     const canvas = document.createElement('canvas');
     const side = cell.width;
     canvas.width = side;
@@ -102,14 +102,14 @@
   // Draws a cell over nothing and resolves to its WebP: all of it, or the
   // `crop` of it. `blink` closes her eyes.
   window.renderPicture = async function renderPicture(cell) {
-    await BuffyCharacters.preload('buffy', cell.options.look);
+    await ButtercupCharacters.preload('buttercup', cell.options.look);
     const whole = canvasOf(cell.width, cell.height);
-    const { draw } = BuffyPixelFace;
-    if (cell.blink) BuffyPixelFace.draw = (ctx, face) => draw(ctx, { ...face, blink: true });
+    const { draw } = ButtercupPixelFace;
+    if (cell.blink) ButtercupPixelFace.draw = (ctx, face) => draw(ctx, { ...face, blink: true });
     try {
       drawCell(whole.getContext('2d'), cell);
     } finally {
-      BuffyPixelFace.draw = draw;
+      ButtercupPixelFace.draw = draw;
     }
     const { x, y, width, height } = cell.crop ?? { x: 0, y: 0, ...cell };
     const canvas = canvasOf(width, height);
@@ -130,7 +130,7 @@
 
   // Animates one cell for `seconds` with the real clock, timing each draw.
   window.runPerf = async function runPerf(cell, seconds) {
-    await BuffyCharacters.preload('buffy', cell.options.look);
+    await ButtercupCharacters.preload('buttercup', cell.options.look);
     const canvas = document.createElement('canvas');
     canvas.width = cell.width;
     canvas.height = cell.height;

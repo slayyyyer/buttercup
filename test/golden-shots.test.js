@@ -33,8 +33,8 @@ const HOMES = {
     edit: (prefs) => {
       const look = { outfit: 'blue-princess', theme: 'plum', bow: 'none', hat: 'tiara', glasses: 'none', wand: 'none' };
       const clothing = { outfit: true, bow: true, hat: true, glasses: true, wand: true };
-      Object.assign(prefs.characters.buffy, { look, clothing });
-      prefs.characters.mochi = { ...prefs.characters.buffy, look: { ...look, outfit: 'classic' } };
+      const buffy = { ...prefs.characters.buttercup, look, clothing };
+      prefs.characters = { buffy, mochi: { ...buffy, look: { ...look, outfit: 'classic' } } };
       prefs.companion.characterId = 'mochi';
     },
   },
@@ -59,7 +59,7 @@ async function seedHome(home, edit) {
 }
 
 async function shoot({ port, edit }) {
-  const workspace = await fs.mkdtemp(path.join(os.tmpdir(), 'buffy-golden-'));
+  const workspace = await fs.mkdtemp(path.join(os.tmpdir(), 'buttercup-golden-'));
   const home = path.join(workspace, 'home');
   const shot = path.join(workspace, 'compact.png');
   try {
@@ -77,7 +77,7 @@ async function shoot({ port, edit }) {
         '--shot-exit',
       ],
       {
-        env: { ...process.env, BUFFY_HOME: home, BUFFY_PORT: port },
+        env: { ...process.env, BUTTERCUP_HOME: home, BUTTERCUP_PORT: port },
         timeout: 60_000,
         windowsHide: true,
       },
@@ -113,7 +113,7 @@ test('golden shots keep her compact frame in place, after a new install and an u
 
       const result = compare(golden, image);
       if (result.blockRatio <= MAX_BLOCK_RATIO) return;
-      const artifact = path.join(os.tmpdir(), `buffy-golden-${name.replace(/\W+/g, '-')}-diff.png`);
+      const artifact = path.join(os.tmpdir(), `buttercup-golden-${name.replace(/\W+/g, '-')}-diff.png`);
       await fs.writeFile(artifact, encode(result.mask));
       assert.fail(
         `She no longer matches her golden: ${result.blockDiffering} of ${result.blockTotal} blocks differ (${(result.blockRatio * 100).toFixed(2)}%), ` +

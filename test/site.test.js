@@ -3,10 +3,10 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
 
-import { buffy, manifest } from './helpers/characters.js';
-import { LETTERS, font, nameSvg } from '../scripts/buffy-art/lettering.mjs';
-import { scenery } from '../scripts/buffy-art/scenery.mjs';
-import { siteCells } from '../scripts/buffy-art/sheets.mjs';
+import { buttercup, manifest } from './helpers/characters.js';
+import { LETTERS, font, nameSvg } from '../scripts/buttercup-art/lettering.mjs';
+import { scenery } from '../scripts/buttercup-art/scenery.mjs';
+import { siteCells } from '../scripts/buttercup-art/sheets.mjs';
 
 const { CATALOG, isLookAvailable } = createRequire(import.meta.url)('../overlay/catalog.cjs');
 const ROOT = new URL('../', import.meta.url);
@@ -80,14 +80,14 @@ test('the website has every picture npm run art:site draws, at the size it draws
   const cells = siteCells(manifest);
   for (const { file, width, height, crop, options } of cells) {
     assert.deepEqual(sizeOf(read(`docs/${file}`)), crop ? [crop.width, crop.height] : [width, height], file);
-    assert.equal(isLookAvailable(options.look, 'buffy'), true, file);
-    assert.ok(options.poseOverride === undefined || buffy.supportedPoses.includes(options.poseOverride), file);
+    assert.equal(isLookAvailable(options.look, 'buttercup'), true, file);
+    assert.ok(options.poseOverride === undefined || buttercup.supportedPoses.includes(options.poseOverride), file);
   }
   for (const [name, { width, height }] of Object.entries(scenery())) assert.deepEqual(sizeOf(read(`docs/art/${name}.webp`)), [width * 2, height * 2], name);
   // Whatever she wears, the page finds a picture for every pose it shows.
   const drawn = new Set(cells.map(({ file }) => file));
   const shown = [...tagsOf(page, 'img').map((img) => img['data-pose']).filter(Boolean), ...[...script.matchAll(/pose: '(\w+)'/g)].map(([, pose]) => pose), 'typingRight'];
-  for (const outfit of Object.keys(buffy.wardrobe)) for (const pose of shown) assert.ok(drawn.has(`poses/${outfit}/${pose}.webp`), `${pose} in ${outfit}`);
+  for (const outfit of Object.keys(buttercup.wardrobe)) for (const pose of shown) assert.ok(drawn.has(`poses/${outfit}/${pose}.webp`), `${pose} in ${outfit}`);
 });
 
 test('her name, the letters of the headings and her colors are the ones the art and the app have now', () => {
@@ -119,14 +119,23 @@ test('every picture in the README is there', () => {
   for (const { src } of pictures) assert.ok(read(src).length > 0, src);
 });
 
+test('the download links in the README and on the website are the files of the latest release', () => {
+  const { version } = JSON.parse(text('package.json'));
+  // The files of 5.0.0 still had her old name.
+  const name = version === '5.0.0' ? 'Buffy' : text('electron-builder.yml').match(/^productName: (\S+)/m)[1];
+  const files = ['linux-x86_64.AppImage', 'mac-arm64.dmg', 'mac-x64.dmg', 'win-x64.exe'].map((kind) => `v${version}/${name}-${version}-${kind}`);
+  const linked = (file) => [...new Set([...text(file).matchAll(/\/releases\/download\/([^)"\s]+)/g)].map(([, link]) => link))].sort();
+  assert.deepEqual(linked('README.md'), files.flatMap((file) => [file, `${file}.sha256`]));
+  assert.deepEqual(linked('docs/index.html'), files);
+});
+
 // GitHub forwards the project's old address to a new one, but not the website's.
 test('every link to the project and to its website uses the address in package.json', () => {
   const [, owner, repo] = JSON.parse(text('package.json')).repository.url.match(/github\.com\/([\w-]+)\/([\w-]+)\.git$/);
-  const files = ['README.md', 'CHANGELOG.md', 'RELEASING.md', 'packaging/README.md', 'docs/index.html', 'Casks/buffy.rb', 'overlay/main.cjs', 'overlay/settings.js',
-    'scripts/bump-cask.js', 'scripts/check-cask.js', '.github/workflows/cask-install.yml'];
+  const files = ['README.md', 'CHANGELOG.md', 'RELEASING.md', 'packaging/README.md', 'docs/index.html', 'Casks/buttercup.rb', 'overlay/main.cjs', 'overlay/settings.js',
+    'scripts/bump-cask.js', 'scripts/check-cask.js'];
   for (const file of files) {
-    // The workflows also make a tap of their own to test the cask in, and throw it away.
-    const names = [...text(file).matchAll(new RegExp(`\\b${owner}(?:\\.github\\.io)?/([\\w-]+)`, 'g'))].map(([, name]) => name).filter((name) => name !== 'buffy-ci');
+    const names = [...text(file).matchAll(new RegExp(`\\b${owner}(?:\\.github\\.io)?/([\\w-]+)`, 'g'))].map(([, name]) => name);
     assert.deepEqual([...new Set(names)], [repo], file);
   }
   assert.ok(text('electron-builder.yml').includes(`\n  owner: ${owner}\n  repo: ${repo}\n`), 'the address she looks for updates at');

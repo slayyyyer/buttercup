@@ -82,7 +82,7 @@ test('silence is never reported as a question or a pass', () => {
 });
 
 test('transcripts are parsed line by line and tolerate a torn tail', () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'buffy-transcript-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'buttercup-transcript-'));
   try {
     const root = path.join(dir, 'projects');
     const slug = path.join(root, '-work-project');
@@ -103,7 +103,7 @@ test('transcripts are parsed line by line and tolerate a torn tail', () => {
 });
 
 test('the adapter reports a session id the claude hook can share', () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'buffy-transcript-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'buttercup-transcript-'));
   try {
     const root = path.join(dir, 'projects');
     const slug = path.join(root, '-work-project');
@@ -133,7 +133,7 @@ test('the adapter reports a session id the claude hook can share', () => {
 });
 
 test('the adapter yields to hooks and stays quiet with no claude install', () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'buffy-transcript-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'buttercup-transcript-'));
   try {
     const empty = createTranscriptAdapter({ root: path.join(dir, 'missing'), now: () => NOW });
     assert.equal(empty.sample(), null);

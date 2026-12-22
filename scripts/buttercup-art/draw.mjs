@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 /**
- * Buttercup's art script: draws the SVGs under overlay/characters/buffy/ from
+ * Buttercup's art script: draws the SVGs under overlay/characters/buttercup/ from
  * shared parts. The SVGs are committed; edit the script, not the files.
  *
- *   npm run art:buffy                              writes them in place
- *   node scripts/buffy-art/draw.mjs --out <dir>    writes them under <dir>
+ *   npm run art:buttercup                              writes them in place
+ *   node scripts/buttercup-art/draw.mjs --out <dir>    writes them under <dir>
  *
  * head.svg is her face; the app draws her features on it. Each outfit brings
  * its own set, because her hair and her sleeves change with what she wears:
@@ -25,11 +25,11 @@ import poses from './poses.mjs';
 import cherryDress from './outfits/cherry-dress.mjs';
 import studio from './outfits/studio.mjs';
 
-const BUFFY = path.resolve(import.meta.dirname, '..', '..', 'overlay', 'characters', 'buffy');
+const BUTTERCUP = path.resolve(import.meta.dirname, '..', '..', 'overlay', 'characters', 'buttercup');
 export const OUTFITS = { studio, 'cherry-dress': cherryDress };
 export const POSES = Object.keys(poses);
 
-// Every drawing the script owns, by its path under overlay/characters/buffy/.
+// Every drawing the script owns, by its path under overlay/characters/buttercup/.
 export function drawAll() {
   const all = new Map([['head.svg', head()]]);
   const hair = { up: up(), down: down() };
@@ -50,7 +50,7 @@ export function drawAll() {
 function main(argv) {
   const at = argv.indexOf('--out');
   if (at >= 0 && !argv[at + 1]) throw new Error('--out needs a folder');
-  const out = at >= 0 ? path.resolve(argv[at + 1]) : BUFFY;
+  const out = at >= 0 ? path.resolve(argv[at + 1]) : BUTTERCUP;
   const all = drawAll();
   for (const [rel, text] of all) {
     const file = path.join(out, rel);
@@ -64,7 +64,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(import.met
   try {
     main(process.argv.slice(2));
   } catch (error) {
-    console.error(`art:buffy: ${error.message}`);
+    console.error(`art:buttercup: ${error.message}`);
     process.exit(1);
   }
 }

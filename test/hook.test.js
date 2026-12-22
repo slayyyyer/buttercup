@@ -11,16 +11,16 @@ import { startDaemon } from '../src/daemon.js';
 import { mapClaudeHook, recordHookSeen } from '../src/hook.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const BIN = path.join(ROOT, 'bin', 'buffy.js');
+const BIN = path.join(ROOT, 'bin', 'buttercup.js');
 
-const home = fs.mkdtempSync(path.join(os.tmpdir(), 'buffy-hook-'));
+const home = fs.mkdtempSync(path.join(os.tmpdir(), 'buttercup-hook-'));
 const env = {
   ...process.env,
-  BUFFY_HOME: home,
-  BUFFY_FREEBUFF_HOME: `${home}/no-freebuff`,
+  BUTTERCUP_HOME: home,
+  BUTTERCUP_FREEBUFF_HOME: `${home}/no-freebuff`,
   CLAUDE_CONFIG_DIR: `${home}/no-claude`,
 };
-delete env.BUFFY_PORT;
+delete env.BUTTERCUP_PORT;
 
 const baseConfig = readConfig(env);
 const config = { ...baseConfig, port: 0, watch: { ...baseConfig.watch, enabled: false } };
@@ -90,7 +90,7 @@ test('maps the Claude Code hook vocabulary onto six states', () => {
   assert.equal(mapClaudeHook(undefined, { hook_event_name: 'Stop' }).state, 'done');
 });
 
-test('UserPromptSubmit moves Buffy to thinking', async () => {
+test('UserPromptSubmit moves Buttercup to thinking', async () => {
   const result = await runHook('UserPromptSubmit', { hook_event_name: 'UserPromptSubmit', prompt: 'hello' });
   assert.equal(result.status, 0, result.stderr);
   assert.equal(result.stdout, '');
@@ -100,7 +100,7 @@ test('UserPromptSubmit moves Buffy to thinking', async () => {
   assert.equal(snapshot.current.source, 'claude');
 });
 
-test('Notification moves Buffy to needs-you with the message', async () => {
+test('Notification moves Buttercup to needs-you with the message', async () => {
   const result = await runHook('Notification', {
     hook_event_name: 'Notification',
     notification_type: 'permission_prompt',
@@ -113,7 +113,7 @@ test('Notification moves Buffy to needs-you with the message', async () => {
   assert.equal(snapshot.current.message, 'Claude needs permission to run npm test');
 });
 
-test('Stop moves Buffy to done', async () => {
+test('Stop moves Buttercup to done', async () => {
   const result = await runHook('Stop', { hook_event_name: 'Stop' });
   assert.equal(result.status, 0, result.stderr);
   assert.equal((await state()).current.state, 'done');
@@ -189,13 +189,13 @@ test('an event the daemon accepted is recorded as delivered', async () => {
  * as a healthy adapter.
  */
 test('a hook that never reached the daemon is not recorded as healthy', () => {
-  const other = fs.mkdtempSync(path.join(os.tmpdir(), 'buffy-undelivered-'));
+  const other = fs.mkdtempSync(path.join(os.tmpdir(), 'buttercup-undelivered-'));
   try {
     recordHookSeen(
       'claude',
       'PreToolUse',
       { session_id: 'never-delivered' },
-      { BUFFY_HOME: other },
+      { BUTTERCUP_HOME: other },
       { delivered: false },
     );
     const record = JSON.parse(fs.readFileSync(path.join(other, 'hook-last-claude.json'), 'utf8'));

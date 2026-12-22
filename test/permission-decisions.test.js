@@ -12,16 +12,16 @@ import { startDaemon } from '../src/daemon.js';
 import { defaultPrefs } from '../src/prefs.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const BIN = path.join(ROOT, 'bin', 'buffy.js');
+const BIN = path.join(ROOT, 'bin', 'buttercup.js');
 
-const home = fs.mkdtempSync(path.join(os.tmpdir(), 'buffy-decisions-'));
+const home = fs.mkdtempSync(path.join(os.tmpdir(), 'buttercup-decisions-'));
 const env = {
   ...process.env,
-  BUFFY_HOME: home,
-  BUFFY_FREEBUFF_HOME: `${home}/no-freebuff`,
+  BUTTERCUP_HOME: home,
+  BUTTERCUP_FREEBUFF_HOME: `${home}/no-freebuff`,
   CLAUDE_CONFIG_DIR: `${home}/no-claude`,
 };
-delete env.BUFFY_PORT;
+delete env.BUTTERCUP_PORT;
 const prefsFile = path.join(home, 'preferences.json');
 
 const baseConfig = readConfig(env);
@@ -180,20 +180,20 @@ test('an opted-in permission request can be allowed only with the daemon token',
   const wrong = await postRaw(
     '/permission/decision',
     { id: request.decisionId, behavior: 'allow' },
-    { 'x-buffy-control': 'not-the-token' },
+    { 'x-buttercup-control': 'not-the-token' },
   );
   assert.equal(wrong.status, 403);
   const foreignOrigin = await postRaw(
     '/permission/decision',
     { id: request.decisionId, behavior: 'allow' },
-    { origin: 'https://example.test', 'x-buffy-control': daemon.controlToken },
+    { origin: 'https://example.test', 'x-buttercup-control': daemon.controlToken },
   );
   assert.equal(foreignOrigin.status, 403);
 
   const allowed = await postRaw(
     '/permission/decision',
     { id: request.decisionId, behavior: 'allow' },
-    { 'x-buffy-control': daemon.controlToken },
+    { 'x-buttercup-control': daemon.controlToken },
   );
   assert.equal(allowed.status, 200);
   assert.equal(allowed.body.decision.behavior, 'allow');
@@ -227,7 +227,7 @@ test('a denied permission returns a deny decision to Claude', async () => {
   const denied = await postRaw(
     '/permission/decision',
     { id: request.decisionId, behavior: 'deny' },
-    { 'x-buffy-control': daemon.controlToken },
+    { 'x-buttercup-control': daemon.controlToken },
   );
   assert.equal(denied.status, 200);
 

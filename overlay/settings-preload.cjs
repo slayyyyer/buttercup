@@ -6,7 +6,7 @@ function subscribe(channel, callback) {
   return () => ipcRenderer.removeListener(channel, handler);
 }
 
-contextBridge.exposeInMainWorld('buffySettings', {
+contextBridge.exposeInMainWorld('buttercupSettings', {
   get: () => ipcRenderer.invoke('settings:get'),
   action: (type, payload) => ipcRenderer.invoke('settings:action', { type, ...(payload || {}) }),
   close: () => ipcRenderer.invoke('settings:close'),

@@ -1,18 +1,16 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-import { buffyFile, ensureBuffyDir } from './config.js';
+import { buttercupFile, ensureButtercupDir } from './config.js';
+import FORMER from './former-name.cjs';
 
 export const PREFS_VERSION = 4;
 // What came before it is not read: she starts again from the defaults.
 const OLDEST_PREFS_VERSION = 3;
 export const MAX_SAVED_LOOKS = 32;
 
-// She used to be called Nimbus, so saved preferences can still carry the old
-// character id. It stayed `buffy` when she became Buttercup.
-const LEGACY_CHARACTER_IDS = { nimbus: 'buffy' };
-// What version 3 saved as her name unless you had typed another.
-const FORMER_NAME = 'Buffy';
+// Saved preferences can still know her by an id from before.
+const LEGACY_CHARACTER_IDS = { nimbus: 'buttercup', [FORMER.ID]: 'buttercup' };
 
 export const SLOT_KEYS = ['outfit', 'theme'];
 
@@ -71,11 +69,11 @@ export function defaultPrefs() {
     companion: {
       name: 'Buttercup',
       pronouns: 'she/her',
-      characterId: 'buffy',
+      characterId: 'buttercup',
       theme: 'plum',
     },
     characters: {
-      buffy: defaultCharacterPrefs(),
+      buttercup: defaultCharacterPrefs(),
     },
     personality: { ...DEFAULT_PERSONALITY },
     shortcuts: { ...DEFAULT_SHORTCUTS },
@@ -194,9 +192,9 @@ function migrateCharacterIds(raw) {
   return { ...raw, characters: nextCharacters ?? raw.characters, companion: nextCompanion ?? raw.companion };
 }
 
-/** She was renamed in version 4. A name you gave her yourself is yours. */
+/** She was renamed in version 4: before, this was her name unless you had typed another. */
 function migrateName(raw) {
-  if (!(Number(raw.version) < 4) || raw.companion?.name !== FORMER_NAME) return raw;
+  if (!(Number(raw.version) < 4) || raw.companion?.name !== FORMER.NAME) return raw;
   return { ...raw, companion: { ...raw.companion, name: defaultPrefs().companion.name } };
 }
 
@@ -286,7 +284,7 @@ export function normalizePrefs(raw, { now = Date.now(), legacyOverlay } = {}) {
     if (!/^[a-z0-9][a-z0-9-]{0,39}$/.test(id)) continue;
     prefs.characters[id] = normalizeCharacter(value, now);
   }
-  if (!prefs.characters.buffy) prefs.characters.buffy = defaultCharacterPrefs();
+  if (!prefs.characters.buttercup) prefs.characters.buttercup = defaultCharacterPrefs();
   if (!prefs.characters[prefs.companion.characterId]) {
     prefs.characters[prefs.companion.characterId] = defaultCharacterPrefs();
   }
@@ -296,7 +294,7 @@ export function normalizePrefs(raw, { now = Date.now(), legacyOverlay } = {}) {
 export function loadPrefs({ env = process.env, legacyOverlay, now = Date.now() } = {}) {
   let raw = null;
   try {
-    raw = JSON.parse(fs.readFileSync(buffyFile('preferences.json', env), 'utf8'));
+    raw = JSON.parse(fs.readFileSync(buttercupFile('preferences.json', env), 'utf8'));
   } catch {
     /* first run or a malformed file falls back to migration */
   }
@@ -304,8 +302,8 @@ export function loadPrefs({ env = process.env, legacyOverlay, now = Date.now() }
 }
 
 export function savePrefs(prefs, env = process.env) {
-  ensureBuffyDir(env);
-  const file = buffyFile('preferences.json', env);
+  ensureButtercupDir(env);
+  const file = buttercupFile('preferences.json', env);
   const tmp = `${file}.${process.pid}.${Math.random().toString(36).slice(2, 8)}.tmp`;
   fs.writeFileSync(tmp, `${JSON.stringify(prefs, null, 2)}\n`);
   fs.renameSync(tmp, file);
@@ -345,5 +343,5 @@ export function pruneExpiredSnooze(prefs, now = Date.now()) {
 }
 
 export function prefsFilePath(env = process.env) {
-  return path.join(buffyFile('.', env), 'preferences.json').replace(/[\\/]\.([\\/])/, '$1');
+  return path.join(buttercupFile('.', env), 'preferences.json').replace(/[\\/]\.([\\/])/, '$1');
 }

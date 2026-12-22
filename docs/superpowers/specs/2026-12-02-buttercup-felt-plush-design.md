@@ -1,16 +1,16 @@
-# Buffy felt-plush redesign
+# Buttercup felt-plush redesign
 
 Status: approved by the user, 2026-12-02.
 
-This follows `2026-11-19-buffy-character-redesign.md`, which produced the plush pink robot Buffy that shipped in 3.4.0.
+This follows `2026-11-19-buttercup-character-redesign.md`, which produced the plush pink robot Buttercup that shipped in 3.4.0.
 
 ## Intent
 
-The user wants Buffy "cuter and girlier" ("she should slay"): "less little girl, more of the original direction that buffy is now but way cuter and way girlier". They shared a reference image of a plush pink robot and asked to make Buffy look more like it, "same art style". That means a soft felt toy rather than today's flat vector shapes.
+The user wants Buttercup "cuter and girlier" ("she should slay"): "less little girl, more of the original direction that buttercup is now but way cuter and way girlier". They shared a reference image of a plush pink robot and asked to make Buttercup look more like it, "same art style". That means a soft felt toy rather than today's flat vector shapes.
 
-A mock-up was built for this conversation: a throwaway copy of the app, drawing new art. The user approved its look on 2026-12-02. That mock is the target for every Buffy drawing.
+A mock-up was built for this conversation: a throwaway copy of the app, drawing new art. The user approved its look on 2026-12-02. That mock is the target for every Buttercup drawing.
 
-The mock's renders and the code that drew them are in `2026-12-02-buffy-felt-plush/`, next to this file:
+The mock's renders and the code that drew them are in `2026-12-02-buttercup-felt-plush/`, next to this file:
 - `mock-closeup.png`: the main view.
 - `mock-overlay.png`, `mock-compact.png`, `mock-thumb.png`: the overlay, compact mode and the companion picker thumbnail.
 
@@ -43,7 +43,7 @@ Two known gaps in the mock can be closed while redrawing:
 
 ## Goals
 
-- Redraw every Buffy drawing in this style, so no look a user can pick mixes old and new art:
+- Redraw every Buttercup drawing in this style, so no look a user can pick mixes old and new art:
   - the base
   - all 14 poses
   - all 19 outfits
@@ -56,7 +56,7 @@ Two known gaps in the mock can be closed while redrawing:
   - the companion picker thumbnail
   - the wardrobe previews
   - all seven themes.
-- Show the new Buffy in the app icon, `docs/buffy.png` and the site screenshots.
+- Show the new Buttercup in the app icon, `docs/buttercup.png` and the site screenshots.
 
 ## Non-goals
 
@@ -78,7 +78,7 @@ The work has failed, even if it technically works, if any of these happen:
 ## Constraints
 
 - **Renderer:**
-  - Buffy uses the layered renderer (`overlay/character-system.js`): SVG layers on a 512×640 canvas, at the paths `overlay/characters/manifest.js` lists.
+  - Buttercup uses the layered renderer (`overlay/character-system.js`): SVG layers on a 512×640 canvas, at the paths `overlay/characters/manifest.js` lists.
   - Manifest keys and wardrobe ids stay as they are. New keys may be added.
 - **Self-contained files:**
   - Each SVG is loaded as an image, so it can't use anything from another file.
@@ -94,7 +94,7 @@ The work has failed, even if it technically works, if any of these happen:
 ### How the drawings get made
 
 - **An art script in the repo (chosen; my call, since the user left the how to me).**
-  - One Node script draws every Buffy SVG from shared parts: the felt recipe, the palette, the head and screen geometry, mirroring, and the anchor points.
+  - One Node script draws every Buttercup SVG from shared parts: the felt recipe, the palette, the head and screen geometry, mirroring, and the anchor points.
   - The mock was made this way, and it matched the reference closely.
   - The shared parts keep about 50 drawings consistent, and a palette or felt tweak reaches every file on the next run.
   - The cost: the art becomes code. A hand edit to a generated SVG is lost on the next run unless it moves into the script.
@@ -119,15 +119,15 @@ The work has failed, even if it technically works, if any of these happen:
 
 ### Art script
 
-- **Location (my call):** `scripts/buffy-art/`, with the entry point `scripts/buffy-art/draw.mjs`.
-  - `npm run art:buffy` writes every file under `overlay/characters/buffy/`.
+- **Location (my call):** `scripts/buttercup-art/`, with the entry point `scripts/buttercup-art/draw.mjs`.
+  - `npm run art:buttercup` writes every file under `overlay/characters/buttercup/`.
   - The generated SVGs are committed, so the app and packaging don't change.
 - **Structure:** shared modules for the felt filter recipe, the palette, the head, screen and anchor geometry, and the body, plus one module each for poses, outfits and accessories. The exact split is the builder's call.
 - **Repeatable output:**
   - Randomness is seeded, so every run produces byte-identical files.
   - A test runs the script into a temp folder and fails if any committed SVG differs, so a hand edit can't be silently lost.
   - The same test checks that every asset the manifest names exists.
-- **Starting point:** `2026-12-02-buffy-felt-plush/mock-art.mjs`.
+- **Starting point:** `2026-12-02-buttercup-felt-plush/mock-art.mjs`.
   - It already draws the body and head (as one base file), the idle arms, the blue princess dress and the tiara.
   - Its `felt()` filter is the approved recipe, and so is its head-building code: the stepped rim, the inset fluff, and the edge bumps sampled along the rim's corners and kept clear of it.
   - It draws in the reference image's coordinates and maps them onto the canvas with `matrix(1.3 0 0 1.3 -110.6 53)`. The builder may keep that or switch to canvas coordinates.
@@ -191,14 +191,14 @@ In the new art:
 ### Face
 
 - **Manifest changes:**
-  - Buffy's face box moves to centre (256, 341), 252×126.
+  - Buttercup's face box moves to centre (256, 341), 252×126.
   - Her entry gains `pixelFace: { cols: 56, rows: 28 }`.
   - When `pixelFace` is set, the renderer draws the pixel face. Characters without it keep today's vector face.
 - **How it's drawn:**
   - Each frame's face is drawn cell by cell on a tiny 56×28 bitmap.
   - That bitmap is scaled up nearest-neighbour, so cells stay square and crisp, and then gets a soft glow.
   - One eye is drawn and mirrored, so the face is always symmetric.
-  - Start from `drawPixelFace` in `2026-12-02-buffy-felt-plush/mock-renderer-patch.mjs`.
+  - Start from `drawPixelFace` in `2026-12-02-buttercup-felt-plush/mock-renderer-patch.mjs`.
 - **Expressions:** every expression today's `drawFace` (in `overlay/character-system.js`) has gets a pixel version:
   - open eyes that follow the cursor, with the pupils shifting up to one cell, plus blinking
   - happy ^ ^ arches for done, wave, hobbies and celebrate
@@ -270,18 +270,18 @@ These don't change: a theme tints only the outfit, so her body, head and face st
 - **Face glow:** cached per face frame too. The mock blurs it live on every frame.
 - **Where it lives:** in the shared renderer, so the overlay, compact mode, the settings thumbnails and the wardrobe previews all benefit.
 - **The bar:**
-  - Measure renderer CPU and frame time with Buffy idle, before and after, at window scale 1 and 1.75.
+  - Measure renderer CPU and frame time with Buttercup idle, before and after, at window scale 1 and 1.75.
   - After must be no worse than today's art drawn live.
   - If the felt can't meet that, simplify the felt (fewer blur passes, cheaper noise) rather than drop the cache.
 
 ### Fallback drawing
 
-`overlay/character.js` draws Buffy from code when her art fails to load. It gets the new colours and a simple screen face. It needs no felt.
+`overlay/character.js` draws Buttercup from code when her art fails to load. It gets the new colours and a simple screen face. It needs no felt.
 
 ### Icons and site images
 
 - **App icons:** `overlay/icon.png`, `build/icon.png` and `docs/icon.png` show the new head and face. Felt detail is optional at icon sizes, but the face must read at 16–32 px.
-- **Site images:** `docs/buffy.png` and the 12 screenshots in `docs/shots/` are redone with the new look.
+- **Site images:** `docs/buttercup.png` and the 12 screenshots in `docs/shots/` are redone with the new look.
 - **Alt text:** update it in `docs/index.html` and `README.md` to describe her. Mind the uncommitted `README.md` edits.
 
 ### Checking the work
@@ -296,7 +296,7 @@ These don't change: a theme tints only the outfit, so her body, head and face st
   - window scales 1 and 1.75.
 - **Sign-off:** the user signs off on the sheets before the golden screenshots are re-recorded (`UPDATE_GOLDENS=1 npm run test:shots`).
 - **Tests:** `npm test` passes, including the art-script check, the manifest and catalog tests, and the golden shots.
-- **Known issue:** in screenshot runs, Buffy can start out asleep. Her idle scheduler starts on the real clock while the screenshot clock is frozen. That's being looked at in its own session. Until it's fixed, review renders need the mock's workaround: no idle hobbies and a long sleep timer, for the render only.
+- **Known issue:** in screenshot runs, Buttercup can start out asleep. Her idle scheduler starts on the real clock while the screenshot clock is frozen. That's being looked at in its own session. Until it's fixed, review renders need the mock's workaround: no idle hobbies and a long sleep timer, for the render only.
 
 ### Rollout
 

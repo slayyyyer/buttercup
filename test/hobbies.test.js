@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { loadClassic } from './helpers/classic.js';
 
-const { createHobbyScheduler } = loadClassic(new URL('../overlay/hobbies.js', import.meta.url)).BuffyHobbies;
+const { createHobbyScheduler } = loadClassic(new URL('../overlay/hobbies.js', import.meta.url)).ButtercupHobbies;
 const first = () => 0;
 
 test('the first hobby starts after eight idle seconds', () => {

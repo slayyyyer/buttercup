@@ -1,5 +1,5 @@
-/* global window, document, performance, requestAnimationFrame, AbortController, BuffyHobbies, BuffyCharacters, Image */
-(function buffyOverlay() {
+/* global window, document, performance, requestAnimationFrame, AbortController, ButtercupHobbies, ButtercupCharacters, Image */
+(function buttercupOverlay() {
   'use strict';
 
   const $ = (id) => document.getElementById(id);
@@ -103,8 +103,8 @@
     pillDirty: false,
     pillBlocked: false,
     audio: null,
-    poseSmoother: globalThis.BuffyPoses
-      ? globalThis.BuffyPoses.createPoseSmoother()
+    poseSmoother: globalThis.ButtercupPoses
+      ? globalThis.ButtercupPoses.createPoseSmoother()
       : { push: (pose) => pose, reset: () => null, current: () => null },
     lastFrame: null, // the draw options of the last frame
     sizes: new Map(), // the window sizes she was drawn at for a while (see rememberedSizes())
@@ -115,14 +115,14 @@
   };
 
   const personality = () => state.prefs?.personality || {};
-  const scheduler = BuffyHobbies.createHobbyScheduler({
+  const scheduler = ButtercupHobbies.createHobbyScheduler({
     now: performance.now(),
     idleHobbies: true,
     sleepAfterMs: 120000,
   });
 
   function characterId() {
-    return state.prefs?.companion?.characterId || state.catalog?.characters?.[0]?.id || 'buffy';
+    return state.prefs?.companion?.characterId || state.catalog?.characters?.[0]?.id || 'buttercup';
   }
 
   function characterPrefs() {
@@ -130,7 +130,7 @@
     const stored = state.prefs?.characters?.[id];
     if (stored) return stored;
     // Before preferences arrive: the character's own default look.
-    return { look: { ...BuffyCharacters.getCharacter(id)?.defaultLook } };
+    return { look: { ...ButtercupCharacters.getCharacter(id)?.defaultLook } };
   }
 
   function look() {
@@ -213,7 +213,7 @@
       const still = Object.assign(document.createElement('canvas'), { width, height }).getContext('2d');
       still.setTransform(dpr, 0, 0, dpr, 0, 0);
       const options = drawOptions({ local: 'idle', hobby: null, now: 0, poseOverride: 'idle' });
-      BuffyCharacters.draw(still, { ...options, reducedMotion: true, pending: 0, cursor: null });
+      ButtercupCharacters.draw(still, { ...options, reducedMotion: true, pending: 0, cursor: null });
       const data = still.getImageData(0, 0, width, height).data;
       for (let y = 0; y < height; y += 1) {
         const row = y * width * 4;
@@ -588,7 +588,7 @@
 
   async function requestMode(mode) {
     try {
-      const result = await window.buffy.requestMode(mode);
+      const result = await window.buttercup.requestMode(mode);
       applyMode(result);
       return result;
     } catch {
@@ -604,7 +604,7 @@
     setIgnoreMouse(false);
     await requestMode('compose');
     composeEl.classList.remove('hidden');
-    const draft = await window.buffy.getComposer().catch(() => null);
+    const draft = await window.buttercup.getComposer().catch(() => null);
     if (draft) {
       state.draftRevision = draft.revision || 0;
       if (draft.text && draft.text !== draftEl.value) draftEl.value = draft.text;
@@ -620,7 +620,7 @@
     composeEl.classList.add('hidden');
     composeDraftToMain();
     try {
-      await window.buffy.closeComposer({ restoreFocus });
+      await window.buttercup.closeComposer({ restoreFocus });
     } catch {
       /* the window can still be restored below */
     }
@@ -646,7 +646,7 @@
     cardsEl.classList.add('hidden');
     if (!skipMode) {
       try {
-        await window.buffy.closeComposer({ restoreFocus });
+        await window.buttercup.closeComposer({ restoreFocus });
       } catch {
         /* ignore */
       }
@@ -662,7 +662,7 @@
 
   function composeDraftToMain() {
     const text = draftEl.value;
-    window.buffy
+    window.buttercup
       .setDraft(text)
       .then((result) => {
         if (result && Number.isFinite(result.revision)) state.draftRevision = result.revision;
@@ -682,7 +682,7 @@
     handoffButton.textContent = 'Opening…';
     composerNoteText('Handing the draft to Claude Desktop…');
     try {
-      const result = await window.buffy.handoff({ text, revision: state.draftRevision });
+      const result = await window.buttercup.handoff({ text, revision: state.draftRevision });
       if (result?.ok) {
         if (result.cleared) {
           draftEl.value = '';
@@ -732,10 +732,10 @@
     };
     // A failed warm-up still shows the look: frames build what is missing.
     const failed = (error) => {
-      console.warn('buffy overlay: warming her look failed', error);
+      console.warn('buttercup overlay: warming her look failed', error);
       shown();
     };
-    BuffyCharacters.warm(ctx, options, { signal: warming.signal }).then(shown, failed);
+    ButtercupCharacters.warm(ctx, options, { signal: warming.signal }).then(shown, failed);
   }
 
   // Frames should only draw bitmaps the cache already holds. Besides the look
@@ -805,10 +805,10 @@
     try {
       for (const options of variants) {
         if (how.signal.aborted) return;
-        await BuffyCharacters.warm(ctx, options, how);
+        await ButtercupCharacters.warm(ctx, options, how);
       }
     } catch (error) {
-      console.warn('buffy overlay: warming her poses failed', error);
+      console.warn('buttercup overlay: warming her poses failed', error);
     }
   }
 
@@ -851,7 +851,7 @@
     if (!last) return;
     const frames = [last, { ...last, ...liveTarget() }];
     for (const kept of keeps.values()) frames.push(...kept.variants);
-    BuffyCharacters.trim(ctx, frames);
+    ButtercupCharacters.trim(ctx, frames);
   }
 
   // Main sends { prefs, mode, scale }. Anything else changes nothing: taking
@@ -949,7 +949,7 @@
   function setIgnoreMouse(ignore) {
     if (state.lastIgnore === ignore) return;
     state.lastIgnore = ignore;
-    window.buffy.setIgnoreMouse(ignore);
+    window.buttercup.setIgnoreMouse(ignore);
   }
 
   function spawnTrail(moveX, moveY) {
@@ -978,9 +978,9 @@
       const x = particle.x + particle.vx * ease;
       const y = particle.y + particle.vy * ease;
       if (particle.kind === 'heart') {
-        BuffyCharacters.drawHeart(ctx, x, y, particle.size * 1.6, (1 - progress) * 0.7, particle.color);
+        ButtercupCharacters.drawHeart(ctx, x, y, particle.size * 1.6, (1 - progress) * 0.7, particle.color);
       } else {
-        BuffyCharacters.drawSparkle(ctx, x, y, particle.size, particle.color, (1 - progress) * 0.75);
+        ButtercupCharacters.drawSparkle(ctx, x, y, particle.size, particle.color, (1 - progress) * 0.75);
       }
     }
   }
@@ -1044,7 +1044,7 @@
     }
     if (local === 'idle' && personality().extraIdleGestures === false) state.lastGestureAt = now;
 
-    const candidatePose = BuffyCharacters.poseFor({
+    const candidatePose = ButtercupCharacters.poseFor({
       state: local,
       category: currentCategory(),
       hobby: local === 'idle' ? hobby : null,
@@ -1060,7 +1060,7 @@
       settledPose === 'typingLeft' || settledPose === 'typingRight' ? null : settledPose;
 
     const options = drawOptions({ local, hobby, now, greeting, waiting, celebrating, poseOverride });
-    BuffyCharacters.draw(ctx, options);
+    ButtercupCharacters.draw(ctx, options);
     state.lastFrame = options;
     // A custom sprite draws no layer.
     if (!options.customImage?.naturalWidth) keepReady(options, candidatePose, settledPose, now);
@@ -1089,7 +1089,7 @@
   async function sayHello() {
     wake();
     try {
-      const result = await window.buffy.hello();
+      const result = await window.buttercup.hello();
       if (!result?.ok) {
         showToast('Buttercup’s daemon is offline; she could not react.');
         return;
@@ -1104,7 +1104,7 @@
   }
 
   function openClaude() {
-    window.buffy.openClaude().catch(() => showToast('Claude could not be opened.'));
+    window.buttercup.openClaude().catch(() => showToast('Claude could not be opened.'));
   }
 
   function wireToolbar() {
@@ -1129,7 +1129,7 @@
           requestMode(state.mode === 'compact' ? 'full' : 'compact');
           break;
         case 'settings':
-          window.buffy.openSettings();
+          window.buttercup.openSettings();
           break;
         default:
           break;
@@ -1162,7 +1162,7 @@
     });
     handoffButton.addEventListener('click', submitHandoff);
     copyDraft.addEventListener('click', async () => {
-      await window.buffy.copy(draftEl.value);
+      await window.buttercup.copy(draftEl.value);
       composerNoteText('Draft copied. It was not sent.');
       showToast('Draft copied.');
     });
@@ -1186,7 +1186,7 @@
       if (snooze) {
         const duration = Number(snooze.dataset.snooze) || 0;
         try {
-          const result = await window.buffy.snooze(duration);
+          const result = await window.buttercup.snooze(duration);
           if (result?.ok) {
             if (result.prefs) applyPrefs({ prefs: result.prefs, mode: state.mode, scale: state.scale });
             showToast(duration ? `Notifications snoozed for ${duration >= 3600000 ? `${Math.round(duration / 3600000)}h` : `${Math.round(duration / 60000)}m`}. Pending requests stay visible.` : 'Snooze cleared.');
@@ -1207,7 +1207,7 @@
       if (action.dataset.action === 'focus-session') {
         action.disabled = true;
         try {
-          const result = await window.buffy.focusSession({
+          const result = await window.buttercup.focusSession({
             sessionId: action.dataset.session,
             cwd: action.dataset.cwd,
           });
@@ -1236,7 +1236,7 @@
         });
         action.textContent = behavior === 'allow' ? 'Allowing…' : 'Denying…';
         try {
-          const result = await window.buffy.decidePermission({ id, behavior });
+          const result = await window.buttercup.decidePermission({ id, behavior });
           if (result?.ok) {
             if (result.state) applySnapshot(result.state);
             else renderCards();
@@ -1258,7 +1258,7 @@
         action.disabled = true;
         action.textContent = '…';
         try {
-          const result = await window.buffy.dismissSession(sessionId);
+          const result = await window.buttercup.dismissSession(sessionId);
           if (!result?.ok) {
             showToast(result?.error || 'That session could not be dismissed.');
             action.disabled = false;
@@ -1296,7 +1296,7 @@
         moved: false,
       };
       hit.setPointerCapture?.(event.pointerId);
-      window.buffy.dragStart(event.screenX, event.screenY);
+      window.buttercup.dragStart(event.screenX, event.screenY);
       setIgnoreMouse(false);
     });
     hit.addEventListener('pointermove', (event) => {
@@ -1317,7 +1317,7 @@
           pointer.lastTrailAt = now;
           spawnTrail(moveX, moveY);
         }
-        window.buffy.dragMove(event.screenX, event.screenY);
+        window.buttercup.dragMove(event.screenX, event.screenY);
       }
     });
     const finish = (event) => {
@@ -1330,7 +1330,7 @@
       } catch {
         /* pointer already released */
       }
-      window.buffy.dragEnd();
+      window.buttercup.dragEnd();
       if (!pointer.moved) sayHello();
     };
     hit.addEventListener('pointerup', finish);
@@ -1338,7 +1338,7 @@
       if (!state.pointer) return;
       state.pointer = null;
       document.body.classList.remove('dragging');
-      window.buffy.dragEnd();
+      window.buttercup.dragEnd();
       if (event?.pointerId != null) {
         try {
           hit.releasePointerCapture?.(event.pointerId);
@@ -1375,7 +1375,7 @@
     document.addEventListener('contextmenu', (event) => {
       if (event.target.closest?.('textarea, .cards-body')) return;
       event.preventDefault();
-      window.buffy.menu();
+      window.buttercup.menu();
     });
     document.addEventListener('keydown', (event) => {
       const typing = event.target instanceof HTMLElement && event.target.closest('textarea, input');
@@ -1403,30 +1403,30 @@
   }
 
   function wireBridge() {
-    window.buffy.onState(applySnapshot);
-    window.buffy.onOffline(offline);
-    window.buffy.onCursor((point) => {
+    window.buttercup.onState(applySnapshot);
+    window.buttercup.onOffline(offline);
+    window.buttercup.onCursor((point) => {
       if (!point) return;
       state.cursor = point;
       const inside = point.x >= 0 && point.x <= window.innerWidth && point.y >= 0 && point.y <= window.innerHeight;
       if (inside) wake();
     });
-    window.buffy.onPrefs(applyPrefs);
-    window.buffy.onCatalog(applyCatalog);
-    window.buffy.onToast((text) => showToast(text));
-    window.buffy.onDraft((draft) => {
+    window.buttercup.onPrefs(applyPrefs);
+    window.buttercup.onCatalog(applyCatalog);
+    window.buttercup.onToast((text) => showToast(text));
+    window.buttercup.onDraft((draft) => {
       if (!draft) return;
       state.draftRevision = draft.revision || state.draftRevision;
       if (typeof draft.text === 'string' && draft.text !== draftEl.value) draftEl.value = draft.text;
     });
-    window.buffy.onMode(applyMode);
-    window.buffy.onChime((payload) => playChime(payload?.volume));
-    window.buffy.onVisibility((visible) => {
+    window.buttercup.onMode(applyMode);
+    window.buttercup.onChime((payload) => playChime(payload?.volume));
+    window.buttercup.onVisibility((visible) => {
       const wasHidden = !state.visible;
       state.visible = Boolean(visible);
       if (state.visible) {
         clearTimeout(state.hiddenTimer);
-        BuffyCharacters.resumeAging();
+        ButtercupCharacters.resumeAging();
         const now = performance.now();
         scheduler.activity(now);
         if (wasHidden && personality().returnGreetings !== false && baseState() === 'idle') state.greetingAt = now;
@@ -1436,22 +1436,22 @@
         if (!wasHidden) {
           // Time hidden does not age her bitmaps, so the first frames after
           // show find them; a long hide lets go of all the rest.
-          BuffyCharacters.pauseAging();
+          ButtercupCharacters.pauseAging();
           state.hiddenTimer = setTimeout(keepFirstFramesOnly, LONG_HIDE_MS);
         }
       }
     });
-    window.buffy.onSummon(async () => {
+    window.buttercup.onSummon(async () => {
       const now = performance.now();
       state.greetingAt = now;
       await openComposer();
       if (!draftEl.value) composerNoteText('Buttercup is ready for a prompt. Nothing is sent until you send it in Claude.');
     });
-    window.buffy.onOpenPanel((panel) => {
+    window.buttercup.onOpenPanel((panel) => {
       if (panel === 'cards') openCards();
       if (panel === 'compose') openComposer();
     });
-    window.buffy.onUpdate((update) => {
+    window.buttercup.onUpdate((update) => {
       if (!update) return;
       if (update.kind === 'ready') showToast(`Buttercup ${update.version} is ready. Restart from Settings or the tray when you are not mid-draft.`);
       if (update.kind === 'deferred') showToast('Update deferred until your draft or handoff is finished.');
@@ -1467,12 +1467,12 @@
     wireGlobal();
     wireBridge();
     try {
-      const snapshot = await window.buffy.getSnapshot();
+      const snapshot = await window.buttercup.getSnapshot();
       if (snapshot) applySnapshot(snapshot);
     } catch {
       /* the stream will reconnect */
     }
-    const mode = await window.buffy.requestMode(state.mode).catch(() => null);
+    const mode = await window.buttercup.requestMode(state.mode).catch(() => null);
     if (mode) applyMode(mode);
     startFrames();
   }

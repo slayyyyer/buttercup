@@ -405,5 +405,5 @@
 
   const api = { cells, draw, EXPRESSIONS, COLS, ROWS };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
-  else root.BuffyPixelFace = api;
+  else root.ButtercupPixelFace = api;
 })(globalThis);

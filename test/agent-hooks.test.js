@@ -10,16 +10,16 @@ import { readConfig } from '../src/config.js';
 import { startDaemon } from '../src/daemon.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const BIN = path.join(ROOT, 'bin', 'buffy.js');
+const BIN = path.join(ROOT, 'bin', 'buttercup.js');
 
-const home = fs.mkdtempSync(path.join(os.tmpdir(), 'buffy-agent-hooks-'));
+const home = fs.mkdtempSync(path.join(os.tmpdir(), 'buttercup-agent-hooks-'));
 const env = {
   ...process.env,
-  BUFFY_HOME: home,
-  BUFFY_FREEBUFF_HOME: `${home}/no-freebuff`,
+  BUTTERCUP_HOME: home,
+  BUTTERCUP_FREEBUFF_HOME: `${home}/no-freebuff`,
   CLAUDE_CONFIG_DIR: `${home}/no-claude`,
 };
-delete env.BUFFY_PORT;
+delete env.BUTTERCUP_PORT;
 
 const baseConfig = readConfig(env);
 const config = { ...baseConfig, port: 0, watch: { ...baseConfig.watch, enabled: false } };

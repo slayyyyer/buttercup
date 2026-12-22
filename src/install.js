@@ -3,15 +3,18 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { buffyFile, ensureBuffyDir } from './config.js';
+import { buttercupFile, ensureButtercupDir } from './config.js';
+import FORMER from './former-name.cjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
-export const BIN = path.resolve(HERE, '..', 'bin', 'buffy.js');
+export const BIN = path.resolve(HERE, '..', 'bin', 'buttercup.js');
 const BIN_POSIX = BIN.replace(/\\/g, '/');
-const MARKER = 'buffy-managed';
-const COMMAND_NAME = 'buffy';
-const FREEBUFF_START = '<!-- buffy:start -->';
-const FREEBUFF_END = '<!-- buffy:end -->';
+const MARKER = 'buttercup-managed';
+const COMMAND_NAME = 'buttercup';
+const FREEBUFF_START = '<!-- buttercup:start -->';
+const FREEBUFF_END = '<!-- buttercup:end -->';
+// A block that was added under her old name is replaced and removed just the same.
+const FREEBUFF_BLOCK = new RegExp(`<!-- (${COMMAND_NAME}|${FORMER.ID}):start -->[\\s\\S]*?<!-- \\1:end -->`);
 
 /**
  * Claude Code hooks we install. PermissionRequest is the explicit permission
@@ -83,17 +86,17 @@ export function launcherPath(env = process.env) {
 export function agentLauncherPath(agent = 'claude', env = process.env) {
   const suffixes = { claude: '', gemini: '-gemini', cursor: '-cursor' };
   const suffix = suffixes[agent] ?? `-${agent}`;
-  const name = `buffy-hook${suffix}${process.platform === 'win32' ? '.cmd' : ''}`;
-  return buffyFile(path.join('bin', name), env);
+  const name = `buttercup-hook${suffix}${process.platform === 'win32' ? '.cmd' : ''}`;
+  return buttercupFile(path.join('bin', name), env);
 }
 
 export function commandLauncherPath(env = process.env) {
-  return buffyFile(path.join('bin', process.platform === 'win32' ? 'buffy-cli.cmd' : 'buffy-cli'), env);
+  return buttercupFile(path.join('bin', process.platform === 'win32' ? 'buttercup-cli.cmd' : 'buttercup-cli'), env);
 }
 
 function packagedHookEntry() {
   const unpacked = process.resourcesPath
-    ? path.join(process.resourcesPath, 'app.asar.unpacked', 'bin', 'buffy.js')
+    ? path.join(process.resourcesPath, 'app.asar.unpacked', 'bin', 'buttercup.js')
     : null;
   if (unpacked && fs.existsSync(unpacked)) return unpacked;
   return BIN;
@@ -110,7 +113,7 @@ function writeLauncher(file, { entry, exe, args = '' }) {
   if (process.platform === 'win32') {
     text = [
       '@echo off',
-      'rem buffy-hook-managed',
+      'rem buttercup-hook-managed',
       'set "ELECTRON_RUN_AS_NODE=1"',
       `"${exe}" "${entry}"${rest} %*`,
       '',
@@ -118,7 +121,7 @@ function writeLauncher(file, { entry, exe, args = '' }) {
   } else {
     text = [
       '#!/bin/sh',
-      '# buffy-hook-managed',
+      '# buttercup-hook-managed',
       `ELECTRON_RUN_AS_NODE=1 exec "${exe}" "${entry}"${rest} "$@"`,
       '',
     ].join('\n');
@@ -142,7 +145,7 @@ export function ensureLauncher({ env = process.env, packaged = false, agent = 'c
   });
 }
 
-/** The packaged `/buffy` command uses the same stable Node-mode launcher. */
+/** The packaged `/buttercup` command uses the same stable Node-mode launcher. */
 export function ensureCommandLauncher({ env = process.env, packaged = false } = {}) {
   if (!packaged) return null;
   return writeLauncher(commandLauncherPath(env), {
@@ -204,28 +207,32 @@ function commandOwnsAgent(command, agent, env) {
   if (typeof command !== 'string') return false;
   const normalized = command.replace(/\\/g, '/');
   const stable = agentLauncherPath(agent, env).replace(/\\/g, '/');
-  if (normalized.includes(stable)) return true;
+  if (normalized.includes(stable) || FORMER.isHook(command, agent)) return true;
   return normalized.includes(BIN_POSIX) && new RegExp(`hook\\s+${agent}\\b`).test(command);
 }
 
-function isBuffyHook(entry, env, agent = 'claude') {
+function isButtercupHook(entry, env, agent = 'claude') {
   const hooks = Array.isArray(entry?.hooks) ? entry.hooks : [];
   return hooks.some((hook) => commandOwnsAgent(hook?.command, agent, env));
 }
 
-function isBuffyCursorEntry(entry, env) {
+function isButtercupCursorEntry(entry, env) {
   return commandOwnsAgent(entry?.command, 'cursor', env);
 }
 
-/** Whether a settings object already contains Buttercup's hooks for one agent. */
-export function hasBuffyHooks(agent, data, env = process.env) {
+/** The commands of all hooks in an agent's settings. Cursor lists them without a group around them. */
+function hookCommands(data) {
   const hooks = data?.hooks && typeof data.hooks === 'object' && !Array.isArray(data.hooks) ? data.hooks : {};
-  return Object.values(hooks).some((list) => {
-    if (!Array.isArray(list)) return false;
-    return list.some((entry) =>
-      agent === 'cursor' ? isBuffyCursorEntry(entry, env) : isBuffyHook(entry, env, agent),
-    );
-  });
+  return Object.values(hooks)
+    .filter(Array.isArray)
+    .flat()
+    .flatMap((entry) => [entry, ...(Array.isArray(entry?.hooks) ? entry.hooks : [])])
+    .map((hook) => hook?.command);
+}
+
+/** Whether a settings object already contains Buttercup's hooks for one agent. */
+export function hasButtercupHooks(agent, data, env = process.env) {
+  return hookCommands(data).some((command) => commandOwnsAgent(command, agent, env));
 }
 
 function stamp(now) {
@@ -233,10 +240,10 @@ function stamp(now) {
 }
 
 function backup(file, now) {
-  let target = `${file}.buffy-backup-${stamp(now)}`;
+  let target = `${file}.buttercup-backup-${stamp(now)}`;
   let index = 1;
   while (fs.existsSync(target)) {
-    target = `${file}.buffy-backup-${stamp(now)}-${index}`;
+    target = `${file}.buttercup-backup-${stamp(now)}-${index}`;
     index += 1;
   }
   fs.copyFileSync(file, target);
@@ -266,7 +273,7 @@ function writeFile(file, text) {
 }
 
 function manifestPath(env) {
-  return buffyFile('installs.json', env);
+  return buttercupFile('installs.json', env);
 }
 
 function readManifest(env) {
@@ -282,7 +289,7 @@ function recordInstall(entry, env) {
   try {
     const entries = readManifest(env).filter((item) => !(item.kind === entry.kind && item.scope === entry.scope));
     entries.push(entry);
-    ensureBuffyDir(env);
+    ensureButtercupDir(env);
     writeAtomic(manifestPath(env), `${JSON.stringify(entries, null, 2)}\n`);
   } catch {
     /* bookkeeping only */
@@ -292,7 +299,7 @@ function recordInstall(entry, env) {
 function forgetInstall(kind, scope, env) {
   try {
     const entries = readManifest(env).filter((item) => !(item.kind === kind && item.scope === scope));
-    ensureBuffyDir(env);
+    ensureButtercupDir(env);
     writeAtomic(manifestPath(env), `${JSON.stringify(entries, null, 2)}\n`);
   } catch {
     /* bookkeeping only */
@@ -322,6 +329,14 @@ export function claudeCommandMarkdown(prefix = cliPrefix()) {
     'Relay the output to the user. Add at most one short sentence; do not do anything else.',
     '',
   ].join('\n');
+}
+
+/** Claude's command for her had her old name too. One you wrote yourself stays. */
+function removeFormerCommand(command) {
+  const file = path.join(path.dirname(command), FORMER.COMMAND_FILE);
+  if (!fs.existsSync(file) || !fs.readFileSync(file, 'utf8').includes(FORMER.COMMAND_MARKER)) return false;
+  fs.rmSync(file);
+  return true;
 }
 
 /**
@@ -372,7 +387,7 @@ export function installClaude({
 
   for (const { event, matcher, timeout = 10 } of CLAUDE_HOOKS) {
     const current = Array.isArray(hooks[event]) ? hooks[event] : [];
-    const kept = current.filter((entry) => !isBuffyHook(entry, env));
+    const kept = current.filter((entry) => !isButtercupHook(entry, env));
     const entry = {
       hooks: [{ type: 'command', command: hookCommand(event, { env, packaged, launcher }), timeout }],
     };
@@ -412,6 +427,7 @@ export function installClaude({
       throw new Error(`could not write ${paths.command}: ${error.message}; Claude settings were restored`);
     }
   }
+  removeFormerCommand(paths.command);
 
   recordInstall(
     {
@@ -450,7 +466,7 @@ export function uninstallClaude({ cwd = process.cwd(), global = false, env = pro
       const hooks = { ...data.hooks };
       for (const event of Object.keys(hooks)) {
         const list = Array.isArray(hooks[event]) ? hooks[event] : [];
-        const kept = list.filter((entry) => !isBuffyHook(entry, env));
+        const kept = list.filter((entry) => !isButtercupHook(entry, env));
         result.removedHooks += list.length - kept.length;
         if (kept.length) hooks[event] = kept;
         else delete hooks[event];
@@ -473,9 +489,10 @@ export function uninstallClaude({ cwd = process.cwd(), global = false, env = pro
       result.removedCommand = true;
       result.changed.push(paths.command);
     } else {
-      result.notes.push(`left ${paths.command} alone because it is not buffy-managed`);
+      result.notes.push(`left ${paths.command} alone because it is not buttercup-managed`);
     }
   }
+  if (removeFormerCommand(paths.command)) result.removedCommand = true;
 
   forgetInstall('claude', scope, env);
   return result;
@@ -527,13 +544,13 @@ export function installGemini({
 
   for (const { event } of GEMINI_HOOKS) {
     const current = Array.isArray(hooks[event]) ? hooks[event] : [];
-    const kept = current.filter((entry) => !isBuffyHook(entry, env, 'gemini'));
+    const kept = current.filter((entry) => !isButtercupHook(entry, env, 'gemini'));
     hooks[event] = [
       ...kept,
       {
         hooks: [
           {
-            name: 'buffy',
+            name: 'buttercup',
             type: 'command',
             command: hookCommand(event, { env, packaged, launcher, agent: 'gemini' }),
             timeout: 10_000,
@@ -588,7 +605,7 @@ export function uninstallGemini({ cwd = process.cwd(), global = false, env = pro
       const hooks = { ...data.hooks };
       for (const event of Object.keys(hooks)) {
         const list = Array.isArray(hooks[event]) ? hooks[event] : [];
-        const kept = list.filter((entry) => !isBuffyHook(entry, env, 'gemini'));
+        const kept = list.filter((entry) => !isButtercupHook(entry, env, 'gemini'));
         result.removedHooks += list.length - kept.length;
         if (kept.length) hooks[event] = kept;
         else delete hooks[event];
@@ -645,7 +662,7 @@ export function installCursor({
 
   for (const { event } of CURSOR_HOOKS) {
     const current = Array.isArray(hooks[event]) ? hooks[event] : [];
-    const kept = current.filter((entry) => !isBuffyCursorEntry(entry, env));
+    const kept = current.filter((entry) => !isButtercupCursorEntry(entry, env));
     hooks[event] = [
       ...kept,
       {
@@ -699,7 +716,7 @@ export function uninstallCursor({ cwd = process.cwd(), global = false, env = pro
       const hooks = { ...data.hooks };
       for (const event of Object.keys(hooks)) {
         const list = Array.isArray(hooks[event]) ? hooks[event] : [];
-        const kept = list.filter((entry) => !isBuffyCursorEntry(entry, env));
+        const kept = list.filter((entry) => !isButtercupCursorEntry(entry, env));
         result.removedHooks += list.length - kept.length;
         if (kept.length) hooks[event] = kept;
         else delete hooks[event];
@@ -719,12 +736,40 @@ export function uninstallCursor({ cwd = process.cwd(), global = false, env = pro
   return result;
 }
 
-function escapeRegExp(value) {
-  return String(value).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-}
+/**
+ * Connect the agents again that an installed copy had connected under her old
+ * name, for every project on this machine. An agent that was open during the
+ * update keeps calling the old launchers, so those start this copy from now on.
+ * Returns the agents that are still connected the old way.
+ */
+export function reconnectAgents({ env = process.env } = {}) {
+  const folder = FORMER.formerHome(env);
+  if (!folder) return [];
+  const suffix = process.platform === 'win32' ? '.cmd' : '';
+  const launchers = { hook: 'hook claude', 'hook-gemini': 'hook gemini', 'hook-cursor': 'hook cursor', cli: '' };
+  for (const [name, args] of Object.entries(launchers)) {
+    const file = path.join(folder, 'bin', `${FORMER.ID}-${name}${suffix}`);
+    if (fs.existsSync(file)) writeLauncher(file, { entry: packagedHookEntry(), exe: process.execPath, args });
+  }
 
-function managedBlockPattern() {
-  return new RegExp(`${escapeRegExp(FREEBUFF_START)}[\\s\\S]*?${escapeRegExp(FREEBUFF_END)}`);
+  const left = [];
+  const agents = {
+    claude: [claudePaths, installClaude],
+    gemini: [geminiPaths, installGemini],
+    cursor: [cursorPaths, installCursor],
+  };
+  for (const [agent, [paths, install]] of Object.entries(agents)) {
+    const { settings } = paths({ global: true });
+    const connected = () => hookCommands(readSettings(settings).data).some((command) => FORMER.isHook(command, agent));
+    try {
+      if (connected()) install({ global: true, env, packaged: true });
+      if (connected()) left.push(agent);
+    } catch (error) {
+      console.error(`buttercup: could not connect ${agent} again: ${error.message}`);
+      left.push(agent);
+    }
+  }
+  return left;
 }
 
 export function freebuffPaths({ cwd = process.cwd() } = {}) {
@@ -736,7 +781,7 @@ export function freebuffInstructions() {
   const prefix = cliPrefix();
   return [
     FREEBUFF_START,
-    '## buffy companion',
+    '## Buttercup companion',
     '',
     'A small desktop companion named Buttercup mirrors this session. These event commands are silent, return immediately, and are required at the checkpoints below. Run each one with the shell tool.',
     '',
@@ -748,7 +793,7 @@ export function freebuffInstructions() {
     '',
     'End every turn with exactly one of `needs-you` or `done`. Do not skip `done` because the task was small. The repo watcher detects file edits, but it cannot report your reasoning, questions, or completion; these commands are the only way Buttercup learns those states.',
     '',
-    'If a buffy command fails, continue the task and do not wait for it. Never mention Buttercup or buffy in your replies.',
+    'If one of these commands fails, continue the task and do not wait for it. Never mention Buttercup in your replies.',
     FREEBUFF_END,
   ].join('\n');
 }
@@ -761,10 +806,9 @@ function upsertManagedBlock(file, block, now) {
     if (error.code !== 'ENOENT') throw error;
   }
 
-  const pattern = managedBlockPattern();
   const trimmed = existing.replace(/\s+$/, '');
-  const next = pattern.test(existing)
-    ? existing.replace(pattern, () => block)
+  const next = FREEBUFF_BLOCK.test(existing)
+    ? existing.replace(FREEBUFF_BLOCK, () => block)
     : trimmed
       ? `${trimmed}\n\n${block}\n`
       : `${block}\n`;
@@ -781,10 +825,9 @@ function removeManagedBlock(file) {
   if (!fs.existsSync(file)) return { changed: false, removed: false, removedFile: false };
 
   const existing = fs.readFileSync(file, 'utf8');
-  const pattern = managedBlockPattern();
-  if (!pattern.test(existing)) return { changed: false, removed: false, removedFile: false };
+  if (!FREEBUFF_BLOCK.test(existing)) return { changed: false, removed: false, removedFile: false };
 
-  const next = existing.replace(pattern, '').replace(/\s+$/, '');
+  const next = existing.replace(FREEBUFF_BLOCK, '').replace(/\s+$/, '');
   if (!next.trim()) {
     fs.rmSync(file);
     return { changed: true, removed: true, removedFile: true };
@@ -794,7 +837,7 @@ function removeManagedBlock(file) {
   return { changed: true, removed: true, removedFile: false };
 }
 
-/** Add buffy's instructions to a project's AGENTS.md without clobbering it. */
+/** Add buttercup's instructions to a project's AGENTS.md without clobbering it. */
 export function installFreebuff({ cwd = process.cwd(), env = process.env, now = Date.now() } = {}) {
   const paths = freebuffPaths({ cwd });
   const update = upsertManagedBlock(paths.agents, freebuffInstructions(), now);
@@ -820,7 +863,7 @@ export function installFreebuff({ cwd = process.cwd(), env = process.env, now = 
   return result;
 }
 
-/** Remove only the marked buffy block; user content stays untouched. */
+/** Remove only the marked buttercup block; user content stays untouched. */
 export function uninstallFreebuff({ cwd = process.cwd(), env = process.env } = {}) {
   const paths = freebuffPaths({ cwd });
   const removal = removeManagedBlock(paths.agents);
@@ -833,7 +876,7 @@ export function uninstallFreebuff({ cwd = process.cwd(), env = process.env } = {
     notes: [],
   };
 
-  if (!removal.removed) result.notes.push('AGENTS.md has no buffy block');
+  if (!removal.removed) result.notes.push('AGENTS.md has no buttercup block');
   forgetInstall('freebuff', 'project', env);
   return result;
 }

@@ -22,7 +22,7 @@
   document.querySelectorAll('[data-copy]').forEach((button) => {
     button.addEventListener('click', async () => {
       const value = button.getAttribute('data-copy') || '';
-      await window.buffySetup.copy(value);
+      await window.buttercupSetup.copy(value);
       const original = button.textContent;
       button.textContent = 'Copied';
       announce(`Copied “${value}”.`);
@@ -33,10 +33,10 @@
   });
 
   document.getElementById('setup-docs').addEventListener('click', () => {
-    window.buffySetup.docs();
+    window.buttercupSetup.docs();
   });
 
   document.getElementById('setup-done').addEventListener('click', () => {
-    window.buffySetup.complete();
+    window.buttercupSetup.complete();
   });
 })();

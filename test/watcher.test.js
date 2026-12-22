@@ -9,21 +9,21 @@ import { readConfig } from '../src/config.js';
 import { startDaemon } from '../src/daemon.js';
 import { isIgnored } from '../src/watcher.js';
 
-const project = fs.mkdtempSync(path.join(os.tmpdir(), 'buffy-watch-'));
-const home = fs.mkdtempSync(path.join(os.tmpdir(), 'buffy-watch-home-'));
+const project = fs.mkdtempSync(path.join(os.tmpdir(), 'buttercup-watch-'));
+const home = fs.mkdtempSync(path.join(os.tmpdir(), 'buttercup-watch-home-'));
 const env = {
   ...process.env,
-  BUFFY_HOME: home,
-  BUFFY_FREEBUFF_HOME: `${home}/no-freebuff`,
+  BUTTERCUP_HOME: home,
+  BUTTERCUP_FREEBUFF_HOME: `${home}/no-freebuff`,
   CLAUDE_CONFIG_DIR: `${home}/no-claude`,
 };
-delete env.BUFFY_PORT;
+delete env.BUTTERCUP_PORT;
 
 const hasGit = spawnSync('git', ['--version'], { encoding: 'utf8' }).status === 0;
 if (hasGit) {
   execFileSync('git', ['init'], { cwd: project, stdio: 'ignore' });
-  execFileSync('git', ['config', 'user.email', 'buffy@example.test'], { cwd: project });
-  execFileSync('git', ['config', 'user.name', 'buffy test'], { cwd: project });
+  execFileSync('git', ['config', 'user.email', 'buttercup@example.test'], { cwd: project });
+  execFileSync('git', ['config', 'user.name', 'buttercup test'], { cwd: project });
   fs.writeFileSync(path.join(project, '.gitignore'), 'ignored.txt\nnode_modules/\n');
   fs.writeFileSync(path.join(project, 'base.txt'), 'base\n');
   fs.writeFileSync(path.join(project, 'staged.txt'), 'staged\n');
@@ -85,7 +85,7 @@ test.after(async () => {
 test('ignore patterns match path segments and globs', () => {
   assert.equal(isIgnored('node_modules/pkg/index.js', ['node_modules']), true);
   assert.equal(isIgnored('src/app.ts', ['node_modules']), false);
-  assert.equal(isIgnored('.claude/settings.json.buffy-backup-1', ['*.buffy-backup-*']), true);
+  assert.equal(isIgnored('.claude/settings.json.buttercup-backup-1', ['*.buttercup-backup-*']), true);
   assert.equal(isIgnored('src/app.ts', []), false);
 });
 
@@ -115,7 +115,7 @@ test('file churn sets working, quiet sets done, then idle', async () => {
   assert.equal(idle.current.state, 'idle');
 });
 
-test('ignored paths do not disturb Buffy', async () => {
+test('ignored paths do not disturb Buttercup', async () => {
   await post({ state: 'idle', source: 'test' });
   await waitFor((state) => state.current.state === 'idle');
 

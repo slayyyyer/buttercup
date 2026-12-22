@@ -1,6 +1,6 @@
 /**
  * Celebration is the one optimistic state in Buttercup, so it needs a real signal.
- * A caller must either run `buffy celebrate` itself or hand us a tool response
+ * A caller must either run `buttercup celebrate` itself or hand us a tool response
  * that explicitly says the process exited 0. File churn and "tool finished"
  * are deliberately not enough.
  */

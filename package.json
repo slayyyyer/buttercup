@@ -1,5 +1,5 @@
 {
-  "name": "buffy",
+  "name": "buttercup",
   "version": "5.0.0",
   "private": true,
   "description": "A tiny always-on-top companion that reacts to what your coding agent is doing.",
@@ -11,10 +11,10 @@
   "type": "module",
   "main": "overlay/main.cjs",
   "bin": {
-    "buffy": "bin/buffy.js"
+    "buttercup": "bin/buttercup.js"
   },
   "scripts": {
-    "buffy": "node bin/buffy.js",
+    "buttercup": "node bin/buttercup.js",
     "daemon": "node src/daemon.js",
     "start": "electron .",
     "overlay": "electron .",
@@ -26,10 +26,10 @@
     "test": "node --test",
     "test:shots": "node --test test/golden-shots.test.js",
     "smoke:packaged": "node scripts/smoke-packaged.js",
-    "art:sheet": "electron scripts/buffy-art/sheet.cjs",
-    "art:icon": "electron scripts/buffy-art/sheet.cjs --icon",
-    "art:site": "electron scripts/buffy-art/sheet.cjs --site",
-    "art:buffy": "node scripts/buffy-art/draw.mjs"
+    "art:sheet": "electron scripts/buttercup-art/sheet.cjs",
+    "art:icon": "electron scripts/buttercup-art/sheet.cjs --icon",
+    "art:site": "electron scripts/buttercup-art/sheet.cjs --site",
+    "art:buttercup": "node scripts/buttercup-art/draw.mjs"
   },
   "engines": {
     "node": ">=20"

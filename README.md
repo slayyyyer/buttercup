@@ -15,17 +15,14 @@ carry a prompt into Claude without sending it for you.
   <a href="https://github.com/slayyyyer/buttercup#readme">Source</a>
 </p>
 
-> She used to be called Buffy. The `buffy` command, the `~/.buffy` folder, and the
-> program file keep that name, so whatever you have set up keeps working.
-
 ```
 Claude Code ──hooks──────────┐
 Gemini CLI ──hooks───────────┤
-Cursor ──hooks──────────────┤
+Cursor ──hooks───────────────┤
 Freebuff ──AGENTS.md─────────┤
-repo edits ──watcher─────────┼──► HTTP + SSE 127.0.0.1:4517 ──► daemon ──► ~/.buffy/state.json
-a script ──buffy─────────────┘                                      │
-                                                                    └──► Electron overlay + settings
+repo edits ──watcher─────────┼──► HTTP + SSE 127.0.0.1:4517 ──► daemon ──► ~/.buttercup/state.json
+a script ──buttercup─────────┘                                    │
+                                                                  └──► Electron overlay + settings
 ```
 
 Buttercup is not a chatbot. Agents send events; the daemon owns the state and
@@ -61,7 +58,7 @@ painter:
 - [x] a zero-config Claude transcript fallback that yields to installed hooks
 - [x] a 90-second liveness clock that marks a silent session quiet without deleting it
 - [x] pose hysteresis so a tool boundary cannot strobe the art
-- [x] readiness reported per adapter in `/health`, `/state`, and `buffy status`
+- [x] readiness reported per adapter in `/health`, `/state`, and `buttercup status`
 
 Every release from 2.0.1 through 5.0.0 is written up in
 [CHANGELOG.md](CHANGELOG.md).
@@ -84,7 +81,7 @@ Buttercup is not in a package manager there.
 ```bash
 brew tap slayyyyer/buttercup https://github.com/slayyyyer/buttercup
 brew trust slayyyyer/buttercup
-brew install --cask buffy
+brew install --cask buttercup
 ```
 
 Homebrew refuses to load casks from an untrusted third-party tap, so
@@ -92,12 +89,11 @@ Homebrew refuses to load casks from an untrusted third-party tap, so
 tap, not every tap, and the install fails without it.
 
 `homebrew/cask` requires Gatekeeper to pass, which an unsigned build cannot, so
-Buttercup keeps her own tap (`Casks/buffy.rb` in this repository). macOS lets
-only signed apps update themselves, so get a new version with
-`brew upgrade --cask buffy`, or with a new disk image if you installed her from
-one. Homebrew still quarantines the download, so approve her once in **System
-Settings → Privacy & Security → Open Anyway**. macOS lists her as Buffy, the
-name of the program file.
+Buttercup keeps her own tap (`Casks/buttercup.rb` in this repository). macOS
+lets only signed apps update themselves, so get a new version with
+`brew upgrade --cask buttercup`, or with a new disk image if you installed her
+from one. Homebrew still quarantines the download, so approve her once in
+**System Settings → Privacy & Security → Open Anyway**.
 
 ### Direct installers
 
@@ -110,8 +106,8 @@ Buttercup **5.0.0** ships for Windows, macOS, and Linux:
 
 The packaged app includes Buttercup, the local daemon, and stable hook and CLI
 launchers, so Claude Code does **not** need a Node checkout. Open **Settings →
-Connection** to install or repair the hooks and the `/buffy` command. Only the
-optional `buffy` terminal CLI runs from the source checkout.
+Connection** to install or repair the hooks and the `/buttercup` command. Only
+the optional `buttercup` terminal CLI runs from the source checkout.
 
 Builds are unsigned unless signing credentials are configured, so Windows
 SmartScreen and macOS Gatekeeper may ask you to confirm. See
@@ -121,8 +117,8 @@ SmartScreen and macOS Gatekeeper may ask you to confirm. See
 
 ```bash
 npm install          # installs Electron
-npm link             # optional: put `buffy` on your PATH
-buffy overlay        # starts the daemon on demand and shows Buttercup
+npm link             # optional: put `buttercup` on your PATH
+buttercup overlay    # starts the daemon on demand and shows Buttercup
 ```
 
 The overlay is frameless, transparent, and always on top. Drag her wherever
@@ -131,11 +127,31 @@ her feet for compose, activity, saying hi, compact mode, and settings.
 
 The first-run setup window explains the overlay, the global shortcut, the
 Claude connection, and where state lives. Reopen it from the tray or with
-`buffy overlay --onboarding`.
+`buttercup overlay --onboarding`.
 
 <p align="center">
   <img src="docs/shots/overlay.webp" width="320" alt="Buttercup at her easel in the cherry dress. A bubble over her head says Claude is using Edit, her pill says Working, editing, and a small toolbar sits at her feet">
 </p>
+
+### Coming from 5.0 or earlier
+
+Up to 5.0 the app, the command, and her folder were called `buffy`, the name she
+started out with. An installed copy sorts that out by itself. At its first start
+it brings along everything in `~/.buffy`, connects your agents again, and on
+Windows and Linux keeps **Launch at login**. A week later it deletes what the old
+copy left behind. A few things are up to you:
+
+- **On a Mac,** turn on **Launch at login** again. If you installed her from a
+  disk image, also quit the old `Buffy.app` and delete it. Homebrew does that
+  for you.
+- **On Windows,** pin her to the taskbar again if you had her there.
+- **In a project** with her instructions or hooks, run
+  `buttercup install freebuff` or `buttercup install claude` there again. That
+  replaces the old ones.
+- **From source,** run `npm unlink -g buffy` and `npm link`, and connect your
+  agents again.
+- **In your own scripts,** `buffy` is now `buttercup`, and variables start with
+  `BUTTERCUP_` instead of `BUFFY_`.
 
 ## Compose for Claude
 
@@ -194,7 +210,7 @@ A celebration is never inferred from file churn. Send it explicitly after a
 pass you actually saw:
 
 ```sh
-buffy celebrate "tests passed"
+buttercup celebrate "tests passed"
 ```
 
 The Claude Code hook also forwards a celebration when a test or build command's
@@ -236,7 +252,7 @@ or deleting the look.
 
 Every agent event belongs to a session. Claude hooks use the payload
 `session_id`; the watcher has its own session; CLI callers can pass
-`--session <id>` or set `BUFFY_SESSION`.
+`--session <id>` or set `BUTTERCUP_SESSION`.
 
 The visible state is the highest-priority active session:
 
@@ -256,8 +272,8 @@ Requests are tracked separately from session state:
 Activity cards carry the project folder a session reported. **Show project**
 opens that folder in your file manager; if the session never reported one, or
 the folder is gone, Buttercup copies the session id instead so it can still be
-traced with `buffy status`. Claude hooks supply the folder automatically, and
-`buffy event --cwd <dir>` does it for CLI callers.
+traced with `buttercup status`. Claude hooks supply the folder automatically,
+and `buttercup event --cwd <dir>` does it for CLI callers.
 
 Three lifecycles are intentionally separate:
 
@@ -268,15 +284,15 @@ Three lifecycles are intentionally separate:
 | Stale session expiry | 30 minutes | Quiet sessions are removed |
 
 These are configurable with `doneHoldMs` and `sessionTtlMs` in
-`~/.buffy/config.json`.
+`~/.buttercup/config.json`.
 
 ## Personality and quiet time
 
 **Settings → Personality** controls idle hobbies, extra gestures, return
-greetings, sleepiness, thought bubbles (Off / Emoji / Words), reduced motion, and
-reply reactions. Reply reactions are **off by default** and only use transient
-presentation categories. Decorations pause while composing, recording, or
-showing activity cards. Settings previews are visual only and do not trigger
+greetings, sleepiness, thought bubbles (Off / Emoji / Words), reduced motion,
+and reply reactions. Reply reactions are **off by default** and only use
+transient presentation categories. Decorations pause while composing, recording,
+or showing activity cards. Settings previews are visual only and do not trigger
 live reactions.
 
 ## Alerts
@@ -307,29 +323,29 @@ changes are visible before you leave settings.
 ## Claude Code
 
 Use **Settings → Connection → Connect Claude Code** in the packaged app. It
-writes a stable launcher to `~/.buffy/bin/buffy-hook.cmd` (Windows) or
-`~/.buffy/bin/buffy-hook` (macOS/Linux), then merges hooks into the **user**
-Claude settings (`~/.claude/settings.json`). The launcher runs the packaged
-Electron binary in Node mode and survives app updates. It also writes
-`~/.buffy/bin/buffy-cli.cmd` / `buffy-cli` for the `/buffy` command, so the
-slash command works without a checkout too.
+writes a stable launcher to `~/.buttercup/bin/buttercup-hook.cmd` (Windows) or
+`~/.buttercup/bin/buttercup-hook` (macOS/Linux), then merges hooks into the
+**user** Claude settings (`~/.claude/settings.json`). The launcher runs the
+packaged Electron binary in Node mode and survives app updates. It also writes
+`~/.buttercup/bin/buttercup-cli.cmd` / `buttercup-cli` for the `/buttercup`
+command, so the slash command works without a checkout too.
 
 From a source checkout, the equivalent is:
 
 ```bash
-buffy install claude --global
+buttercup install claude --global
 # or project scope:
-buffy install claude
+buttercup install claude
 ```
 
 The installer:
 
 - preserves unrelated hooks and settings
-- backs up every changed file as `<name>.buffy-backup-<timestamp>`
+- backs up every changed file as `<name>.buttercup-backup-<timestamp>`
 - writes atomically and restores the prior settings if the command file fails
 - respects Claude's `disableAllHooks` and refuses to claim a connection when
   hooks are disabled
-- records the install in `~/.buffy/installs.json`
+- records the install in `~/.buttercup/installs.json`
 - observes without blocking by default: every hook exits 0 and writes
   diagnostics only to stderr. The opt-in decision path waits for at most eight
   seconds, then falls through to Claude's normal prompt.
@@ -365,21 +381,21 @@ without a decision and Claude's normal prompt appears. If the overlay is not
 connected, Buttercup does not wait at all.
 
 The response is limited to Claude Code. Gemini permission notifications and
-Cursor hooks stay view-only because neither exposes a safe response channel.
-The daemon requires a local control token for decisions, rejects browser
-`Origin` requests, and removes the action as soon as the hook times out or the
-request is resolved. The token is written to `~/.buffy/runtime.json`; it is not
-an OS-level boundary against other software running as your user, so enable this
+Cursor hooks stay view-only because neither exposes a safe response channel. The
+daemon requires a local control token for decisions, rejects browser `Origin`
+requests, and removes the action as soon as the hook times out or the request is
+resolved. The token is written to `~/.buttercup/runtime.json`; it is not an
+OS-level boundary against other software running as your user, so enable this
 only on a machine you trust.
 
 ## Gemini CLI
 
 Use **Settings → Connection → Connect Gemini CLI**. The packaged app writes a
-stable launcher to `~/.buffy/bin/` and merges hook groups into the
+stable launcher to `~/.buttercup/bin/` and merges hook groups into the
 **user-level** Gemini settings (`~/.gemini/settings.json`). Existing settings
 and hook groups are preserved, unrelated hooks keep running, and
 `hooksConfig.enabled: false` is respected rather than overridden. From a source
-checkout, use `buffy install gemini --global`; without `--global` it writes
+checkout, use `buttercup install gemini --global`; without `--global` it writes
 project settings in `.gemini/settings.json`.
 
 | Gemini CLI event | Buttercup behavior |
@@ -402,7 +418,7 @@ it in Gemini itself.
 
 Use **Settings → Connection → Connect Cursor**. The packaged app merges hooks
 into the **user-level** `~/.cursor/hooks.json`; from a checkout use
-`buffy install cursor --global`, or omit `--global` for a project-level
+`buttercup install cursor --global`, or omit `--global` for a project-level
 `.cursor/hooks.json`. Existing hooks and the schema version are preserved.
 
 | Cursor event | Buttercup behavior |
@@ -432,9 +448,9 @@ signals:
 - **Repo watcher (dependable):** file churn sends `working`; a quiet window
   sends `done` with category `settled-inferred` and message `activity settled`.
   It never claims a test passed or that work succeeded.
-- **AGENTS.md instructions (best-effort):** `buffy install freebuff` appends a
-  marked block asking the agent to send thinking/working/needs-you/done events.
-  Agents can ignore it.
+- **AGENTS.md instructions (best-effort):** `buttercup install freebuff` appends
+  a marked block asking the agent to send thinking/working/needs-you/done
+  events. Agents can ignore it.
 
 The database signal reports a locally executed turn in detail. Freebuff writes
 no local turn state for a turn that runs somewhere else, so Buttercup stays
@@ -450,50 +466,49 @@ daemon restarts to apply the change.
 
 | Command | Purpose |
 | --- | --- |
-| `buffy daemon` | Run the local daemon in the foreground |
-| `buffy event <state> [--msg "text"] [--source name] [--session id] [--cwd dir]` | Send a state change |
-| `buffy hello` | Say hi, mood, and XP |
-| `buffy celebrate [message]` | Explicit celebration for a verified test or build pass |
-| `buffy dismiss <session>` | Clear one active session |
-| `buffy status [--json]` | Current state, sessions, mood, XP, daemon health |
-| `buffy overlay [--dev] [--onboarding] [--shot file.png]` | Show the overlay and optional setup |
-| `buffy hatch "<prompt>"` | Generate a custom sprite with OpenAI Images |
-| `buffy install claude [--global]` | Merge Claude hooks and `/buffy` |
-| `buffy install gemini [--global]` | Merge Gemini CLI lifecycle hooks |
-| `buffy install cursor [--global]` | Merge Cursor observational hooks |
-| `buffy uninstall claude [--global]` | Remove only Buttercup's Claude hooks |
-| `buffy uninstall gemini [--global]` | Remove only Buttercup's Gemini hooks |
-| `buffy uninstall cursor [--global]` | Remove only Buttercup's Cursor hooks |
-| `buffy install freebuff` | Add best-effort AGENTS.md instructions |
-| `buffy uninstall freebuff` | Remove only those instructions |
+| `buttercup daemon` | Run the local daemon in the foreground |
+| `buttercup event <state> [--msg "text"] [--source name] [--session id] [--cwd dir]` | Send a state change |
+| `buttercup hello` | Say hi, mood, and XP |
+| `buttercup celebrate [message]` | Explicit celebration for a verified test or build pass |
+| `buttercup dismiss <session>` | Clear one active session |
+| `buttercup status [--json]` | Current state, sessions, mood, XP, daemon health |
+| `buttercup overlay [--dev] [--onboarding] [--shot file.png]` | Show the overlay and optional setup |
+| `buttercup hatch "<prompt>"` | Generate a custom sprite with OpenAI Images |
+| `buttercup install claude [--global]` | Merge Claude hooks and `/buttercup` |
+| `buttercup install gemini [--global]` | Merge Gemini CLI lifecycle hooks |
+| `buttercup install cursor [--global]` | Merge Cursor observational hooks |
+| `buttercup uninstall claude [--global]` | Remove only Buttercup's Claude hooks |
+| `buttercup uninstall gemini [--global]` | Remove only Buttercup's Gemini hooks |
+| `buttercup uninstall cursor [--global]` | Remove only Buttercup's Cursor hooks |
+| `buttercup install freebuff` | Add best-effort AGENTS.md instructions |
+| `buttercup uninstall freebuff` | Remove only those instructions |
 
-States accepted by `buffy event`: `idle`, `thinking`, `working`, `needs-you`,
-`done`, `error`.
+States accepted by `buttercup event`: `idle`, `thinking`, `working`,
+`needs-you`, `done`, `error`.
 
 ## Files
 
 | Path | Contents |
 | --- | --- |
-| `~/.buffy/preferences.json` | v4 identity, looks, personality, shortcuts, alerts, connection, updates |
-| `~/.buffy/state.json` | companion identity, sprite, mood, XP, counters |
-| `~/.buffy/window.json` | full/compact positions, size (80–175% scale), and the remembered corner per display |
-| `~/.buffy/config.json` | port, timing, watcher, hatch settings |
-| `~/.buffy/runtime.json` | daemon pid/port while running |
-| `~/.buffy/onboarding.json` | first-run acknowledgement |
-| `~/.buffy/installs.json` | installer manifest (scope, files, launcher, backups) |
-| `~/.buffy/hook-last-<agent>.json` | last hook event seen per agent (health only) |
-| `~/.buffy/hook-last.json` | legacy Claude health record (still written for compatibility) |
-| `~/.buffy/bin/` | stable packaged hook launcher |
-| `~/.buffy/sprites/` | generated hatch PNGs |
+| `~/.buttercup/preferences.json` | v4 identity, looks, personality, shortcuts, alerts, connection, updates |
+| `~/.buttercup/state.json` | companion identity, sprite, mood, XP, counters |
+| `~/.buttercup/window.json` | full/compact positions, size (80–175% scale), and the remembered corner per display |
+| `~/.buttercup/config.json` | port, timing, watcher, hatch settings |
+| `~/.buttercup/runtime.json` | daemon pid/port while running |
+| `~/.buttercup/onboarding.json` | first-run acknowledgement |
+| `~/.buttercup/installs.json` | installer manifest (scope, files, launcher, backups) |
+| `~/.buttercup/hook-last-<agent>.json` | last hook event seen per agent (health only) |
+| `~/.buttercup/hook-last.json` | legacy Claude health record (still written for compatibility) |
+| `~/.buttercup/bin/` | stable packaged hook launcher |
+| `~/.buttercup/sprites/` | generated hatch PNGs |
 
-Preferences from 2.0 on carry over: what you typed and switched stays, and a
-companion still called Buffy becomes Buttercup. From before that, only the hobby
-and sleep settings of `config.overlay` are read; an old `~/.buffy/wardrobe.json`
-is left alone, because its clothes are gone.
+Preferences from 2.0 on carry over: what you typed and switched stays. From
+before that, only the hobby and sleep settings of `config.overlay` are read; an
+old `~/.buttercup/wardrobe.json` is left alone, because its clothes are gone.
 
 ## Configuration
 
-`~/.buffy/config.json` is optional; defaults include:
+`~/.buttercup/config.json` is optional; defaults include:
 
 ```json
 {
@@ -533,11 +548,11 @@ is left alone, because its clothes are gone.
 }
 ```
 
-`BUFFY_PORT` overrides the port for one process. `BUFFY_HOME` relocates all
-state (used by tests). `BUFFY_FREEBUFF_HOME` and `CLAUDE_CONFIG_DIR` relocate
-the two databases and transcripts those adapters read. Preferences are edited
-through the settings window; the main process normalizes them before every
-save.
+`BUTTERCUP_PORT` overrides the port for one process. `BUTTERCUP_HOME` relocates
+all state (used by tests). `BUTTERCUP_FREEBUFF_HOME` and `CLAUDE_CONFIG_DIR`
+relocate the two databases and transcripts those adapters read. Preferences are
+edited through the settings window; the main process normalizes them before
+every save.
 
 A source switched off in this file — `watch.enabled`, `freebuff.enabled`, or
 `claudeTranscript.enabled` — stays off: **Settings → Connection** shows that
@@ -566,12 +581,12 @@ prints a single object, and it exits 2 if no turn arrives.
 
 ## Hatching a sprite
 
-`buffy hatch` generates a transparent PNG with OpenAI Images, stores it in
-`~/.buffy/sprites/`, and swaps it into the running companion. The overlay keeps
-its bob and state effects; the generated art replaces the layered body. A custom
-sprite is a full-body replacement, so outfits and the things she holds are not
-drawn over it. Set `OPENAI_API_KEY` in the shell that runs the command; the key
-is never written to her state or logged.
+`buttercup hatch` generates a transparent PNG with OpenAI Images, stores it in
+`~/.buttercup/sprites/`, and swaps it into the running companion. The overlay
+keeps its bob and state effects; the generated art replaces the layered body. A
+custom sprite is a full-body replacement, so outfits and the things she holds
+are not drawn over it. Set `OPENAI_API_KEY` in the shell that runs the command;
+the key is never written to her state or logged.
 
 ## Security and privacy
 
@@ -583,14 +598,14 @@ is never written to her state or logged.
   presence** turns the capture exclusion off if you want her in a recording.
 - No telemetry.
 - Installed builds check GitHub Releases for updates. The only other outbound
-  request is `buffy hatch`, which sends the prompt to the configured image API
-  using your `OPENAI_API_KEY`.
+  request is `buttercup hatch`, which sends the prompt to the configured image
+  API using your `OPENAI_API_KEY`.
 - The watcher is local and never reads file contents.
 - The Freebuff and Claude adapters open their local files read-only, inside the
   same machine, and never write to them. Both can be switched off in **Settings
-  → Connection → Local session evidence** or in `~/.buffy/config.json`, where an
-  explicit `false` is final. Neither can send a prompt, answer a permission
-  request, or report a passing test.
+  → Connection → Local session evidence** or in `~/.buttercup/config.json`,
+  where an explicit `false` is final. Neither can send a prompt, answer a
+  permission request, or report a passing test.
 - The composer deliberately cannot send a prompt. It hands a URL to the OS and
   clears the draft only after a successful launch with no intervening edit.
 - Buttercup never installs Cursor's `preToolUse` permission hook, so the
@@ -604,10 +619,10 @@ is never written to her state or logged.
 
 ## Troubleshooting
 
-- **Buttercup does not appear.** Run `buffy status`; if the daemon is offline,
-  run `buffy daemon` in a terminal to see the error. Electron must be installed
-  (`npm install`).
-- **Port already in use.** Change `port` in `~/.buffy/config.json`.
+- **Buttercup does not appear.** Run `buttercup status`; if the daemon is
+  offline, run `buttercup daemon` in a terminal to see the error. Electron must
+  be installed (`npm install`).
+- **Port already in use.** Change `port` in `~/.buttercup/config.json`.
 - **Shortcut does nothing.** Open **Settings → Shortcuts**. A conflict with
   another app is reported there; choose a different accelerator.
 - **Claude connection says installed but no event.** Start a Claude Code
@@ -636,7 +651,7 @@ absent. To enable signing and notarization:
 | macOS | `MAC_CSC_LINK`, `MAC_CSC_KEY_PASSWORD`, `APPLE_ID`, `APPLE_APP_SPECIFIC_PASSWORD`, `APPLE_TEAM_ID` |
 
 Until those credentials exist, the macOS instructions lead with the Homebrew tap
-(`Casks/buffy.rb`) because it keeps upgrades in one place — not because it
+(`Casks/buttercup.rb`) because it keeps upgrades in one place — not because it
 avoids the warning. Homebrew does not suppress Gatekeeper, and Windows
 SmartScreen still warns once for the direct installer.
 
@@ -666,11 +681,11 @@ npx electron . --shot artifacts/overlay.png --shot-mode hello --shot-exit
 npx electron . --shot artifacts/settings.png --shot-mode settings --shot-exit
 ```
 
-Her art is drawn by the scripts in `scripts/buffy-art/`. Draw it again after
+Her art is drawn by the scripts in `scripts/buttercup-art/`. Draw it again after
 changing them; the tests notice layers that are out of date:
 
 ```bash
-npm run art:buffy        # her layers, in overlay/characters/buffy
+npm run art:buttercup    # her layers, in overlay/characters/buttercup
 npm run art:icon         # the icon of the app, the installers, and the site
 npm run art:site         # the website's pictures of her, its scenery, and its lettering
 npm run art:sheet -- --sheet poses   # a sheet to look over: poses, outfits, effects, faces, or sizes
@@ -681,12 +696,12 @@ npm run art:sheet -- --sheet poses   # a sheet to look over: poses, outfits, eff
 Use **Settings → Connection → Remove hooks** or:
 
 ```bash
-buffy uninstall claude --global
-buffy uninstall freebuff
+buttercup uninstall claude --global
+buttercup uninstall freebuff
 ```
 
-Turn off launch at login, quit Buttercup from the tray, then remove `~/.buffy`
-and the checkout (and `npm unlink buffy` if linked).
+Turn off launch at login, quit Buttercup from the tray, then remove
+`~/.buttercup` and the checkout (and `npm unlink buttercup` if linked).
 
 ## License
 

@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-import { buffyDir, ensureBuffyDir } from './config.js';
+import { buttercupDir, ensureButtercupDir } from './config.js';
 import { createState, loadState, saveState } from './state.js';
 
 const PNG_SIGNATURE = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
@@ -121,8 +121,8 @@ export async function generateHatch({
     throw imageError('image provider did not return a PNG; check the hatch model and baseUrl');
   }
 
-  ensureBuffyDir(env);
-  const spritesDir = path.join(buffyDir(env), 'sprites');
+  ensureButtercupDir(env);
+  const spritesDir = path.join(buttercupDir(env), 'sprites');
   fs.mkdirSync(spritesDir, { recursive: true });
   const stamp = new Date(now).toISOString().replace(/[:.]/g, '-');
   const id = `hatch-${stamp}-${Math.random().toString(36).slice(2, 8)}`;

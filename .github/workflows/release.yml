@@ -101,7 +101,7 @@ jobs:
       - name: Upload installer artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: buffy-${{ matrix.artifact }}-installers
+          name: buttercup-${{ matrix.artifact }}-installers
           path: |
             dist/*.exe
             dist/*.dmg
@@ -123,7 +123,7 @@ jobs:
       - name: Download installer artifacts
         uses: actions/download-artifact@v4
         with:
-          pattern: buffy-*-installers
+          pattern: buttercup-*-installers
           path: release-assets
           merge-multiple: true
 

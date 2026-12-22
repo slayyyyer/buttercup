@@ -6,7 +6,7 @@ function subscribe(channel, callback) {
   return () => ipcRenderer.removeListener(channel, handler);
 }
 
-contextBridge.exposeInMainWorld('buffy', {
+contextBridge.exposeInMainWorld('buttercup', {
   onState: (callback) => subscribe('state', callback),
   onOffline: (callback) => subscribe('offline', callback),
   onCursor: (callback) => subscribe('cursor', callback),

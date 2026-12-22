@@ -4,6 +4,8 @@ import net from 'node:net';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import FORMER from './former-name.cjs';
+
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const DAEMON_SCRIPT = path.resolve(HERE, 'daemon.js');
 
@@ -18,8 +20,8 @@ export function httpJson({ port, method = 'GET', path: pathname = '/', body, tim
       headers['content-type'] = 'application/json';
       headers['content-length'] = payload.length;
     }
-    if (source) headers['x-buffy-source'] = source;
-    if (session) headers['x-buffy-session'] = session;
+    if (source) headers['x-buttercup-source'] = source;
+    if (session) headers['x-buttercup-session'] = session;
 
     const req = http.request({ host: '127.0.0.1', port, method, path: pathname, headers, timeout }, (res) => {
       const chunks = [];
@@ -67,16 +69,16 @@ function portOpen(port) {
   });
 }
 
-/** Start the daemon on demand so `buffy event` always works from a bare repo. */
+/** Start the daemon on demand so `buttercup event` always works from a bare repo. */
 export async function ensureDaemon({ port, env = process.env, waitMs = 6000 } = {}) {
   const existing = await health(port);
-  if (existing) return existing;
+  if (existing && !(await FORMER.quitFormer(existing, env))) return existing;
 
   const child = spawn(process.execPath, [DAEMON_SCRIPT], {
     detached: true,
     stdio: 'ignore',
     windowsHide: true,
-    env: { ...env, BUFFY_PORT: String(port) },
+    env: { ...env, BUTTERCUP_PORT: String(port) },
   });
   child.on('error', () => {});
   child.unref();
@@ -88,10 +90,10 @@ export async function ensureDaemon({ port, env = process.env, waitMs = 6000 } = 
     const info = await health(port);
     if (info) return info;
     if (Date.now() > checkedAt && (await portOpen(port))) {
-      throw new Error(`port ${port} is already in use by something that is not a buffy daemon`);
+      throw new Error(`port ${port} is already in use by something that is not a buttercup daemon`);
     }
   }
-  throw new Error(`daemon did not start on port ${port}. Try \`buffy daemon\` to see why.`);
+  throw new Error(`daemon did not start on port ${port}. Try \`buttercup daemon\` to see why.`);
 }
 
 export async function postEvent(port, event, { timeout = 1500, full = false } = {}) {

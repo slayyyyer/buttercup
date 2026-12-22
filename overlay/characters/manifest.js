@@ -3,7 +3,7 @@
   if (typeof module === 'object' && module.exports) {
     module.exports = factory();
   } else {
-    root.BUFFY_MANIFEST = factory();
+    root.BUTTERCUP_MANIFEST = factory();
   }
 })(typeof globalThis !== 'undefined' ? globalThis : this, function buildManifest() {
   'use strict';
@@ -17,13 +17,13 @@
   // what she wears, so each outfit has a set of its own. `shadow` is the
   // eyeshadow she wears with it, dark and light, if not her everyday pink.
   function drawings(outfit, shadow = null) {
-    const files = (poses, suffix = '') => Object.fromEntries(poses.map((pose) => [pose, `buffy/${outfit}/poses/${pose}${suffix}.svg`]));
+    const files = (poses, suffix = '') => Object.fromEntries(poses.map((pose) => [pose, `buttercup/${outfit}/poses/${pose}${suffix}.svg`]));
     const poses = files(BEHIND);
     const posesFront = files(POSES, '-front');
     return {
-      base: `buffy/${outfit}/base.svg`,
-      body: `buffy/${outfit}/body.svg`,
-      hair: `buffy/${outfit}/hair.svg`,
+      base: `buttercup/${outfit}/base.svg`,
+      body: `buttercup/${outfit}/body.svg`,
+      hair: `buttercup/${outfit}/hair.svg`,
       // A stretch is the celebration's arms, without the confetti.
       poses: { ...poses, stretch: poses.celebrate },
       posesFront: { ...posesFront, stretch: posesFront.celebrate },
@@ -35,14 +35,14 @@
     version: 2,
     characters: [
       {
-        id: 'buffy',
+        id: 'buttercup',
         name: 'Buttercup',
         tagline: 'A little painter who keeps you company while you build.',
-        // Her art comes from scripts/buffy-art (npm run art:buffy). These boxes
+        // Her art comes from scripts/buttercup-art (npm run art:buttercup). These boxes
         // are in its drawings' pixels, from their top left corner; `face` and
         // `headBox` are a centre and a size.
         size: { width: 552, height: 690 },
-        head: 'buffy/head.svg',
+        head: 'buttercup/head.svg',
         wardrobe: {
           studio: drawings('studio', ['#7cc4f2', '#bfe4fb']),
           'cherry-dress': drawings('cherry-dress'),

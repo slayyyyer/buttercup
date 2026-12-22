@@ -9,19 +9,19 @@ import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 import electronPath from 'electron';
 
-import { buffy, manifest } from './helpers/characters.js';
-import { SHEET_NAMES, iconCell, sheetCells } from '../scripts/buffy-art/sheets.mjs';
+import { buttercup, manifest } from './helpers/characters.js';
+import { SHEET_NAMES, iconCell, sheetCells } from '../scripts/buttercup-art/sheets.mjs';
 
 const catalog = createRequire(import.meta.url)('../overlay/catalog.cjs');
-const RUNNER = fileURLToPath(new URL('../scripts/buffy-art/sheet.cjs', import.meta.url));
+const RUNNER = fileURLToPath(new URL('../scripts/buttercup-art/sheet.cjs', import.meta.url));
 
-const OUTFITS = Object.keys(buffy.wardrobe);
+const OUTFITS = Object.keys(buttercup.wardrobe);
 const cellsOf = (name, options) => sheetCells(name, { manifest, ...options });
 const labels = (cells) => cells.map(({ label }) => label);
 
 test('the poses sheet shows every pose in every outfit', () => {
   const cells = cellsOf('poses');
-  assert.deepEqual(labels(cells), OUTFITS.flatMap((outfit) => buffy.supportedPoses.map((pose) => `${outfit} ${pose}`)));
+  assert.deepEqual(labels(cells), OUTFITS.flatMap((outfit) => buttercup.supportedPoses.map((pose) => `${outfit} ${pose}`)));
   for (const { label, options } of cells) assert.equal(label, `${options.look.outfit} ${options.poseOverride}`);
 });
 
@@ -44,7 +44,7 @@ test('the sheet runner stops with a message when --pose has no pose after it', a
   }
 
   // A trailing --pose was once ignored, and the idle sheet drawn over outfits.png.
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'buffy-sheet-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'buttercup-sheet-'));
   try {
     for (const tail of [['--pose'], ['--pose', '--scale', '2']]) {
       const out = path.join(dir, 'outfits.png');
@@ -65,7 +65,7 @@ test('every sheet dresses her in a look she can wear, and shows every outfit whe
   for (const name of SHEET_NAMES) {
     const cells = cellsOf(name, { expressions: { calm: {} } });
     assert.ok(cells.length > 0, name);
-    for (const { label, options } of cells) assert.equal(catalog.isLookAvailable(options.look, 'buffy'), true, `${name}/${label}`);
+    for (const { label, options } of cells) assert.equal(catalog.isLookAvailable(options.look, 'buttercup'), true, `${name}/${label}`);
     const worn = new Set(cells.map(({ options }) => options.look.outfit));
     assert.equal(worn.size, name === 'faces' ? 1 : OUTFITS.length, name);
   }
@@ -84,18 +84,18 @@ test('the faces sheet draws one cell per expression, as her frames would ask for
   // She blinks for the first moment of every 4.3 s, unless motion is reduced.
   assert.equal(blinking.reducedMotion, false);
   assert.ok(blinking.now % 4300 < 115);
-  assert.ok(blinking.cursor.x > buffy.face.x * (blinking.width / buffy.size.width), 'a cursor to the right of her face');
+  assert.ok(blinking.cursor.x > buttercup.face.x * (blinking.width / buttercup.size.width), 'a cursor to the right of her face');
 });
 
 test('the faces sheet and her icon are close-ups with her whole head in a square', () => {
-  const { x, y, width, height } = buffy.headBox;
+  const { x, y, width, height } = buttercup.headBox;
   const [face] = cellsOf('faces', { expressions: { calm: {} } });
   const icon = iconCell(manifest);
   assert.equal(icon.width, 512);
   for (const cell of [face, icon]) {
     assert.equal(cell.width, cell.height, cell.label);
     // The cell shows this square of her drawings.
-    const scale = cell.options.width / buffy.size.width;
+    const scale = cell.options.width / buttercup.size.width;
     const [left, top, side] = [cell.view.x / scale, cell.view.y / scale, cell.width / scale];
     assert.ok(left <= x - width / 2 && left + side >= x + width / 2, cell.label);
     assert.ok(top <= y - height / 2 && top + side >= y + height / 2, cell.label);

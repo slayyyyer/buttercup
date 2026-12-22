@@ -18,7 +18,7 @@ import path from 'node:path';
 
 const REPO = 'slayyyyer/buttercup';
 
-export function inspectCask(text, name = 'Casks/buffy.rb') {
+export function inspectCask(text, name = 'Casks/buttercup.rb') {
   const problems = [];
   const declared = (text.match(/^\s*version\s+"([^"]+)"/m) || [])[1] || null;
 
@@ -50,7 +50,7 @@ export function inspectCask(text, name = 'Casks/buffy.rb') {
 }
 
 export async function releasePublished(version, fetchImpl = globalThis.fetch) {
-  const url = `https://github.com/${REPO}/releases/download/v${version}/Buffy-${version}-mac-arm64.dmg.sha256`;
+  const url = `https://github.com/${REPO}/releases/download/v${version}/Buttercup-${version}-mac-arm64.dmg.sha256`;
   try {
     const response = await fetchImpl(url, { method: 'HEAD' });
     return Boolean(response?.ok);

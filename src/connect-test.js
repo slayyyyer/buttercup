@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { agentLauncherPath } from './install.js';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
-const BIN = path.join(HERE, '..', 'bin', 'buffy.js');
+const BIN = path.join(HERE, '..', 'bin', 'buttercup.js');
 
 const AGENTS = new Set(['claude', 'gemini', 'cursor']);
 
@@ -15,7 +15,7 @@ const AGENTS = new Set(['claude', 'gemini', 'cursor']);
  * mapper's expectations so a real hook change breaks a test instead of quietly
  * breaking the connection check.
  */
-export function testHook(agent, nonce = 'buffy-connect') {
+export function testHook(agent, nonce = 'buttercup-connect') {
   const id = String(nonce);
   switch (String(agent || '').toLowerCase()) {
     case 'gemini':
@@ -165,7 +165,7 @@ export async function runConnectionTest({
   timeoutMs = 12_000,
 } = {}) {
   const key = AGENTS.has(String(agent || '').toLowerCase()) ? String(agent).toLowerCase() : 'claude';
-  const nonce = `buffy-connect-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+  const nonce = `buttercup-connect-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
   const { event, payload } = testHook(key, nonce);
   const invocation = hookInvocation(key, event, { env, packaged });
   if (invocation.error) {

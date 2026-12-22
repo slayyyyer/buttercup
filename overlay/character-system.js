@@ -2,7 +2,7 @@
 (function characterSystem() {
   'use strict';
 
-  const MANIFEST = globalThis.BUFFY_MANIFEST || { characters: [] };
+  const MANIFEST = globalThis.BUTTERCUP_MANIFEST || { characters: [] };
   function getCharacter(id) {
     return MANIFEST.characters.find((character) => character.id === id) || MANIFEST.characters[0];
   }
@@ -54,7 +54,7 @@
           resolve();
         };
         image.onerror = () => {
-          console.warn(`buffy: ${rel} could not be loaded`);
+          console.warn(`buttercup: ${rel} could not be loaded`);
           resolve();
         };
         image.src = `characters/${rel}`;
@@ -456,8 +456,8 @@
 
   // One bitmap cache per page; without one (or without a document) layers are
   // drawn live from their images.
-  const layers = globalThis.BuffyLayerCache && typeof document !== 'undefined'
-    ? globalThis.BuffyLayerCache.createLayerCache({
+  const layers = globalThis.ButtercupLayerCache && typeof document !== 'undefined'
+    ? globalThis.ButtercupLayerCache.createLayerCache({
       // Her look on screen, the poses and window sizes the overlay keeps ready
       // for it (about 25 layers while she paints), and a new look while it is
       // warmed fit; what is no longer drawn or kept ages out.
@@ -573,7 +573,7 @@
     ctx.restore();
   }
 
-  // A sprite of your own (buffy hatch) in her place.
+  // A sprite of your own (buttercup hatch) in her place.
   function drawSprite(ctx, options) {
     const { customImage, state = 'idle', now = 0, reducedMotion = false, pending = 0, celebration = false } = options;
     const frame = frameFor(customImage.naturalWidth / customImage.naturalHeight, options);
@@ -699,7 +699,7 @@
       gazeX = (dx / distance) * reach;
       gazeY = (dy / distance) * reach;
     }
-    globalThis.BuffyPixelFace.draw(ctx, {
+    globalThis.ButtercupPixelFace.draw(ctx, {
       x: face.cx,
       y: face.cy,
       width: face.width,
@@ -721,7 +721,7 @@
     ctx.restore();
   }
 
-  globalThis.BuffyCharacters = {
+  globalThis.ButtercupCharacters = {
     getCharacter,
     preload,
     isSettled,

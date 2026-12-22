@@ -2,12 +2,12 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
 
-import { buffy } from './helpers/characters.js';
+import { buttercup } from './helpers/characters.js';
 import { loadClassic } from './helpers/classic.js';
 import { recordingContext } from './helpers/recording-context.js';
 
 const SOURCE = new URL('../overlay/pixel-face.js', import.meta.url);
-const { cells, EXPRESSIONS, COLS, ROWS } = loadClassic(SOURCE).BuffyPixelFace;
+const { cells, EXPRESSIONS, COLS, ROWS } = loadClassic(SOURCE).ButtercupPixelFace;
 
 // The inks her irises and pupils are painted in, and the whites of her eyes.
 const IRIS = new Set(['#2c4a6d', '#3f668f', '#6f9cc6', '#a9d0ec', '#d6edfa', '#1a1530']);
@@ -30,7 +30,7 @@ const features = (face) => [...face.pixels].join();
 test('her face is a grid of crisp cells that fits its box in square ones', () => {
   const face = cells(EXPRESSIONS.idle);
   assert.deepEqual([face.cols, face.rows, face.pixels.length], [COLS, ROWS, COLS * ROWS]);
-  const [across, down] = [buffy.face.width / COLS, buffy.face.height / ROWS];
+  const [across, down] = [buttercup.face.width / COLS, buttercup.face.height / ROWS];
   assert.ok(Math.abs(across / down - 1) < 0.01, `a cell is ${across} by ${down}`);
 });
 
@@ -124,7 +124,7 @@ function recordedFace() {
     },
   };
   const context = loadClassic(SOURCE, { document });
-  return { draw: context.BuffyPixelFace.draw, made, context };
+  return { draw: context.ButtercupPixelFace.draw, made, context };
 }
 const BOX = { x: 276, y: 280, width: 156, height: 108 };
 const RESTING = { ...BOX, state: 'idle', pose: 'idle', blink: false, gazeX: 0, gazeY: 0, hobby: null, now: 0, stateSince: 0 };

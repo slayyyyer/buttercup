@@ -1,4 +1,4 @@
-/* global window, document, performance, requestAnimationFrame, BuffyCharacters */
+/* global window, document, performance, requestAnimationFrame, ButtercupCharacters */
 (function settingsApp() {
   'use strict';
 
@@ -53,7 +53,7 @@
     claude: {
       name: 'Claude Code',
       description:
-        'The packaged helper installs a stable launcher in her folder (~/.buffy) and merges hooks into your user-level Claude Code settings. It preserves unrelated hooks and respects disableAllHooks; permission decisions are a separate opt-in below.',
+        'The packaged helper installs a stable launcher in her folder (~/.buttercup) and merges hooks into your user-level Claude Code settings. It preserves unrelated hooks and respects disableAllHooks; permission decisions are a separate opt-in below.',
     },
     gemini: {
       name: 'Gemini CLI',
@@ -70,7 +70,7 @@
   let data = null;
   let prefs = null;
   let catalog = null;
-  let characterId = 'buffy';
+  let characterId = 'buttercup';
   let section = 'companion';
   let pose = 'idle';
   let saveTimer = null;
@@ -126,7 +126,7 @@
 
   async function action(type, payload = {}) {
     try {
-      const result = await window.buffySettings.action(type, payload);
+      const result = await window.buttercupSettings.action(type, payload);
       if (result?.prefs) setLocal(result.prefs);
       if (result?.connection) data.connection = result.connection;
       if (result?.connections) data.connections = result.connections;
@@ -164,7 +164,7 @@
 
   function sourceNote(key) {
     return sourceLocked(key)
-      ? '<p class="note rose">Turned off in <span class="mono">~/.buffy/config.json</span>. Remove that line to use this switch.</p>'
+      ? '<p class="note rose">Turned off in <span class="mono">~/.buttercup/config.json</span>. Remove that line to use this switch.</p>'
       : '';
   }
 
@@ -578,7 +578,7 @@
   function renderOutfitThumbs() {
     for (const canvas of panel.querySelectorAll('[data-outfit-thumb]')) {
       const look = { ...currentLook(), outfit: canvas.dataset.outfitThumb };
-      BuffyCharacters.preload(characterId, look).then(() => {
+      ButtercupCharacters.preload(characterId, look).then(() => {
         if (!canvas.isConnected) return;
         const { width, height } = canvas.getBoundingClientRect();
         const dpr = window.devicePixelRatio || 1;
@@ -586,7 +586,7 @@
         canvas.height = Math.round(height * dpr);
         const ctx = canvas.getContext('2d');
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        BuffyCharacters.draw(ctx, { characterId, look, now: 1000, width, height, baseY: height - 4, reducedMotion: true });
+        ButtercupCharacters.draw(ctx, { characterId, look, now: 1000, width, height, baseY: height - 4, reducedMotion: true });
       });
     }
   }
@@ -741,7 +741,7 @@
     if (restart) {
       restart.disabled = true;
       await action('restart-daemon');
-      data.health = await window.buffySettings.get().then((next) => next.health).catch(() => data.health);
+      data.health = await window.buttercupSettings.get().then((next) => next.health).catch(() => data.health);
       render();
       toast('Local daemon restarted.');
       return;
@@ -761,7 +761,7 @@
       return;
     }
     if (event.target.closest('[data-docs]')) {
-      window.buffySettings.openExternal('https://github.com/slayyyyer/buttercup#install-and-run');
+      window.buttercupSettings.openExternal('https://github.com/slayyyyer/buttercup#install-and-run');
       return;
     }
     if (event.target.closest('[data-test-sound]')) {
@@ -912,15 +912,15 @@
     });
   });
 
-  $('close-settings').addEventListener('click', () => window.buffySettings.close());
+  $('close-settings').addEventListener('click', () => window.buttercupSettings.close());
 
-  window.buffySettings.onSection((next) => {
+  window.buttercupSettings.onSection((next) => {
     if (!SECTIONS[next]) return;
     section = next;
     render();
   });
 
-  window.buffySettings.onState((next) => {
+  window.buttercupSettings.onState((next) => {
     if (next.prefs) setLocal(next.prefs);
     if (next.shortcut) data.shortcut = next.shortcut;
     if (next.connection) data.connection = next.connection;
@@ -948,7 +948,7 @@
       }
       ctx.clearRect(0, 0, width, height);
       const mapping = POSE_STATE[pose] || POSE_STATE.idle;
-      BuffyCharacters.draw(ctx, {
+      ButtercupCharacters.draw(ctx, {
         characterId,
         look: currentLook(),
         state: mapping.state,
@@ -971,7 +971,7 @@
 
   async function init() {
     try {
-      data = await window.buffySettings.get();
+      data = await window.buttercupSettings.get();
       if (!data?.prefs) throw new Error('Preferences could not be loaded.');
       prefs = data.prefs;
       catalog = data.catalog;

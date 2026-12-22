@@ -4,6 +4,25 @@ Release notes for every version, newest first. Up to 4.0.0 she was called Buffy.
 The current feature list, install steps, adapter setup and configuration live in
 [README.md](README.md).
 
+## Unreleased
+
+- **Everything is called Buttercup now.** In 5.0.0 she had her new name on the
+  screen, but not behind it. Now the app, its installers and its folder have it
+  too, and so do the `buttercup` command, `/buttercup` in Claude Code,
+  `~/.buttercup`, and the Homebrew cask. There are no aliases for the old names.
+- **An installed copy brings everything along.** At its first start it copies
+  what is in `~/.buffy` and connects Claude Code, Gemini CLI, and Cursor again
+  if they were connected. On Windows and Linux it keeps **Launch at login**. A
+  week later it deletes what the old copy left behind, unless something there
+  has changed since. The Windows installer replaces the old program, its folder,
+  and its shortcuts.
+- **A few things are up to you.** On a Mac, turn on **Launch at login** again,
+  and if you installed her from a disk image, delete the old `Buffy.app`. On
+  Windows, pin her to the taskbar again if you had her there. In projects with
+  her instructions or hooks, and in a checkout, connect your agents again. In
+  your own scripts, change `buffy` to `buttercup` and `BUFFY_` to `BUTTERCUP_`.
+  [The README](README.md#coming-from-50-or-earlier) has the commands.
+
 ## 5.0.0
 
 - **Buffy is Buttercup now, and she is a little painter.** The plush robot is

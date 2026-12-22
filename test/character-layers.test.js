@@ -2,19 +2,19 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 
-import { COMPACT, FRAME, FULL, buffy, faceDrawn, layersDrawn, loadCharacters, paint } from './helpers/characters.js';
+import { COMPACT, FRAME, FULL, buttercup, faceDrawn, layersDrawn, loadCharacters, paint } from './helpers/characters.js';
 import { recordingContext } from './helpers/recording-context.js';
 
 const STUDIO = { outfit: 'studio', theme: 'plum' };
 const CHERRY = { outfit: 'cherry-dress', theme: 'rose' };
-const OUTFITS = Object.keys(buffy.wardrobe);
+const OUTFITS = Object.keys(buttercup.wardrobe);
 // Every pose she can be drawn in: a stretch borrows the celebration's arms.
-const POSES = Object.keys(buffy.wardrobe.studio.posesFront);
+const POSES = Object.keys(buttercup.wardrobe.studio.posesFront);
 
 // Her renderer with everything she is drawn from in a look loaded.
 async function ready(look = STUDIO, options = {}) {
   const page = loadCharacters(options);
-  await page.characters.preload('buffy', look);
+  await page.characters.preload('buttercup', look);
   return page;
 }
 
@@ -62,7 +62,7 @@ test('until all she is drawn from has loaded she is three dots, and each drawing
   assert.equal(dots.filter(({ name }) => name === 'arc').length, 3);
   assert.equal(characters.isSettled(), false);
   paint(characters, { look: CHERRY });
-  await characters.preload('buffy', CHERRY);
+  await characters.preload('buttercup', CHERRY);
   assert.equal(characters.isSettled(), true);
   assert.equal(new Set(requested).size, requested.length);
   assert.ok(!requested.some((file) => file.includes('studio')), 'the other outfit waits until she wears it');
@@ -70,11 +70,11 @@ test('until all she is drawn from has loaded she is three dots, and each drawing
 });
 
 test('a drawing that cannot be loaded is named in the log, and leaves her as dots', async () => {
-  const { characters, warnings } = await ready(STUDIO, { failing: new Set(['characters/buffy/studio/hair.svg']) });
+  const { characters, warnings } = await ready(STUDIO, { failing: new Set(['characters/buttercup/studio/hair.svg']) });
   assert.equal(characters.isSettled(), true, 'nothing is left to wait for');
   assert.deepEqual(layersDrawn(paint(characters, { look: STUDIO })), []);
   assert.equal(warnings.length, 1);
-  assert.match(warnings[0], /buffy\/studio\/hair\.svg/);
+  assert.match(warnings[0], /buttercup\/studio\/hair\.svg/);
 });
 
 test('she fills the width of the window, and compact leaves room above her for its pill', async () => {
@@ -87,16 +87,16 @@ test('she fills the width of the window, and compact leaves room above her for i
   const [, , width, height] = box(COMPACT);
   assert.equal(height, 264);
   assert.ok(width <= COMPACT.width);
-  assert.equal(width / height, buffy.size.width / buffy.size.height);
+  assert.equal(width / height, buttercup.size.width / buttercup.size.height);
 });
 
 // ---------------------------------------------------------------- her face
 test('her face is painted where the manifest puts it, in the eyeshadow of what she wears', async () => {
-  const scale = FRAME.height / buffy.size.height;
-  for (const [look, shadow] of [[STUDIO, buffy.wardrobe.studio.shadow], [CHERRY, null]]) {
+  const scale = FRAME.height / buttercup.size.height;
+  for (const [look, shadow] of [[STUDIO, buttercup.wardrobe.studio.shadow], [CHERRY, null]]) {
     const { characters } = await ready(look);
     const face = faceDrawn(paint(characters, { look }));
-    const { x, y, width, height } = buffy.face;
+    const { x, y, width, height } = buttercup.face;
     assert.deepEqual([face.x, face.y, face.width, face.height], [x * scale, y * scale, width * scale, height * scale]);
     assert.equal(face.shadow, shadow, look.outfit);
   }
@@ -104,7 +104,7 @@ test('her face is painted where the manifest puts it, in the eyeshadow of what s
 
 test('she watches the cursor, and what her hands are busy with instead while they are', async () => {
   const { characters } = await ready();
-  const middle = { x: buffy.face.x * (FRAME.width / buffy.size.width), y: FRAME.y + buffy.face.y * (FRAME.height / buffy.size.height) };
+  const middle = { x: buttercup.face.x * (FRAME.width / buttercup.size.width), y: FRAME.y + buttercup.face.y * (FRAME.height / buttercup.size.height) };
   const looks = (dx, dy, options) => {
     const { gazeX, gazeY } = faceDrawn(paint(characters, { look: STUDIO, cursor: { x: middle.x + dx, y: middle.y + dy }, ...options }));
     return [gazeX, gazeY].map((value) => Math.round(value * 100) / 100 + 0);
@@ -364,7 +364,7 @@ test('a patient warm-up waits for real idle time only, and an abort lets go of i
 });
 
 test('warming passes over a drawing that failed to load, and builds every other', async () => {
-  const page = await cached(STUDIO, { failing: new Set(['characters/buffy/studio/body.svg']) });
+  const page = await cached(STUDIO, { failing: new Set(['characters/buttercup/studio/body.svg']) });
   const { ctx } = recordingContext();
   await page.characters.warm(ctx, WAVE);
   assert.equal(built(page), 5);

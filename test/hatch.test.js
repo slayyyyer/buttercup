@@ -14,7 +14,7 @@ import { buildHatchPrompt, generateHatch } from '../src/hatch.js';
 import { createState, loadState, saveState } from '../src/state.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const BIN = path.join(ROOT, 'bin', 'buffy.js');
+const BIN = path.join(ROOT, 'bin', 'buttercup.js');
 const NOW = Date.UTC(2026, 0, 2, 3, 4, 5);
 
 const CRC_TABLE = (() => {
@@ -71,14 +71,14 @@ function makePng(width = 8, height = 8) {
 const PNG = makePng();
 
 function tempHome() {
-  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'buffy-hatch-'));
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'buttercup-hatch-'));
   const env = {
     ...process.env,
-    BUFFY_HOME: home,
-    BUFFY_FREEBUFF_HOME: `${home}/no-freebuff`,
+    BUTTERCUP_HOME: home,
+    BUTTERCUP_FREEBUFF_HOME: `${home}/no-freebuff`,
     CLAUDE_CONFIG_DIR: `${home}/no-claude`,
   };
-  delete env.BUFFY_PORT;
+  delete env.BUTTERCUP_PORT;
   delete env.OPENAI_API_KEY;
   return { home, env };
 }
