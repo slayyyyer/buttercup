@@ -16,6 +16,10 @@ test('the shipped cask is internally consistent', () => {
   assert.equal(result.hashes.length, 2);
 });
 
+test('the cask leaves updates to Homebrew, because an unsigned app cannot install them itself', () => {
+  assert.doesNotMatch(caskText, /^\s*auto_updates\b/m);
+});
+
 test('a truncated hash and a hardcoded url are both rejected', () => {
   const broken = caskText
     .replace(/sha256 arm: +"[0-9a-f]{64}"/, 'sha256 arm:   "abc"')

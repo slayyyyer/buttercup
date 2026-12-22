@@ -738,11 +738,14 @@ function settingsPayload(edit = () => {}) {
 /**
  * Boot the settings window with its scripts, serving `payload`. It asks main
  * for changes through `answer(type, change)`, which says what comes back, and
- * `asked` lists them. `drawn` lists the frames it draws of her.
+ * `asked` lists them. `drawn` lists the frames it draws of her, and `opened` the
+ * links it opens. `push(state)` is a change that main tells it about.
  */
 function bootSettings(payload, { answer = () => ({ ok: true }), confirm = () => true } = {}) {
   const asked = [];
   const drawn = [];
+  const opened = [];
+  let push;
   const dom = boot('settings.html', (window) => {
     window.confirm = confirm;
     // jsdom lays out nothing: give the preview a size, or it draws no frame.
@@ -754,9 +757,9 @@ function bootSettings(payload, { answer = () => ({ ok: true }), confirm = () => 
         return answer(type, change);
       },
       close: async () => {},
-      openExternal: async () => {},
+      openExternal: async (url) => opened.push(url),
       onSection: () => () => {},
-      onState: () => () => {},
+      onState: (listener) => (push = listener),
     };
   });
   const scripts = scriptsOf('settings.html');
@@ -770,7 +773,7 @@ function bootSettings(payload, { answer = () => ({ ok: true }), confirm = () => 
   // jsdom never loads her images, so loading is stubbed as done.
   BuffyCharacters.preload = async () => ({ ready: true });
   run(dom.window, scripts.at(-1));
-  return { dom, document: dom.window.document, asked, drawn };
+  return { dom, document: dom.window.document, asked, drawn, opened, push };
 }
 
 test('the settings window boots every pane, including the trimmed Connection one', async () => {
@@ -799,6 +802,36 @@ test('the settings window boots every pane, including the trimmed Connection one
     document.querySelector('[data-section="updates"]').click();
     await waitFor(() => /Restart and install/.test(panel.innerHTML), 'the Updates pane');
     assert.match(panel.innerHTML, /Restart and install/);
+  } finally {
+    dom.window.close();
+  }
+});
+
+test('a copy that cannot update itself says in Settings how to get a new version', async () => {
+  const payload = settingsPayload();
+  const byHand = { command: 'brew upgrade --cask buffy', page: 'https://example.com/releases' };
+  payload.update = { ...payload.update, newer: null, byHand };
+  const { dom, document, asked, opened, push } = bootSettings(payload, { answer: () => ({ ok: true, newer: '5.1.0' }) });
+  try {
+    const updates = document.querySelector('[data-section="updates"]');
+    const panel = document.getElementById('panel');
+    await waitFor(() => panel.textContent.trim(), 'the settings');
+    updates.click();
+    assert.match(panel.textContent, /No new version found yet/);
+    assert.ok(panel.textContent.includes(byHand.command));
+    assert.equal(panel.querySelector('[data-install-update], #defer-updates'), null, 'she has nothing to install, or to put off');
+
+    panel.querySelector('[data-release-page]').click();
+    assert.deepEqual(opened, [byHand.page]);
+
+    panel.querySelector('[data-check-update]').click();
+    await waitFor(() => /v5\.1\.0 is out/.test(panel.textContent), 'the version she found');
+    assert.deepEqual(asked, [['check-update', {}]]);
+
+    push({ update: { newer: '5.2.0' } });
+    updates.click();
+    assert.match(panel.textContent, /v5\.2\.0 is out/, 'and one she finds by herself');
+    assert.ok(panel.textContent.includes(byHand.command));
   } finally {
     dom.window.close();
   }

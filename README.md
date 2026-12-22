@@ -92,12 +92,16 @@ Homebrew refuses to load casks from an untrusted third-party tap, so
 tap, not every tap, and the install fails without it.
 
 `homebrew/cask` requires Gatekeeper to pass, which an unsigned build cannot, so
-Buttercup keeps her own tap (`Casks/buffy.rb` in this repository). macOS lets
-only signed apps update themselves, so get a new version with
-`brew upgrade --cask buffy`, or with a new disk image if you installed her from
-one. Homebrew still quarantines the download, so approve her once in **System
-Settings → Privacy & Security → Open Anyway**. macOS lists her as Buffy, the
-name of the program file.
+Buttercup keeps her own tap (`Casks/buffy.rb` in this repository). Homebrew
+still quarantines the download, so approve her once in **System Settings →
+Privacy & Security → Open Anyway**. macOS lists her as Buffy, the name of the
+program file.
+
+macOS lets only signed apps update themselves, so on a Mac Buttercup tells you
+when a new version is out, and you install it: quit her, run
+`brew upgrade --cask buffy` (or take the new disk image, if you installed her
+from one), and open her again. Homebrew looks for new versions only once a day.
+If it says that you already have the latest one, run `brew update` first.
 
 ### Direct installers
 
@@ -299,7 +303,7 @@ The settings window has six sections:
 3. **Shortcuts** — global summon shortcut and conflict status
 4. **Alerts** — request/completion/sound switches and snooze
 5. **Connection** — Claude, Gemini CLI, and Cursor hook health with a **Send a test event** button per agent, Claude permission decisions, Freebuff watcher, daemon status
-6. **Updates** — current version, update check, install guard
+6. **Updates** — current version, update check, install guard (on a Mac: how to get a new version)
 
 The right-hand preview draws her at full size with selectable poses, so wardrobe
 changes are visible before you leave settings.
@@ -639,6 +643,11 @@ Until those credentials exist, the macOS instructions lead with the Homebrew tap
 (`Casks/buffy.rb`) because it keeps upgrades in one place — not because it
 avoids the warning. Homebrew does not suppress Gatekeeper, and Windows
 SmartScreen still warns once for the direct installer.
+
+Signing also changes how a Mac copy updates: a signed one installs new versions
+itself, an unsigned one only says that there is one. Buttercup looks for a
+developer in her own signature, so the code needs no change for that, but the
+cask does: see [packaging/README.md](packaging/README.md).
 
 macOS runs `build/notarize.cjs` after signing and skips notarization when the
 Apple credentials are missing. Pushing a `v*` tag that matches `package.json`

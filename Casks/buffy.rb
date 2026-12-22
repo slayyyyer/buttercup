@@ -14,9 +14,9 @@ cask "buffy" do
   desc "Desktop companion for Claude Code, Gemini CLI, Cursor, and Freebuff"
   homepage "https://github.com/slayyyyer/buttercup"
 
-  # Electron 45 requires macOS 13, and Buffy updates herself through
-  # electron-updater, so Homebrew leaves later versions to the app.
-  auto_updates true
+  # macOS lets only signed apps update themselves, so while Buffy's builds are
+  # unsigned, new versions come from Homebrew. Declare `auto_updates true` once
+  # they are signed, not before. Electron 45 requires macOS 13.
   depends_on macos: :ventura
 
   app "Buffy.app"

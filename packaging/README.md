@@ -30,12 +30,13 @@ architecture with `sha256 arm: … , intel: …`, both taken from the release's 
 release bump is the version line plus two hashes and nothing else. A
 `depends_on macos: :ventura` line records Electron 45's floor.
 
-The cask declares `auto_updates true` because Buttercup ships `electron-updater`.
-macOS lets only signed apps update themselves, though, so while the builds are
-unsigned a new release arrives with `brew upgrade --cask buffy`. Name the cask:
-a plain `brew upgrade` can leave out casks that say they update themselves. If
-an upgrade ever leaves a broken install, `brew reinstall --cask buffy` puts the
-pinned release back.
+The cask does not declare `auto_updates true`, although Buttercup ships
+`electron-updater`: macOS lets only signed apps update themselves, and a plain
+`brew upgrade` can leave out casks that say they do. While the builds are
+unsigned she only says that there is a new version, and it arrives with
+`brew upgrade --cask buffy`. Homebrew refreshes its taps once a day, so she tells
+people to run `brew update` first. If an upgrade ever leaves a broken install,
+`brew reinstall --cask buffy` puts the pinned release back.
 
 Windows has no equivalent channel, so the release installer is the install path
 there. SmartScreen warns once, and **More info →
@@ -59,6 +60,11 @@ the syntax. Style runs alongside it, advisory only.
 
 ## When the builds get signed
 
-If signing lands, nothing here has to change to keep working — but the cask then
-becomes eligible for `homebrew/cask`. Update the hashes from the new release and
-keep the same layout.
+If signing lands, put `auto_updates true` back above `depends_on`, and take out the
+test in `test/check-cask.test.js` that keeps it away. Buttercup reads her own
+signature, so a signed copy installs its updates without any change to the code,
+and Homebrew should leave that to her. Unsigned copies still need Homebrew or a
+disk image to get to the first signed release.
+
+The cask then also becomes eligible for `homebrew/cask`. Update the hashes from
+the new release and keep the same layout.
