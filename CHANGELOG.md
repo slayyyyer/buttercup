@@ -4,7 +4,7 @@ Release notes for every version, newest first. Up to 4.0.0 she was called Buffy.
 The current feature list, install steps, adapter setup and configuration live in
 [README.md](README.md).
 
-## Unreleased
+## 5.0.0
 
 - **Buffy is Buttercup now, and she is a little painter.** The plush robot is
   gone. In its place is a painter with big blue pixel eyes, strawberry-blonde
