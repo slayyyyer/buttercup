@@ -4,6 +4,17 @@ Release notes for every version, newest first. Up to 4.0.0 she was called Buffy.
 The current feature list, install steps, adapter setup and configuration live in
 [README.md](README.md).
 
+## Unreleased
+
+- **On a Mac she tells you when a new version is out.** macOS lets only signed
+  apps update themselves, and her builds are not signed, so an update could never
+  install there, and she did not say so. Now she mentions each new version once,
+  and the tray menu and **Settings → Updates** show how to get it, with Homebrew
+  or a new disk image. Copies up to 5.0.0 do not have this yet, so bring them up
+  to date by hand once.
+- **A plain `brew upgrade` includes her.** The cask said that she updates herself,
+  so Homebrew could leave her out.
+
 ## 5.0.0
 
 - **Buffy is Buttercup now, and she is a little painter.** The plush robot is
