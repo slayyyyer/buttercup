@@ -5,8 +5,8 @@ Pushing the tag is what publishes the installers; only after that do their
 checksums exist, and only then can the Homebrew cask point at them. Nothing
 downstream of the tag can be filled in beforehand.
 
-The repository, the installers, and the cask are still called `buffy`, the name
-she had up to 4.0.0. Leave those alone.
+The installers and the cask are still called `buffy`, the name she had up to
+4.0.0. Leave those alone.
 
 Everything below assumes you release from `main`, from the repository root, with
 a clean tree and a fresh `git fetch`.
@@ -189,7 +189,7 @@ installers and their checksums, then confirm the update metadata agrees:
 ```bash
 for f in latest.yml latest-mac.yml latest-linux.yml; do
   printf '%s: ' "$f"
-  curl -fsSL "https://github.com/slayyyyer/buffy/releases/download/vX.Y.Z/$f" | grep -m1 '^version:'
+  curl -fsSL "https://github.com/slayyyyer/buttercup/releases/download/vX.Y.Z/$f" | grep -m1 '^version:'
 done
 ```
 
@@ -236,7 +236,7 @@ up, re-run the workflow; a red run after that is a real mismatch.
 ## 11. Confirm the release is live
 
 - The **Deploy site to GitHub Pages** run for the release commit succeeded, and
-  the live button at https://slayyyyer.github.io/buffy/ downloads `X.Y.Z`.
+  the live button at https://slayyyyer.github.io/buttercup/ downloads `X.Y.Z`.
 - All three `latest*.yml` files name `X.Y.Z` (step 9).
 - The cask install run is green (step 10).
 - The tree is clean and `main` matches `origin/main`.

@@ -13,7 +13,7 @@ import path from 'node:path';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const CASK = path.join(ROOT, 'Casks', 'buffy.rb');
-const REPO = 'slayyyyer/buffy';
+const REPO = 'slayyyyer/buttercup';
 
 /** Pure so the rewrite can be tested without touching the network or the file. */
 export function updateCask(text, { version, arm, intel }) {

@@ -999,8 +999,14 @@ dt {
   background: #1d1531;
 }
 
+/* A command that does not fit goes on below, but never in the middle of an address. */
 .system pre code {
-  font-size: 14px;
+  font-size: 13px;
+  white-space: pre-wrap;
+}
+
+.address {
+  white-space: pre;
 }
 
 .after {
@@ -1186,8 +1192,7 @@ dt {
   dl > div { grid-template-columns: minmax(0, 1fr); gap: 4px; }
   .systems { grid-template-columns: minmax(0, 1fr); }
   pre { padding: 14px 16px; }
-  pre code,
-  .system pre code { font-size: 13px; }
+  pre code { font-size: 13px; }
 }
 
 @media (max-width: 389px) {

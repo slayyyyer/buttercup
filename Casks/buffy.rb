@@ -9,10 +9,10 @@ cask "buffy" do
   sha256 arm:   "2eeffb0a19bf6b14fdbe03d034a38e62de82f5ead84d99d6d4b33b65914ee8a5",
          intel: "939e03f7f49a8b5d81cf7c3e36147939f2e5ecf22d2153bd05fd13e4d43cf021"
 
-  url "https://github.com/slayyyyer/buffy/releases/download/v#{version}/Buffy-#{version}-mac-#{arch}.dmg"
+  url "https://github.com/slayyyyer/buttercup/releases/download/v#{version}/Buffy-#{version}-mac-#{arch}.dmg"
   name "Buffy"
   desc "Desktop companion for Claude Code, Gemini CLI, Cursor, and Freebuff"
-  homepage "https://github.com/slayyyyer/buffy"
+  homepage "https://github.com/slayyyyer/buttercup"
 
   # Electron 45 requires macOS 13, and Buffy updates herself through
   # electron-updater, so Homebrew leaves later versions to the app.

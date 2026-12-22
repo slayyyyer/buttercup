@@ -77,7 +77,7 @@ jobs:
           esac
 
           version="$(node -p "require('./package.json').version")"
-          url="https://github.com/slayyyyer/buffy/releases/download/v${version}/Buffy-${version}-${slug}.dmg"
+          url="https://github.com/slayyyyer/buttercup/releases/download/v${version}/Buffy-${version}-${slug}.dmg"
 
           # Homebrew verifies sha256 before installing, so the install above is
           # already a match. This re-derives the checksum from the bytes on disk,

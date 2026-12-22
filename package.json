@@ -6,7 +6,7 @@
   "author": "slayyyyer",
   "repository": {
     "type": "git",
-    "url": "https://github.com/slayyyyer/buffy.git"
+    "url": "https://github.com/slayyyyer/buttercup.git"
   },
   "type": "module",
   "main": "overlay/main.cjs",

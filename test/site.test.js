@@ -118,3 +118,17 @@ test('every picture in the README is there', () => {
   assert.ok(pictures.length > 0);
   for (const { src } of pictures) assert.ok(read(src).length > 0, src);
 });
+
+// GitHub forwards the project's old address to a new one, but not the website's.
+test('every link to the project and to its website uses the address in package.json', () => {
+  const [, owner, repo] = JSON.parse(text('package.json')).repository.url.match(/github\.com\/([\w-]+)\/([\w-]+)\.git$/);
+  const files = ['README.md', 'CHANGELOG.md', 'RELEASING.md', 'packaging/README.md', 'docs/index.html', 'Casks/buffy.rb', 'overlay/main.cjs', 'overlay/settings.js',
+    'scripts/bump-cask.js', 'scripts/check-cask.js', '.github/workflows/cask-install.yml'];
+  for (const file of files) {
+    // The workflows also make a tap of their own to test the cask in, and throw it away.
+    const names = [...text(file).matchAll(new RegExp(`\\b${owner}(?:\\.github\\.io)?/([\\w-]+)`, 'g'))].map(([, name]) => name).filter((name) => name !== 'buffy-ci');
+    assert.deepEqual([...new Set(names)], [repo], file);
+  }
+  assert.ok(text('electron-builder.yml').includes(`\n  owner: ${owner}\n  repo: ${repo}\n`), 'the address she looks for updates at');
+  assert.ok(wordsOf(page).includes(`git clone https://github.com/${owner}/${repo}\ncd ${repo}\n`), 'the folder that git clone makes');
+});

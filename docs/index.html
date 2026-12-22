@@ -7,13 +7,13 @@
   <meta name="description" content="Buttercup is a little painter who lives on your desktop. She paints while Claude Code, Gemini CLI, Cursor or Freebuff works, and taps the glass when one of them needs you. Free and open source, for Windows, macOS and Linux.">
   <meta name="color-scheme" content="light">
   <meta name="theme-color" content="#b5dff7">
-  <link rel="canonical" href="https://slayyyyer.github.io/buffy/">
+  <link rel="canonical" href="https://slayyyyer.github.io/buttercup/">
   <link rel="icon" href="icon.png?v=painter" type="image/png">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Buttercup, the little painter who watches your coding agent">
   <meta property="og:description" content="She paints while your agent works, and taps the glass when it needs you. Free and open source, for Windows, macOS and Linux.">
-  <meta property="og:url" content="https://slayyyyer.github.io/buffy/">
-  <meta property="og:image" content="https://slayyyyer.github.io/buffy/shots/card.png?v=painter">
+  <meta property="og:url" content="https://slayyyyer.github.io/buttercup/">
+  <meta property="og:image" content="https://slayyyyer.github.io/buttercup/shots/card.png?v=painter">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Buttercup on a green hill, holding up her brush beside her own name, painted across the sky in pink pixel letters">
@@ -42,7 +42,7 @@
         <a href="#wardrobe">Wardrobe</a>
         <a href="#private">Privacy</a>
         <a href="#install">Install</a>
-        <a class="nav-out" href="https://github.com/slayyyyer/buffy">GitHub</a>
+        <a class="nav-out" href="https://github.com/slayyyyer/buttercup">GitHub</a>
         <button type="button" class="still" id="still" hidden>Hold still</button>
       </nav>
 
@@ -53,7 +53,7 @@
         </h1>
         <p class="lede">Buttercup is a little painter who lives on your desktop. One look at her tells you whether Claude Code, Gemini CLI, Cursor or Freebuff is busy, stuck, or waiting for you.</p>
         <p class="get">
-          <a class="button" id="download" href="https://github.com/slayyyyer/buffy/releases/download/v4.0.0/Buffy-4.0.0-win-x64.exe">Download for Windows</a>
+          <a class="button" id="download" href="https://github.com/slayyyyer/buttercup/releases/download/v4.0.0/Buffy-4.0.0-win-x64.exe">Download for Windows</a>
           <span class="get-note">Free, version 4.0.0<br><a href="#install" id="other-systems">Also for macOS and Linux</a></span>
         </p>
       </div>
@@ -174,7 +174,7 @@
       </div>
       <div class="agents">
         <h3>Who she watches</h3>
-        <p><strong>Claude Code, Gemini CLI</strong> and <strong>Cursor</strong> tell her what they’re doing through hooks that she installs for you. <strong>Freebuff</strong> needs no setup at all. Anything else that can run a command can talk to her too, with the little <code>buffy</code> tool that comes with <a href="https://github.com/slayyyyer/buffy#readme">the source</a>:</p>
+        <p><strong>Claude Code, Gemini CLI</strong> and <strong>Cursor</strong> tell her what they’re doing through hooks that she installs for you. <strong>Freebuff</strong> needs no setup at all. Anything else that can run a command can talk to her too, with the little <code>buffy</code> tool that comes with <a href="https://github.com/slayyyyer/buttercup#readme">the source</a>:</p>
         <pre tabindex="0" aria-label="Example commands"><code>buffy event working --msg "painting the shed"
 buffy event needs-you --msg "which green?"
 buffy event done</code></pre>
@@ -245,7 +245,7 @@ buffy event done</code></pre>
           </div>
           <div>
             <dt>You can read every line of her</dt>
-            <dd>She’s free and open source, under the MIT license. <a href="https://github.com/slayyyyer/buffy">Have a look on GitHub</a>.</dd>
+            <dd>She’s free and open source, under the MIT license. <a href="https://github.com/slayyyyer/buttercup">Have a look on GitHub</a>.</dd>
           </div>
         </dl>
       </div>
@@ -259,33 +259,33 @@ buffy event done</code></pre>
         <div class="systems">
           <div class="system" id="windows">
             <h3>Windows</h3>
-            <p><a class="button" href="https://github.com/slayyyyer/buffy/releases/download/v4.0.0/Buffy-4.0.0-win-x64.exe">Get the installer</a></p>
+            <p><a class="button" href="https://github.com/slayyyyer/buttercup/releases/download/v4.0.0/Buffy-4.0.0-win-x64.exe">Get the installer</a></p>
             <p>For Windows 10 and 11, 64-bit. She isn’t signed, so Windows asks once whether you trust her. Choose <strong>More info</strong>, then <strong>Run anyway</strong>.</p>
           </div>
           <div class="system" id="linux">
             <h3>Linux</h3>
-            <p><a class="button" href="https://github.com/slayyyyer/buffy/releases/download/v4.0.0/Buffy-4.0.0-linux-x86_64.AppImage">Get the AppImage</a></p>
+            <p><a class="button" href="https://github.com/slayyyyer/buttercup/releases/download/v4.0.0/Buffy-4.0.0-linux-x86_64.AppImage">Get the AppImage</a></p>
             <p>For 64-bit x86.</p>
           </div>
           <div class="system" id="macos">
             <h3>macOS</h3>
             <p>Homebrew is the easy way in:</p>
-            <pre tabindex="0" aria-label="Homebrew commands"><code>brew tap slayyyyer/buffy \
-  https://github.com/slayyyyer/buffy
-brew trust slayyyyer/buffy
+            <pre tabindex="0" aria-label="Homebrew commands"><code>brew tap slayyyyer/buttercup \
+<span class="address">  https://github.com/slayyyyer/buttercup</span>
+brew trust slayyyyer/buttercup
 brew install --cask buffy</code></pre>
-            <p>Or take the disk image for <a href="https://github.com/slayyyyer/buffy/releases/download/v4.0.0/Buffy-4.0.0-mac-arm64.dmg">Apple silicon</a> or <a href="https://github.com/slayyyyer/buffy/releases/download/v4.0.0/Buffy-4.0.0-mac-x64.dmg">Intel</a>. Either way macOS wants your OK once, in System Settings under <strong>Privacy &amp; Security</strong>: choose <strong>Open Anyway</strong>.</p>
+            <p>Or take the disk image for <a href="https://github.com/slayyyyer/buttercup/releases/download/v4.0.0/Buffy-4.0.0-mac-arm64.dmg">Apple silicon</a> or <a href="https://github.com/slayyyyer/buttercup/releases/download/v4.0.0/Buffy-4.0.0-mac-x64.dmg">Intel</a>. Either way macOS wants your OK once, in System Settings under <strong>Privacy &amp; Security</strong>: choose <strong>Open Anyway</strong>.</p>
           </div>
           <div class="system" id="source">
             <h3>From source</h3>
-            <pre tabindex="0" aria-label="Commands to build from source"><code>git clone https://github.com/slayyyyer/buffy
-cd buffy
+            <pre tabindex="0" aria-label="Commands to build from source"><code>git clone <span class="address">https://github.com/slayyyyer/buttercup</span>
+cd buttercup
 npm install
 npm run dist:win</code></pre>
             <p>Build on the system it’s for. There’s <code>dist:mac</code> and <code>dist:linux</code> too.</p>
           </div>
         </div>
-        <p class="after">Then open her settings, go to <strong>Connection</strong>, and introduce her to your agent. On Windows and Linux she finds new versions by herself, and asks before she installs one. On a Mac they come with <code>brew upgrade --cask buffy</code> or a new disk image. <a href="https://github.com/slayyyyer/buffy#install-and-run">The full guide</a> has the details, and <a href="https://github.com/slayyyyer/buffy/releases/tag/v4.0.0">the release page</a> has a checksum for every download.</p>
+        <p class="after">Then open her settings, go to <strong>Connection</strong>, and introduce her to your agent. On Windows and Linux she finds new versions by herself, and asks before she installs one. On a Mac they come with <code>brew upgrade --cask buffy</code> or a new disk image. <a href="https://github.com/slayyyyer/buttercup#install-and-run">The full guide</a> has the details, and <a href="https://github.com/slayyyyer/buttercup/releases/tag/v4.0.0">the release page</a> has a checksum for every download.</p>
         <p class="after">The download, the command and her folder are still called <code>buffy</code>, the name she started out with.</p>
       </div>
       <div class="night-her">
@@ -295,7 +295,7 @@ npm run dist:win</code></pre>
       <div class="hill hill-night" aria-hidden="true"></div>
       <footer class="foot">
         <p>Made with too much pink and plenty of paint. © 2026 slayyyyer</p>
-        <p class="foot-links"><a href="https://github.com/slayyyyer/buffy">GitHub</a> <a href="https://github.com/slayyyyer/buffy#readme">README</a> <a href="https://github.com/slayyyyer/buffy/blob/main/CHANGELOG.md">Changelog</a> <a href="https://github.com/slayyyyer/buffy/blob/main/LICENSE">MIT license</a></p>
+        <p class="foot-links"><a href="https://github.com/slayyyyer/buttercup">GitHub</a> <a href="https://github.com/slayyyyer/buttercup#readme">README</a> <a href="https://github.com/slayyyyer/buttercup/blob/main/CHANGELOG.md">Changelog</a> <a href="https://github.com/slayyyyer/buttercup/blob/main/LICENSE">MIT license</a></p>
       </footer>
     </section>
   </main>

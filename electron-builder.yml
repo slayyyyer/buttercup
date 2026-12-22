@@ -18,7 +18,7 @@ afterSign: build/notarize.cjs
 publish:
   provider: github
   owner: slayyyyer
-  repo: buffy
+  repo: buttercup
 
 files:
   - overlay/**/*

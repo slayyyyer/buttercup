@@ -38,9 +38,12 @@ The current feature list, install steps, adapter setup and configuration live in
   the name in her settings now.
 - **Reduce motion holds more of her still.** Her hands kept typing and the
   sparkles kept circling; now her brush and the sparkles rest too.
-- **There is a new icon and a [new website](https://slayyyyer.github.io/buffy/).**
+- **There is a new icon and a [new website](https://slayyyyer.github.io/buttercup/).**
   On the website you can pick what your agent is doing and watch her do it, and try
   on her outfits and colors.
+- **Her project moved to [slayyyyer/buttercup](https://github.com/slayyyyer/buttercup).**
+  GitHub forwards the old links, so installed copies still find updates. The
+  website's old address does not forward, so use the new one above.
 
 ## 4.0.0
 

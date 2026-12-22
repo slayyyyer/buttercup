@@ -4,8 +4,8 @@
 terminal install path with working upgrades:
 
 ```bash
-brew tap slayyyyer/buffy https://github.com/slayyyyer/buffy
-brew trust slayyyyer/buffy
+brew tap slayyyyer/buttercup https://github.com/slayyyyer/buttercup
+brew trust slayyyyer/buttercup
 brew install --cask buffy
 ```
 

@@ -761,7 +761,7 @@
       return;
     }
     if (event.target.closest('[data-docs]')) {
-      window.buffySettings.openExternal('https://github.com/slayyyyer/buffy#install-and-run');
+      window.buffySettings.openExternal('https://github.com/slayyyyer/buttercup#install-and-run');
       return;
     }
     if (event.target.closest('[data-test-sound]')) {

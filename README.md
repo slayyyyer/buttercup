@@ -10,14 +10,13 @@ carry a prompt into Claude without sending it for you.
 </p>
 
 <p align="center">
-  <a href="https://slayyyyer.github.io/buffy/"><strong>Website</strong></a> ·
-  <a href="https://github.com/slayyyyer/buffy/releases/latest">Windows installer</a> ·
-  <a href="https://github.com/slayyyyer/buffy#readme">Source</a>
+  <a href="https://slayyyyer.github.io/buttercup/"><strong>Website</strong></a> ·
+  <a href="https://github.com/slayyyyer/buttercup/releases/latest">Windows installer</a> ·
+  <a href="https://github.com/slayyyyer/buttercup#readme">Source</a>
 </p>
 
-> She used to be called Buffy. The project, the `buffy` command, the `~/.buffy`
-> folder, and the program file keep that name, so whatever you have set up keeps
-> working.
+> She used to be called Buffy. The `buffy` command, the `~/.buffy` folder, and the
+> program file keep that name, so whatever you have set up keeps working.
 
 ```
 Claude Code ──hooks──────────┐
@@ -83,8 +82,8 @@ Buttercup is not in a package manager there.
 ### macOS: Homebrew tap
 
 ```bash
-brew tap slayyyyer/buffy https://github.com/slayyyyer/buffy
-brew trust slayyyyer/buffy
+brew tap slayyyyer/buttercup https://github.com/slayyyyer/buttercup
+brew trust slayyyyer/buttercup
 brew install --cask buffy
 ```
 
@@ -104,10 +103,10 @@ name of the program file.
 
 Buttercup **4.0.0** ships for Windows, macOS, and Linux:
 
-- **Windows 10/11 (x64):** [installer](https://github.com/slayyyyer/buffy/releases/download/v4.0.0/Buffy-4.0.0-win-x64.exe) · [SHA-256](https://github.com/slayyyyer/buffy/releases/download/v4.0.0/Buffy-4.0.0-win-x64.exe.sha256)
-- **macOS Apple silicon:** [dmg](https://github.com/slayyyyer/buffy/releases/download/v4.0.0/Buffy-4.0.0-mac-arm64.dmg) · [SHA-256](https://github.com/slayyyyer/buffy/releases/download/v4.0.0/Buffy-4.0.0-mac-arm64.dmg.sha256)
-- **macOS Intel:** [dmg](https://github.com/slayyyyer/buffy/releases/download/v4.0.0/Buffy-4.0.0-mac-x64.dmg) · [SHA-256](https://github.com/slayyyyer/buffy/releases/download/v4.0.0/Buffy-4.0.0-mac-x64.dmg.sha256)
-- **Linux x64:** [AppImage](https://github.com/slayyyyer/buffy/releases/download/v4.0.0/Buffy-4.0.0-linux-x86_64.AppImage) · [SHA-256](https://github.com/slayyyyer/buffy/releases/download/v4.0.0/Buffy-4.0.0-linux-x86_64.AppImage.sha256)
+- **Windows 10/11 (x64):** [installer](https://github.com/slayyyyer/buttercup/releases/download/v4.0.0/Buffy-4.0.0-win-x64.exe) · [SHA-256](https://github.com/slayyyyer/buttercup/releases/download/v4.0.0/Buffy-4.0.0-win-x64.exe.sha256)
+- **macOS Apple silicon:** [dmg](https://github.com/slayyyyer/buttercup/releases/download/v4.0.0/Buffy-4.0.0-mac-arm64.dmg) · [SHA-256](https://github.com/slayyyyer/buttercup/releases/download/v4.0.0/Buffy-4.0.0-mac-arm64.dmg.sha256)
+- **macOS Intel:** [dmg](https://github.com/slayyyyer/buttercup/releases/download/v4.0.0/Buffy-4.0.0-mac-x64.dmg) · [SHA-256](https://github.com/slayyyyer/buttercup/releases/download/v4.0.0/Buffy-4.0.0-mac-x64.dmg.sha256)
+- **Linux x64:** [AppImage](https://github.com/slayyyyer/buttercup/releases/download/v4.0.0/Buffy-4.0.0-linux-x86_64.AppImage) · [SHA-256](https://github.com/slayyyyer/buttercup/releases/download/v4.0.0/Buffy-4.0.0-linux-x86_64.AppImage.sha256)
 
 The packaged app includes Buttercup, the local daemon, and stable hook and CLI
 launchers, so Claude Code does **not** need a Node checkout. Open **Settings →
