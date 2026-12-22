@@ -193,7 +193,9 @@ done
 Expect `version: X.Y.Z` three times. `-L` matters: release asset URLs redirect,
 and `-f` without it returns an empty body. The auto-updater reads these files,
 so a release whose metadata still names the previous version is a broken update
-path, not a cosmetic bug.
+path, not a cosmetic bug. Unsigned Mac copies read `latest-mac.yml` too: they
+announce X.Y.Z as soon as that file names it, and send people to Homebrew, so do
+not leave the cask for later.
 
 Then, and only then:
 

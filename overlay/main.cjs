@@ -28,11 +28,18 @@ const WINDOW_FILE = path.join(HOME, 'window.json');
 const CONFIG_FILE = path.join(HOME, 'config.json');
 const ONBOARDING_FILE = path.join(HOME, 'onboarding.json');
 const DOCS_URL = 'https://github.com/slayyyyer/buttercup#install-and-run';
+// How to get a new version where macOS does not let her install it. Homebrew
+// looks for new ones only once a day, so the command makes it look now.
+const UPDATE_BY_HAND = {
+  command: 'brew update && brew upgrade --cask buttercup',
+  page: 'https://github.com/slayyyyer/buttercup/releases/latest',
+};
 const SETTINGS_WIDTH = 1080;
 const SETTINGS_HEIGHT = 780;
 const EDGE_GAP = 24;
 const WINDOW_STATE = require('./window-state.cjs');
 const { isNewerVersion } = require('./update-version.cjs');
+const { isSignedByDeveloper } = require('./mac-signature.cjs');
 const SESSION_JUMP = require('./session-jump.cjs');
 const LOOKS = require('./catalog.cjs');
 const { createDraftStore, buildClaudeCodeUrl } = require('./handoff.cjs');
@@ -120,6 +127,8 @@ let embeddedDaemon = null;
 let daemonStarting = null;
 let quitting = false;
 let autoUpdater = null;
+let installsUpdates = Promise.resolve(true);
+let newerVersion = null;
 let updateReady = null;
 let updatePromptOpen = false;
 let updateDeferred = false;
@@ -1017,7 +1026,8 @@ function showUpdateMessage(options) {
 }
 
 // Remember a declined version so the prompt does not return on every launch.
-// A manual check clears it, and a newer download overrides it.
+// A manual check clears it, and a newer download overrides it. An unsigned Mac
+// copy remembers the version it mentioned here.
 function skipUpdateVersion(version) {
   skippedUpdateVersion = String(version || '');
   const config = readJson(CONFIG_FILE, {});
@@ -1042,6 +1052,12 @@ function initUpdater() {
   autoUpdater.autoDownload = true;
   autoUpdater.autoInstallOnAppQuit = false;
   autoUpdater.logger = console;
+  // Every copy installs its updates, except an unsigned one on a Mac: that one
+  // downloads nothing, and only says that there is a new version.
+  if (process.platform === 'darwin') installsUpdates = isSignedByDeveloper(process.execPath);
+  autoUpdater.on('update-available', (info) => {
+    if (!autoUpdater.autoDownload) announceNewerVersion(info.version);
+  });
   autoUpdater.on('update-downloaded', (info) => {
     // Never offer a build that is not newer than the running one: a cached
     // download can be replayed right after a manual install.
@@ -1079,6 +1095,44 @@ function initUpdater() {
     }
   });
   setTimeout(() => checkForUpdates(false), 20_000).unref?.();
+}
+
+/**
+ * An unsigned copy on a Mac cannot install a new version, so she says that it is
+ * out: once by herself, and whenever you ask. The tray and Settings keep it.
+ */
+function announceNewerVersion(version) {
+  newerVersion = String(version);
+  refreshTrayMenu();
+  if (settingsWindow && !settingsWindow.isDestroyed()) {
+    settingsWindow.webContents.send('settings:state', { update: { newer: newerVersion } });
+  }
+  const asked = manualUpdateCheck;
+  manualUpdateCheck = false;
+  // Without being asked she says it once, and not while she is hidden: nobody
+  // would see it, so then it waits for the next start.
+  const news = skippedUpdateVersion !== newerVersion && win && !win.isDestroyed() && win.isVisible();
+  if (!asked && !news) return;
+  skipUpdateVersion(newerVersion);
+  if (asked) showNewerVersion();
+  else win.webContents.send('toast', `Buttercup ${newerVersion} is out. Settings → Updates shows how to get it.`);
+}
+
+async function showNewerVersion() {
+  const { response } = await showUpdateMessage({
+    message: `Buttercup ${newerVersion} is out.`,
+    detail: [
+      `You are running ${app.getVersion()}. macOS lets only signed apps update themselves, and this copy is not signed, so you install the new version yourself.`,
+      `With Homebrew, run:\n${UPDATE_BY_HAND.command}`,
+      'Without it, take the disk image from the release page.',
+      'Quit Buttercup first, and open her again afterwards.',
+    ].join('\n\n'),
+    buttons: ['Copy command', 'Open release page', 'Later'],
+    defaultId: 0,
+    cancelId: 2,
+  });
+  if (response === 0) clipboard.writeText(UPDATE_BY_HAND.command);
+  if (response === 1) shell.openExternal(UPDATE_BY_HAND.page);
 }
 
 async function promptInstall() {
@@ -1132,6 +1186,7 @@ async function checkForUpdates(manual = false) {
     }
     return { ok: false, error: 'Use the latest AppImage.' };
   }
+  if (process.platform === 'darwin') autoUpdater.autoDownload = await installsUpdates;
   manualUpdateCheck = Boolean(manual);
   if (manual && skippedUpdateVersion) skipUpdateVersion('');
   try {
@@ -1475,7 +1530,7 @@ async function settingsAction(type, payload = {}) {
         return { ok: true };
       }
       case 'check-update': {
-        return { ...(await checkForUpdates(true)), update: updateReady, deferred: updateDeferred };
+        return { ...(await checkForUpdates(true)), update: updateReady, deferred: updateDeferred, newer: newerVersion };
       }
       case 'install-update': {
         return installUpdateNow();
@@ -1595,10 +1650,14 @@ function menuTemplate(fromTray = false) {
         refreshTrayMenu();
       },
     });
-    items.push({
-      label: updateReady ? (updateDeferred ? 'Update ready (finish draft)…' : 'Restart to update…') : 'Check for updates…',
-      click: () => (updateReady ? promptInstall() : checkForUpdates(true)),
-    });
+    if (newerVersion) {
+      items.push({ label: `Get Buttercup ${newerVersion}…`, click: () => showNewerVersion() });
+    } else {
+      items.push({
+        label: updateReady ? (updateDeferred ? 'Update ready (finish draft)…' : 'Restart to update…') : 'Check for updates…',
+        click: () => (updateReady ? promptInstall() : checkForUpdates(true)),
+      });
+    }
   } else {
     items.push(
       { label: 'Launch at login (installed builds)', enabled: false },
@@ -1920,6 +1979,8 @@ ipcMain.handle('settings:get', async () => {
       deferred: updateDeferred,
       version: updateReady?.version || null,
       packaged: app.isPackaged,
+      newer: newerVersion,
+      byHand: (await installsUpdates) ? null : UPDATE_BY_HAND,
     },
   };
 });

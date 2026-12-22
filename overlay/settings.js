@@ -132,6 +132,7 @@
       if (result?.connections) data.connections = result.connections;
       if (result?.shortcut) data.shortcut = result.shortcut;
       if (result?.update) data.update = { ...data.update, ready: result.update, deferred: result.deferred };
+      if (result?.newer) data.update = { ...data.update, newer: result.newer };
       if (!result?.ok && result?.error) toast(result.error);
       return result;
     } catch (error) {
@@ -528,6 +529,23 @@
 
   function renderUpdates() {
     const update = data.update || {};
+    // An unsigned copy on a Mac: she has nothing to install, or to put off.
+    if (update.byHand) {
+      panel.innerHTML = card(
+        'Installed version',
+        'macOS lets only signed apps update themselves, and this copy is not signed. Buttercup tells you when a new version is out, and you install it yourself.',
+        `<div class="kv">
+          <span>Current</span><strong>v${esc(data.version)}</strong>
+          <span>Update</span><strong>${update.newer ? `v${esc(update.newer)} is out` : 'No new version found yet'}</strong>
+        </div>
+        <div class="row-actions">
+          <button type="button" class="button" data-check-update>Check for updates</button>
+          <button type="button" class="button" data-release-page>Open release page</button>
+        </div>
+        <p class="note">With Homebrew, run <span class="mono">${esc(update.byHand.command)}</span> in a terminal. Without it, take the disk image from the release page. Quit Buttercup first, and open her again afterwards.</p>`,
+      );
+      return;
+    }
     panel.innerHTML = [
       card(
         'Installed version',
@@ -758,6 +776,10 @@
     if (install) {
       const result = await action('install-update');
       if (!result?.ok) toast(result?.error || 'The update could not start.');
+      return;
+    }
+    if (event.target.closest('[data-release-page]')) {
+      window.buttercupSettings.openExternal(data.update.byHand.page);
       return;
     }
     if (event.target.closest('[data-docs]')) {

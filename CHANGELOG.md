@@ -22,6 +22,14 @@ The current feature list, install steps, adapter setup and configuration live in
   her instructions or hooks, and in a checkout, connect your agents again. In
   your own scripts, change `buffy` to `buttercup` and `BUFFY_` to `BUTTERCUP_`.
   [The README](README.md#coming-from-50-or-earlier) has the commands.
+- **On a Mac she tells you when a new version is out.** macOS lets only signed
+  apps update themselves, and her builds are not signed, so an update could never
+  install there, and she did not say so. Now she mentions each new version once,
+  and the tray menu and **Settings → Updates** show how to get it, with Homebrew
+  or a new disk image. Copies up to 5.0.0 do not have this yet, so bring them up
+  to date by hand once.
+- **A plain `brew upgrade` includes her.** The cask said that she updates herself,
+  so Homebrew could leave her out.
 
 ## 5.0.0
 
