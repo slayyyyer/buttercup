@@ -62,7 +62,10 @@ jobs:
           Start-Process "$program\Buffy.exe" "$env:RUNNER_TEMP\connect.mjs" -Wait
           Remove-Item Env:ELECTRON_RUN_AS_NODE
           if ((Get-Content "$HOME\.claude\settings.json" -Raw) -notmatch 'buffy-hook') { throw 'Claude Code is not connected to 5.0.0' }
-          New-ItemProperty HKCU:\Software\Microsoft\Windows\CurrentVersion\Run -Name com.slayyyyer.buffy -Value "`"$program\Buffy.exe`"" -Force | Out-Null
+          # A Windows on which nothing launches at login yet has no such key.
+          $run = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'
+          if (-not (Test-Path $run)) { New-Item $run | Out-Null }
+          New-ItemProperty $run -Name com.slayyyyer.buffy -Value "`"$program\Buffy.exe`"" -Force | Out-Null
 
           Start-Process "$program\Buffy.exe"
           foreach ($second in 1..60) {
@@ -86,8 +89,12 @@ jobs:
             $health = try { Invoke-RestMethod http://127.0.0.1:4517/health } catch { $null }
             if ($health.service -eq 'buttercup') { break }
           }
-          # What she brings along comes right after her window.
-          Start-Sleep 5
+          # Launch at login is the last thing that she brings along.
+          $run = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'
+          foreach ($second in 1..30) {
+            if (-not (Get-ItemProperty $run).'com.slayyyyer.buffy') { break }
+            Start-Sleep 1
+          }
 
           $failed = 0
           function Confirm-That($what, $true_) {
@@ -113,6 +120,6 @@ jobs:
           Confirm-That 'her settings came along' ($prefs.companion.pronouns -eq 'they/them')
           $claude = Get-Content "$HOME\.claude\settings.json" -Raw
           Confirm-That 'Claude Code calls her new launcher, and only that' ($claude -match 'buttercup-hook' -and $claude -notmatch 'buffy')
-          $login = Get-ItemProperty HKCU:\Software\Microsoft\Windows\CurrentVersion\Run
+          $login = Get-ItemProperty $run
           Confirm-That "she launches at login: $($login.'com.slayyyyer.buttercup')" ("$($login.'com.slayyyyer.buttercup')".Contains($exe) -and -not $login.'com.slayyyyer.buffy')
           exit $failed

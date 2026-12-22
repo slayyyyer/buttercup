@@ -217,7 +217,7 @@ test('an agent that was open during the update still reaches her', async (t) => 
   const { before } = usedBefore(t);
   FORMER.moveHome();
   reconnectAgents();
-  assert.deepEqual(fs.readdirSync(path.join(before, 'bin')).sort(), [`buffy-cli${cmd}`, `buffy-hook-cursor${cmd}`, `buffy-hook${cmd}`], 'only the launchers it had');
+  assert.deepEqual(fs.readdirSync(path.join(before, 'bin')).sort(), [`buffy-cli${cmd}`, `buffy-hook${cmd}`, `buffy-hook-cursor${cmd}`].sort(), 'only the launchers it had');
 
   const daemon = createDaemon({ config: { ...readConfig(), ...QUIET } });
   const port = await daemon.listen(0);
