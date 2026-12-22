@@ -5,9 +5,9 @@
 cask "buffy" do
   arch arm: "arm64", intel: "x64"
 
-  version "4.0.0"
-  sha256 arm:   "2eeffb0a19bf6b14fdbe03d034a38e62de82f5ead84d99d6d4b33b65914ee8a5",
-         intel: "939e03f7f49a8b5d81cf7c3e36147939f2e5ecf22d2153bd05fd13e4d43cf021"
+  version "5.0.0"
+  sha256 arm:   "84ea8299228c14f19e0b6534aa153fcd647d3bbf662baa232834819d845c74d4",
+         intel: "16c7c06001cfbcc2d875afd892cfeee9e7763c3f357b35435bf3fc2510d38375"
 
   url "https://github.com/slayyyyer/buttercup/releases/download/v#{version}/Buffy-#{version}-mac-#{arch}.dmg"
   name "Buffy"
