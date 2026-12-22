@@ -1,20 +1,23 @@
 'use strict';
-// Dev-only review sheets and frame-cost probe. Not packaged.
+// Dev-only review sheets, app icon, website pictures and frame-cost probe. Not packaged.
 //   npm run art:sheet -- --sheet <name> [--scale n] [--no-cache] [--out file]
 //   npm run art:sheet -- --sheet outfits --pose <name>   every outfit over that pose, not idle
-//   npm run art:sheet -- --perf --seconds 10 --scale n [--no-cache] [--gpu]
+//   npm run art:icon                                     draws her icon and puts it where the app, the installers and the site use it
+//   npm run art:site                                     draws the website's pictures, scenery and lettering
+//   npm run art:sheet -- --perf --seconds 10 --scale n [--outfit name] [--no-cache] [--gpu]
 const path = require('node:path');
 const fs = require('node:fs');
 const { pathToFileURL } = require('node:url');
 const { app, BrowserWindow } = require('electron');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const COLUMNS = { faces: 6, icon: 1 };
+const COLUMNS = { poses: 8, faces: 6, sizes: 3 };
+const ICONS = ['overlay', 'build', 'docs'].map((folder) => path.join(ROOT, folder, 'icon.png'));
 // What each option that takes a value expects after it.
-const NEEDS = { '--sheet': 'a sheet name', '--pose': 'a pose name', '--scale': 'a number', '--out': 'a file', '--seconds': 'a number' };
+const NEEDS = { '--sheet': 'a sheet name', '--pose': 'a pose name', '--scale': 'a number', '--out': 'a file', '--seconds': 'a number', '--outfit': 'an outfit' };
 
 function parseArgs(argv) {
-  const args = { sheet: null, pose: null, scale: 1, cache: true, out: null, perf: false, seconds: 10, gpu: false };
+  const args = { sheet: null, pose: null, scale: 1, cache: true, out: null, icon: false, site: false, perf: false, seconds: 10, outfit: null, gpu: false };
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
     // The option's value: the next argument, which must be there and not be another option.
@@ -28,7 +31,10 @@ function parseArgs(argv) {
     else if (arg === '--scale') args.scale = Number(value());
     else if (arg === '--out') args.out = value();
     else if (arg === '--seconds') args.seconds = Number(value());
+    else if (arg === '--outfit') args.outfit = value();
     else if (arg === '--no-cache') args.cache = false;
+    else if (arg === '--icon') args.icon = true;
+    else if (arg === '--site') args.site = true;
     else if (arg === '--perf') args.perf = true;
     else if (arg === '--gpu') args.gpu = true;
   }
@@ -37,10 +43,16 @@ function parseArgs(argv) {
 
 const round = (n) => Math.round(n * 100) / 100;
 
+function savePicture(file, dataUrl) {
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.writeFileSync(file, Buffer.from(dataUrl.replace(/^data:image\/\w+;base64,/, ''), 'base64'));
+  console.log(file);
+}
+
 async function run(args) {
-  const { sheetCells, perfCell, SHEET_NAMES } = await import(pathToFileURL(path.join(__dirname, 'sheets.mjs')).href);
-  if (!args.perf && !SHEET_NAMES.includes(args.sheet)) {
-    throw new Error(`Pass --sheet <${SHEET_NAMES.join('|')}> or --perf`);
+  const { sheetCells, iconCell, siteCells, perfCell, SHEET_NAMES } = await import(pathToFileURL(path.join(__dirname, 'sheets.mjs')).href);
+  if (!args.icon && !args.site && !args.perf && !SHEET_NAMES.includes(args.sheet)) {
+    throw new Error(`Pass --sheet <${SHEET_NAMES.join('|')}>, --icon, --site or --perf`);
   }
   if (args.pose && (args.perf || args.sheet !== 'outfits')) throw new Error('--pose goes with --sheet outfits');
   const win = new BrowserWindow({
@@ -54,11 +66,33 @@ async function run(args) {
   await win.loadURL(pathToFileURL(path.join(__dirname, 'sheet.html')).href + query);
   const wc = win.webContents;
   const { manifest, expressions } = await wc.executeJavaScript(
-    '({ manifest: BUFFY_MANIFEST, expressions: (globalThis.BuffyPixelFace && BuffyPixelFace.EXPRESSIONS) || {} })',
+    '({ manifest: BUFFY_MANIFEST, expressions: BuffyPixelFace.EXPRESSIONS })',
   );
 
+  if (args.icon) {
+    const icon = await wc.executeJavaScript(`renderIcon(${JSON.stringify(iconCell(manifest))})`);
+    for (const file of args.out ? [path.resolve(args.out)] : ICONS) savePicture(file, icon);
+    return;
+  }
+
+  if (args.site) {
+    const { scenery } = await import(pathToFileURL(path.join(__dirname, 'scenery.mjs')).href);
+    const { font, nameSvg } = await import(pathToFileURL(path.join(__dirname, 'lettering.mjs')).href);
+    const docs = (file) => path.join(ROOT, 'docs', file);
+    for (const cell of siteCells(manifest)) {
+      savePicture(docs(cell.file), await wc.executeJavaScript(`renderPicture(${JSON.stringify(cell)})`));
+    }
+    for (const [name, piece] of Object.entries(scenery())) {
+      savePicture(docs(`art/${name}.webp`), await wc.executeJavaScript(`renderSvg(${JSON.stringify(piece)}, 2)`));
+    }
+    fs.writeFileSync(docs('art/name.svg'), nameSvg());
+    fs.writeFileSync(docs('art/buttercup.woff'), font());
+    fs.copyFileSync(path.join(ROOT, 'overlay', 'themes.css'), docs('art/themes.css'));
+    return;
+  }
+
   if (args.perf) {
-    const cell = perfCell(manifest, args.scale);
+    const cell = perfCell(manifest, args);
     const samples = [];
     const pid = wc.getOSProcessId();
     const timer = setInterval(() => {
@@ -103,10 +137,7 @@ async function run(args) {
   // capturePage() on a hidden offscreen window returned only the page background, so the PNG
   // is the sheet canvas's own pixels, handed back by the page.
   const name = args.pose ? `${args.sheet}-${args.pose}` : args.sheet;
-  const out = path.resolve(args.out || path.join(ROOT, 'artifacts', 'sheets', `${name}.png`));
-  fs.mkdirSync(path.dirname(out), { recursive: true });
-  fs.writeFileSync(out, Buffer.from(size.png.replace(/^data:image\/png;base64,/, ''), 'base64'));
-  console.log(out);
+  savePicture(path.resolve(args.out || path.join(ROOT, 'artifacts', 'sheets', `${name}.png`)), size.png);
 }
 
 let cliArgs;

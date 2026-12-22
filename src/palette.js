@@ -1,7 +1,4 @@
-/**
- * Seeded palette + shape variant. Shared by the daemon (persisted with the companion)
- * and the overlay renderer (draws the placeholder sprite).
- */
+/** Seeded palette + shape variant, persisted with the companion. */
 export function mulberry32(seed) {
   let a = seed >>> 0;
   return function random() {

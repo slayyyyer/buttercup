@@ -11,37 +11,39 @@ import { decode, encode, compare } from './helpers/png.js';
 import { defaultPrefs } from '../src/prefs.js';
 
 const ROOT = path.resolve(fileURLToPath(new URL('..', import.meta.url)));
-const GOLDEN_ROOT = path.join(ROOT, 'test', 'goldens', process.platform);
+const GOLDEN = path.join(ROOT, 'test', 'goldens', process.platform, 'compact.png');
 const UPDATE = process.env.UPDATE_GOLDENS === '1';
-const PORT = '45177';
 
-// Both cases are framed by the character system, not by the layout: the compact
-// window is 234x300 CSS px at every size, and the picker thumbnail is a 150x64
-// canvas. A regression in either shows up as pixels moving, so a golden recorded
-// from the frozen fixture is enough to catch it.
-const CASES = [
-  { name: 'compact', mode: 'compact', width: 234, height: 300 },
-  { name: 'settings-thumb', mode: 'settings-thumb' },
-];
+// The compact window is 234x300 CSS px at every size, and what is in it is
+// framed by the character system, not by the layout. A regression shows up as
+// pixels moving, so a golden recorded from the frozen fixture catches it.
+const SIZE = { width: 234, height: 300 };
 
-// Measured on these two captures: ±20 per channel of noise moves no blocks, a
-// one-pixel shift moves 29% of the compact blocks and 41% of the thumbnail's,
-// and both recorded regressions move ~48%. Antialiasing on another runner is
-// noise, so the CI budget sits far below anything a framing change does.
+// Measured on this capture: ±20 per channel of noise moves no blocks, a shift
+// of one pixel moves 13% of them, and one of two pixels over 20%. Another runner
+// may antialias her differently, so CI only fails on more than one pixel.
 const MAX_BLOCK_RATIO = process.env.CI ? 0.15 : 0.03;
 
+// The homes she is shot from: her look is the same in both.
+const HOMES = {
+  'new install': { port: '45177', edit: () => {} },
+  // Another companion chosen, and an outfit and a tiara she no longer has.
+  'upgrade from 4.0.0': {
+    port: '45178',
+    edit: (prefs) => {
+      const look = { outfit: 'blue-princess', theme: 'plum', bow: 'none', hat: 'tiara', glasses: 'none', wand: 'none' };
+      const clothing = { outfit: true, bow: true, hat: true, glasses: true, wand: true };
+      Object.assign(prefs.characters.buffy, { look, clothing });
+      prefs.characters.mochi = { ...prefs.characters.buffy, look: { ...look, outfit: 'classic' } };
+      prefs.companion.characterId = 'mochi';
+    },
+  },
+};
+
 // Everything here has to be stable across runs: no daemon, no clock, no motion.
-async function seedHome(home) {
+async function seedHome(home, edit) {
   await fs.mkdir(home, { recursive: true });
   const prefs = defaultPrefs();
-  prefs.characters.buffy.look = {
-    outfit: 'blue-princess',
-    theme: 'plum',
-    bow: 'none',
-    hat: 'tiara',
-    glasses: 'none',
-    wand: 'none',
-  };
   prefs.personality = {
     ...prefs.personality,
     reducedMotion: true,
@@ -51,16 +53,17 @@ async function seedHome(home) {
     returnGreetings: false,
     thoughtBubbles: 'off',
   };
+  edit(prefs);
   await fs.writeFile(path.join(home, 'preferences.json'), JSON.stringify(prefs, null, 2));
   await fs.writeFile(path.join(home, 'window.json'), JSON.stringify({ scale: 1 }, null, 2));
 }
 
-async function shoot(name, mode) {
-  const workspace = await fs.mkdtemp(path.join(os.tmpdir(), `buffy-golden-${name}-`));
+async function shoot({ port, edit }) {
+  const workspace = await fs.mkdtemp(path.join(os.tmpdir(), 'buffy-golden-'));
   const home = path.join(workspace, 'home');
-  const shot = path.join(workspace, `${name}.png`);
+  const shot = path.join(workspace, 'compact.png');
   try {
-    await seedHome(home);
+    await seedHome(home, edit);
     await promisify(execFile)(
       electronPath,
       [
@@ -69,67 +72,54 @@ async function shoot(name, mode) {
         '--shot',
         shot,
         '--shot-mode',
-        mode,
+        'compact',
         '--shot-fixture',
         '--shot-exit',
       ],
       {
-        env: { ...process.env, BUFFY_HOME: home, BUFFY_PORT: PORT },
+        env: { ...process.env, BUFFY_HOME: home, BUFFY_PORT: port },
         timeout: 60_000,
         windowsHide: true,
       },
     );
     return await fs.readFile(shot);
   } finally {
-    await fs.rm(workspace, { recursive: true, force: true });
+    await fs.rm(workspace, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
   }
 }
 
-test('golden shots keep the compact frame and the picker thumbnail in place', async (t) => {
+test('golden shots keep her compact frame in place, after a new install and an upgrade from 4.0.0', async (t) => {
   if (process.platform === 'linux' && !process.env.DISPLAY) {
     return t.skip('Electron needs a display; golden shots are recorded on a desktop.');
   }
+  const recorded = await fs.readFile(GOLDEN).catch(() => null);
+  if (!recorded && !UPDATE) {
+    return t.skip(`no ${process.platform} golden yet — record one with UPDATE_GOLDENS=1 npm run test:shots`);
+  }
 
-  for (const item of CASES) {
-    await t.test(item.name, async (t) => {
-      const goldenPath = path.join(GOLDEN_ROOT, `${item.name}.png`);
-      const recorded = await fs.readFile(goldenPath).catch(() => null);
-      if (!recorded && !UPDATE) {
-        return t.skip(`no ${process.platform} golden yet — record one with UPDATE_GOLDENS=1 npm run test:shots`);
-      }
+  const shots = await Promise.all(Object.values(HOMES).map(shoot));
+  if (UPDATE) {
+    await fs.mkdir(path.dirname(GOLDEN), { recursive: true });
+    await fs.writeFile(GOLDEN, shots[0]);
+  }
+  const golden = decode(UPDATE ? shots[0] : recorded);
 
-      const actual = await shoot(item.name, item.mode);
-      const image = decode(actual);
-      if (item.width) {
-        assert.equal(image.width, item.width, `${item.name} is ${image.width}px wide, expected ${item.width}`);
-        assert.equal(image.height, item.height, `${item.name} is ${image.height}px tall, expected ${item.height}`);
-      }
-
-      if (!recorded) {
-        await fs.mkdir(GOLDEN_ROOT, { recursive: true });
-        await fs.writeFile(goldenPath, actual);
-        return;
-      }
-
-      const golden = decode(recorded);
-      assert.deepEqual(
-        { width: image.width, height: image.height },
-        { width: golden.width, height: golden.height },
-        `${item.name} capture changed size (${image.width}x${image.height} vs ${golden.width}x${golden.height})`,
-      );
+  for (const [index, name] of Object.keys(HOMES).entries()) {
+    await t.test(name, async () => {
+      const image = decode(shots[index]);
+      const { width, height } = image;
+      assert.deepEqual({ width, height }, SIZE);
+      assert.deepEqual({ width: golden.width, height: golden.height }, SIZE);
 
       const result = compare(golden, image);
-      const detail =
-        `${result.blockDiffering} of ${result.blockTotal} blocks differ (${(result.blockRatio * 100).toFixed(2)}%), ` +
-        `${result.differing} pixels, largest channel delta ${result.worst}`;
-      if (result.blockRatio > MAX_BLOCK_RATIO) {
-        const artifact = path.join(os.tmpdir(), `buffy-golden-${item.name}-diff.png`);
-        await fs.writeFile(artifact, encode(result.mask));
-        assert.fail(
-          `${item.name} no longer matches its golden: ${detail}. ` +
-            `Diff written to ${artifact}. Re-record with UPDATE_GOLDENS=1 npm run test:shots if the change is intended.`,
-        );
-      }
+      if (result.blockRatio <= MAX_BLOCK_RATIO) return;
+      const artifact = path.join(os.tmpdir(), `buffy-golden-${name.replace(/\W+/g, '-')}-diff.png`);
+      await fs.writeFile(artifact, encode(result.mask));
+      assert.fail(
+        `She no longer matches her golden: ${result.blockDiffering} of ${result.blockTotal} blocks differ (${(result.blockRatio * 100).toFixed(2)}%), ` +
+          `${result.differing} pixels, largest channel delta ${result.worst}. ` +
+          `Diff written to ${artifact}. Re-record with UPDATE_GOLDENS=1 npm run test:shots if the change is intended.`,
+      );
     });
   }
 });

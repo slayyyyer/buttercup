@@ -235,7 +235,7 @@ test('a denied permission returns a deny decision to Claude', async () => {
   assert.equal(result.status, 0, result.stderr);
   const output = JSON.parse(result.stdout.trim());
   assert.equal(output.hookSpecificOutput.decision.behavior, 'deny');
-  assert.equal(output.hookSpecificOutput.decision.message, 'Denied from Buffy');
+  assert.equal(output.hookSpecificOutput.decision.message, 'Denied from Buttercup');
 
   const snapshot = await state();
   assert.equal(snapshot.pendingRequests, 0);

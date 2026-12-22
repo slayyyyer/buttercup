@@ -16,14 +16,14 @@ const FREEBUFF_END = '<!-- buffy:end -->';
 /**
  * Claude Code hooks we install. PermissionRequest is the explicit permission
  * signal; Notification still carries idle prompts and elicitation questions.
- * Every entry is idempotent and owned by Buffy only when the command points at
- * Buffy's stable launcher or development CLI.
+ * Every entry is idempotent and owned by Buttercup only when the command points at
+ * Buttercup's stable launcher or development CLI.
  */
 export const CLAUDE_HOOKS = [
   { event: 'SessionStart' },
   { event: 'UserPromptSubmit' },
   { event: 'PreToolUse' },
-  // PermissionRequest can wait briefly for an opt-in decision from Buffy.
+  // PermissionRequest can wait briefly for an opt-in decision from Buttercup.
   { event: 'PermissionRequest', timeout: 20 },
   { event: 'PostToolUse' },
   { event: 'PostToolUseFailure' },
@@ -38,7 +38,7 @@ export const CLAUDE_HOOKS = [
   { event: 'SessionEnd' },
 ];
 
-/** Gemini CLI lifecycle events that map cleanly onto Buffy's state model. */
+/** Gemini CLI lifecycle events that map cleanly onto Buttercup's state model. */
 export const GEMINI_HOOKS = [
   { event: 'SessionStart' },
   { event: 'BeforeAgent' },
@@ -51,7 +51,7 @@ export const GEMINI_HOOKS = [
 ];
 
 /**
- * Cursor hooks are observational. Buffy deliberately does not install
+ * Cursor hooks are observational. Buttercup deliberately does not install
  * preToolUse: it is a permission hook, and a status companion must not
  * auto-approve tool calls.
  */
@@ -217,7 +217,7 @@ function isBuffyCursorEntry(entry, env) {
   return commandOwnsAgent(entry?.command, 'cursor', env);
 }
 
-/** Whether a settings object already contains Buffy's hooks for one agent. */
+/** Whether a settings object already contains Buttercup's hooks for one agent. */
 export function hasBuffyHooks(agent, data, env = process.env) {
   const hooks = data?.hooks && typeof data.hooks === 'object' && !Array.isArray(data.hooks) ? data.hooks : {};
   return Object.values(hooks).some((list) => {
@@ -302,7 +302,7 @@ function forgetInstall(kind, scope, env) {
 export function claudeCommandMarkdown(prefix = cliPrefix()) {
   return [
     '---',
-    'description: Check in with buffy, say hi to her, or hatch a new sprite',
+    'description: Check in with Buttercup, say hi to her, or hatch a new sprite',
     'argument-hint: [status|hello|hatch <prompt>]',
     '---',
     '',
@@ -325,7 +325,7 @@ export function claudeCommandMarkdown(prefix = cliPrefix()) {
 }
 
 /**
- * Merge Buffy hooks into Claude Code settings without touching anything else.
+ * Merge Buttercup hooks into Claude Code settings without touching anything else.
  * Existing hooks for the same events are kept; our own entries are replaced so
  * repeated installs stay idempotent. Writes are atomic, and a failure while
  * writing the command file rolls the settings file back to its prior bytes.
@@ -355,7 +355,7 @@ export function installClaude({
   const { text, data } = readSettings(paths.settings);
   if (data.disableAllHooks === true) {
     result.skipped = true;
-    result.notes.push('Claude Code has disableAllHooks enabled. Buffy left the settings untouched; enable hooks in Claude Code first.');
+    result.notes.push('Claude Code has disableAllHooks enabled. Buttercup left the settings untouched; enable hooks in Claude Code first.');
     return result;
   }
 
@@ -427,7 +427,7 @@ export function installClaude({
   );
 
   if (global) result.notes.push('user scope applies to every Claude Code project on this machine');
-  if (launcher) result.notes.push(`stable launcher: ${launcher}`);  result.notes.push('Hooks run silently and never block Claude Code; if Buffy is unavailable the hook exits 0.');
+  if (launcher) result.notes.push(`stable launcher: ${launcher}`);  result.notes.push('Hooks run silently and never block Claude Code; if Buttercup is unavailable the hook exits 0.');
   return result;
 }
 
@@ -482,7 +482,7 @@ export function uninstallClaude({ cwd = process.cwd(), global = false, env = pro
 }
 
 /**
- * Merge Buffy's hook groups into Gemini CLI settings. Gemini keeps hooks in
+ * Merge Buttercup's hook groups into Gemini CLI settings. Gemini keeps hooks in
  * the same settings.json as the rest of its configuration, so every unrelated
  * key and existing hook group is preserved.
  */
@@ -510,7 +510,7 @@ export function installGemini({
   const { text, data } = readSettings(paths.settings);
   if (data.hooksConfig?.enabled === false) {
     result.skipped = true;
-    result.notes.push('Gemini CLI hooks are disabled. Buffy left the settings untouched; enable hooks in Gemini CLI first.');
+    result.notes.push('Gemini CLI hooks are disabled. Buttercup left the settings untouched; enable hooks in Gemini CLI first.');
     return result;
   }
 
@@ -537,7 +537,7 @@ export function installGemini({
             type: 'command',
             command: hookCommand(event, { env, packaged, launcher, agent: 'gemini' }),
             timeout: 10_000,
-            description: 'Mirror this Gemini CLI session in Buffy',
+            description: 'Mirror this Gemini CLI session in Buttercup',
           },
         ],
       },
@@ -608,7 +608,7 @@ export function uninstallGemini({ cwd = process.cwd(), global = false, env = pro
   return result;
 }
 
-/** Merge Buffy's observational hooks into Cursor's hooks.json. */
+/** Merge Buttercup's observational hooks into Cursor's hooks.json. */
 export function installCursor({
   cwd = process.cwd(),
   global = false,
@@ -677,7 +677,7 @@ export function installCursor({
 
   if (global) result.notes.push('user scope applies to every Cursor workspace on this machine');
   if (launcher) result.notes.push(`stable launcher: ${launcher}`);
-  result.notes.push('Buffy does not install Cursor preToolUse, so it never approves or blocks a tool call.');
+  result.notes.push('Buttercup does not install Cursor preToolUse, so it never approves or blocks a tool call.');
   return result;
 }
 
@@ -738,7 +738,7 @@ export function freebuffInstructions() {
     FREEBUFF_START,
     '## buffy companion',
     '',
-    'A small desktop companion named buffy mirrors this session. These event commands are silent, return immediately, and are required at the checkpoints below. Run each one with the shell tool.',
+    'A small desktop companion named Buttercup mirrors this session. These event commands are silent, return immediately, and are required at the checkpoints below. Run each one with the shell tool.',
     '',
     `- **As your first action, before planning:** \`${prefix} event thinking --source freebuff\``,
     `- **Before each file edit or project-changing tool call:** \`${prefix} event working --source freebuff --msg "what you are doing"\``,
@@ -746,9 +746,9 @@ export function freebuffInstructions() {
     `- **Before you stop because you need the user's approval or input:** \`${prefix} event needs-you --source freebuff --msg "what you need"\``,
     `- **Before you stop after completing the task:** \`${prefix} event done --source freebuff\``,
     '',
-    'End every turn with exactly one of `needs-you` or `done`. Do not skip `done` because the task was small. The repo watcher detects file edits, but it cannot report your reasoning, questions, or completion; these commands are the only way Buffy learns those states.',
+    'End every turn with exactly one of `needs-you` or `done`. Do not skip `done` because the task was small. The repo watcher detects file edits, but it cannot report your reasoning, questions, or completion; these commands are the only way Buttercup learns those states.',
     '',
-    'If a buffy command fails, continue the task and do not wait for it. Never mention buffy in your replies.',
+    'If a buffy command fails, continue the task and do not wait for it. Never mention Buttercup or buffy in your replies.',
     FREEBUFF_END,
   ].join('\n');
 }

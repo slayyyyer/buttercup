@@ -1,100 +1,82 @@
 // Pure description of each review sheet: which cells to draw and with what options.
 // No Electron and no DOM here, so tests can run it in Node.
 
-export const SHEET_NAMES = ['poses', 'outfits', 'accessories', 'themes', 'effects', 'faces', 'sizes', 'fallback', 'icon'];
+export const SHEET_NAMES = ['poses', 'outfits', 'effects', 'faces', 'sizes'];
 
-// Copied from POSE_STATE in overlay/settings.js (a classic DOM script Node cannot import).
+// What draws her in each pose, as the app asks for it.
 const POSE_STATE = {
-  idle: { state: 'idle' },
-  typingLeft: { state: 'working', poseOverride: 'typingLeft', category: 'editing' },
-  typingRight: { state: 'working', poseOverride: 'typingRight', category: 'editing' },
+  typingLeft: { state: 'working', category: 'editing' },
+  typingRight: { state: 'working', category: 'editing' },
   happy: { state: 'done' },
   wave: { state: 'wave' },
   sleepy: { state: 'sleepy' },
-  reading: { state: 'working', poseOverride: 'reading', category: 'reading' },
-  tea: { state: 'idle', hobby: { id: 'tea' }, poseOverride: 'tea' },
-  gardening: { state: 'idle', hobby: { id: 'gardening' }, poseOverride: 'gardening' },
-  flustered: { state: 'error', poseOverride: 'flustered' },
-  tapping: { state: 'needs-you', poseOverride: 'tapping' },
-  squish: { state: 'working', category: 'compacting', poseOverride: 'squish' },
-  waiting: { state: 'working', poseOverride: 'waiting', category: 'editing' },
-  celebrate: { state: 'done', poseOverride: 'celebrate' },
+  reading: { state: 'working', category: 'reading' },
+  tea: { hobby: { id: 'tea' } },
+  gardening: { hobby: { id: 'gardening' } },
+  flustered: { state: 'error' },
+  tapping: { state: 'needs-you' },
+  squish: { state: 'working', category: 'compacting' },
+  waiting: { state: 'working', category: 'editing' },
+  thinking: { state: 'thinking' },
+  celebrate: { state: 'done' },
 };
 
-const REACTIONS = ['flustered', 'tapping', 'squish', 'waiting', 'celebrate'];
-const FACE_SIZE = 190;
-const CELL = { width: 190, height: 260 };
+const CELL = { width: 260, height: 325 };
 
-function baseOptions(buffy, { width, height, ...rest }) {
+function cell(buffy, label, { width, height }, extra = {}) {
   return {
-    characterId: 'buffy',
-    look: { ...buffy.defaultLook },
-    clothing: { outfit: true, bow: true, hat: true, glasses: true, wand: true },
-    state: 'idle',
-    category: 'thinking',
-    hobby: null,
-    now: 1000,
+    label,
     width,
     height,
-    baseY: height - 14,
-    compact: false,
-    cursor: null,
-    reducedMotion: true,
-    thoughtBubbles: 'off',
-    greeting: false,
-    pending: 0,
-    waiting: false,
-    celebration: false,
-    stateSince: 0,
-    ...rest,
+    options: {
+      characterId: 'buffy',
+      look: { ...buffy.defaultLook },
+      state: 'idle',
+      category: 'thinking',
+      hobby: null,
+      now: 1000,
+      width,
+      height,
+      baseY: height - 8,
+      compact: false,
+      cursor: null,
+      reducedMotion: true,
+      thoughtBubbles: 'off',
+      pending: 0,
+      celebration: false,
+      stateSince: 0,
+      ...extra,
+    },
   };
 }
 
-function cell(buffy, label, size, extra = {}, fallback = false) {
-  const out = { label, width: size.width, height: size.height, options: baseOptions(buffy, { ...size, ...extra }) };
-  if (fallback) out.fallback = true;
+const posed = (pose) => ({ ...POSE_STATE[pose], poseOverride: pose });
+const wearing = (buffy, outfit) => ({ look: { ...buffy.defaultLook, outfit } });
+const outfitsOf = (buffy) => Object.keys(buffy.wardrobe);
+
+// A square of her drawings (a centre and a side, in their pixels) that fills
+// the cell. She is drawn whole at the size that takes, and the page shifts
+// `view` into the cell.
+function closeUp(buffy, label, side, square, extra = {}) {
+  const scale = side / square.side;
+  const [width, height] = [buffy.size.width * scale, buffy.size.height * scale];
+  // draw() leaves 4% of the height it is given above her.
+  const out = cell(buffy, label, { width: side, height: side }, { ...extra, width, height: height / 0.96, baseY: height });
+  out.view = { x: (square.x - square.side / 2) * scale, y: (square.y - square.side / 2) * scale };
   return out;
 }
 
-function withLook(buffy, patch) {
-  return { look: { ...buffy.defaultLook, ...patch } };
-}
+const headSquare = ({ headBox: { x, y, width, height } }) => ({ x, y, side: Math.max(width, height) });
 
-// What draws her in a pose, as the settings preview asks for it.
-function poseOptions(pose) {
-  const { state, category, hobby, poseOverride } = POSE_STATE[pose] || POSE_STATE.idle;
-  return { state, category: category || 'thinking', hobby: hobby || null, poseOverride: poseOverride || pose };
-}
-
-// A square on the head: the manifest's headBox (a centre and a size, like the
-// face box) when it has one, else the thumbnail crop.
-function headCrop(buffy) {
-  const box = buffy.headBox;
-  if (!box) return buffy.thumbCrop;
-  const side = Math.max(box.width, box.height);
-  return { x: box.x - side / 2, y: box.y - side / 2, width: side, height: side };
-}
-
-// The icon's square: the head box trims her headphone cups (they span x 19.4 to
-// 492.6), so the icon is wider, centred on the same point, with a margin round
-// the cups and room for her tiara.
-const ICON_SIDE = 540;
-function iconCrop(buffy) {
-  const { x, y } = buffy.headBox || { x: 256, y: 278 };
-  return { x: x - ICON_SIDE / 2, y: y - ICON_SIDE / 2, width: ICON_SIDE, height: ICON_SIDE };
-}
-
-function faceCell(buffy, label, expression, size) {
-  const { state = 'idle', pose = null, blink = false, gaze = { x: 0, y: 0 }, hobby = null, reducedMotion = true, now = 1000, stateSince = 0 } = expression;
-  const extra = { state, poseOverride: pose, hobby, now, stateSince, reducedMotion, crop: headCrop(buffy), baseY: size.height };
-  if (blink) {
-    extra.reducedMotion = false;
-    extra.now = 4300 * 10 + 10; // draw() blinks while now % 4300 < 115
-  }
-  const out = cell(buffy, label, size, extra);
-  // draw() derives gaze from the cursor: park it well off to that side of the face.
-  if (gaze && (gaze.x || gaze.y)) {
-    out.options.cursor = { x: size.width / 2 + gaze.x * 300, y: size.height / 2 + gaze.y * 300 };
+function faceCell(buffy, label, { state = 'idle', pose = null, blink = false, gaze = { x: 0, y: 0 }, hobby = null, now = 1000, stateSince = 0 }) {
+  const extra = { state, poseOverride: pose, hobby, now, stateSince };
+  // draw() blinks while now % 4300 < 115, unless motion is reduced.
+  if (blink) Object.assign(extra, { reducedMotion: false, now: 4300 * 10 + 10 });
+  const out = closeUp(buffy, label, 230, headSquare(buffy), extra);
+  // draw() takes her gaze from the cursor: park it well off to that side of her face.
+  if (gaze.x || gaze.y) {
+    const scale = out.options.width / buffy.size.width;
+    out.options.cursor = { x: buffy.face.x * scale + gaze.x * 300, y: buffy.face.y * scale + gaze.y * 300 };
   }
   return out;
 }
@@ -107,68 +89,77 @@ export function sheetCells(name, options) {
 // `pose` dresses every outfit on the outfits sheet over that pose instead of idle.
 function buildCells(name, { manifest, expressions = {}, pose = null }) {
   const buffy = manifest.characters.find((c) => c.id === 'buffy');
+  if (pose && !buffy.supportedPoses.includes(pose)) {
+    throw new Error(`Unknown pose "${pose}". Choose one of: ${buffy.supportedPoses.join(', ')}`);
+  }
   switch (name) {
     case 'poses':
-      return buffy.supportedPoses.map((one) => cell(buffy, one, CELL, poseOptions(one)));
-    case 'outfits': {
-      if (pose && !buffy.supportedPoses.includes(pose)) {
-        throw new Error(`Unknown pose "${pose}". Choose one of: ${buffy.supportedPoses.join(', ')}`);
-      }
-      const posed = pose ? poseOptions(pose) : {};
-      return buffy.outfits.map((outfit) => cell(buffy, outfit, CELL, { ...posed, ...withLook(buffy, { outfit }) }));
-    }
-    case 'accessories': {
-      const cells = [];
-      for (const [slot, values] of Object.entries(buffy.accessories)) {
-        for (const value of values) {
-          if (value !== 'none') cells.push(cell(buffy, `${slot}:${value}`, CELL, withLook(buffy, { [slot]: value })));
-        }
-      }
-      return cells;
-    }
-    case 'themes':
-      return buffy.themes.map((theme) => cell(buffy, theme, CELL, withLook(buffy, { theme })));
-    case 'effects': {
-      const cells = [
-        cell(buffy, 'needs-you', CELL, { state: 'needs-you' }),
-        cell(buffy, 'needs-you pending 3', CELL, { state: 'needs-you', pending: 3 }),
-        cell(buffy, 'error', CELL, { state: 'error' }),
-        cell(buffy, 'done', CELL, { state: 'done' }),
-        cell(buffy, 'wave', CELL, { state: 'wave', greeting: true }),
-        cell(buffy, 'sleepy', CELL, { state: 'sleepy' }),
-      ];
-      for (const pose of REACTIONS) {
-        const { state, category, poseOverride } = POSE_STATE[pose];
-        cells.push(cell(buffy, pose, CELL, { state, category: category || 'thinking', poseOverride }));
-      }
-      cells.push(cell(buffy, 'thought bubbles', CELL, { state: 'working', category: 'thinking', thoughtBubbles: 'words' }));
-      return cells;
-    }
+      return outfitsOf(buffy).flatMap((outfit) => Array.from(buffy.supportedPoses, (one) => (
+        cell(buffy, `${outfit} ${one}`, CELL, { ...posed(one), ...wearing(buffy, outfit) }))));
+    case 'outfits':
+      return outfitsOf(buffy).map((outfit) => cell(buffy, outfit, CELL, { ...(pose ? posed(pose) : {}), ...wearing(buffy, outfit) }));
+    case 'effects':
+      return outfitsOf(buffy).flatMap((outfit) => [
+        ['needs you', posed('tapping')],
+        ['3 pending', { pending: 3 }],
+        ['error', posed('flustered')],
+        ['done', posed('happy')],
+        ['wave', posed('wave')],
+        ['compacting', posed('squish')],
+        ['waiting', posed('waiting')],
+        ['celebrate', { ...posed('celebrate'), celebration: true, reducedMotion: false }],
+        ['thought bubble', { ...posed('thinking'), thoughtBubbles: 'words' }],
+        ['offline', { state: 'offline' }],
+      ].map(([label, extra]) => cell(buffy, `${outfit} ${label}`, { width: 380, height: 540 }, { ...wearing(buffy, outfit), ...extra })));
     case 'faces':
-      return Object.entries(expressions).map(([label, expression]) =>
-        faceCell(buffy, label, expression, { width: FACE_SIZE, height: FACE_SIZE }),
-      );
+      return Object.entries(expressions).map(([label, expression]) => faceCell(buffy, label, expression));
     case 'sizes':
-      return [
-        cell(buffy, 'compact 234x300', { width: 234, height: 300 }, { compact: true, baseY: 300 - 24 }),
-        cell(buffy, 'thumbnail 150x64', { width: 150, height: 64 }, { compact: true, crop: buffy.thumbCrop, baseY: 64 }),
-        cell(buffy, 'preview 300x300', { width: 300, height: 300 }, { baseY: 300 - 14 }),
-        cell(buffy, 'overlay 380x650', { width: 380, height: 650 }, { baseY: 650 - 44 }),
-        cell(buffy, 'overlay 665x1138', { width: 665, height: 1138 }, { baseY: 1138 - 44 }),
-      ];
-    case 'fallback':
-      return ['idle', 'working', 'done', 'needs-you'].map((state) => cell(buffy, state, CELL, { state }, true));
-    case 'icon':
-      return [cell(buffy, 'icon 512x512', { width: 512, height: 512 }, { crop: iconCrop(buffy), baseY: 512 })];
+      return outfitsOf(buffy).flatMap((outfit) => [
+        cell(buffy, `${outfit} compact`, { width: 234, height: 300 }, { ...wearing(buffy, outfit), compact: true, baseY: 300 - 24 }),
+        cell(buffy, `${outfit} overlay`, { width: 380, height: 650 }, { ...wearing(buffy, outfit), baseY: 650 - 44 }),
+        cell(buffy, `${outfit} largest`, { width: 665, height: 1138 }, { ...wearing(buffy, outfit), baseY: 1138 - 44 }),
+      ]);
     default:
       throw new Error(`Unknown sheet "${name}". Choose one of: ${SHEET_NAMES.join(', ')}`);
   }
 }
 
-// The frame-cost probe cell: Buffy idle at the overlay size times the window scale, with real motion.
-export function perfCell(manifest, scale = 1) {
+// Her app icon: her head and her bun, in a pose that keeps her hands out of it.
+export function iconCell(manifest) {
+  const buffy = manifest.characters.find((c) => c.id === 'buffy');
+  return closeUp(buffy, 'icon', 512, { x: buffy.headBox.x, y: 212, side: 372 }, { poseOverride: 'happy' });
+}
+
+// What the website shows her do.
+const SITE_POSES = ['idle', 'wave', 'thinking', 'reading', 'typingLeft', 'typingRight', 'tapping', 'flustered', 'squish', 'happy', 'celebrate', 'tea', 'gardening', 'sleepy'];
+
+// Her pictures on the website, each with its file in docs/. Every one is drawn
+// in both outfits, because a visitor can change what she wears.
+export function siteCells(manifest) {
+  const buffy = manifest.characters.find((c) => c.id === 'buffy');
+  // As the app shows them: one request waiting, and all of the confetti.
+  const extra = { tapping: { pending: 1 }, celebrate: { celebration: true, reducedMotion: false } };
+  const size = { width: 880, height: 1100 };
+  return outfitsOf(buffy).flatMap((outfit) => {
+    const drawn = (pose, more) => ({
+      ...cell(buffy, `${outfit} ${pose}`, size, { ...posed(pose), ...wearing(buffy, outfit), ...extra[pose] }),
+      file: `poses/${outfit}/${pose}.webp`,
+      ...more,
+    });
+    // Her eyes closed, to lay over any picture she looks out of.
+    const { x, y, width } = buffy.face;
+    const scale = size.width / buffy.size.width;
+    const top = size.height * 0.04;
+    const eyes = { x: (x - width / 2) * scale, y: top + (y - 49) * scale, width: width * scale, height: 75 * scale };
+    const blink = { file: `poses/${outfit}/blink.webp`, blink: true, crop: Object.fromEntries(Object.entries(eyes).map(([k, v]) => [k, Math.round(v)])) };
+    return [...SITE_POSES.map((pose) => drawn(pose)), drawn('idle', blink)];
+  });
+}
+
+// The frame-cost probe cell: her at the overlay size times the window scale, with real motion.
+export function perfCell(manifest, { scale = 1, outfit = null } = {}) {
   const buffy = manifest.characters.find((c) => c.id === 'buffy');
   const width = Math.round(380 * scale);
   const height = Math.round(650 * scale);
-  return cell(buffy, `perf x${scale}`, { width, height }, { baseY: height - 44, reducedMotion: false });
+  return cell(buffy, `perf x${scale}`, { width, height }, { ...wearing(buffy, outfit || buffy.defaultLook.outfit), baseY: height - 44, reducedMotion: false });
 }

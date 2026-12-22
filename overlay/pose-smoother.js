@@ -25,7 +25,9 @@
     wave: 2,
     tea: 2,
     gardening: 2,
+    stretch: 2,
     sleepy: 1,
+    thinking: 1,
     idle: 1,
   };
 

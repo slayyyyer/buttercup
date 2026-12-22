@@ -117,7 +117,7 @@ function requestIdFor(sessionId, request) {
  *    (about five minutes) even after an idle reminder or after the presentation
  *    window ends;
  *  - a working session goes `quiet` after livenessMs (about 90s) with no new
- *    event. It is still active — a long build reports nothing — but Buffy stops
+ *    event. It is still active — a long build reports nothing — but Buttercup stops
  *    presenting it as live activity. This is much shorter than the 30-minute
  *    sweep, which is what a dead adapter needs;
  *  - a quiet session expires after sessionTtlMs (about 30 minutes).

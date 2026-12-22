@@ -39,7 +39,10 @@ nsis:
   allowToChangeInstallationDirectory: true
   createDesktopShortcut: true
   createStartMenuShortcut: true
-  shortcutName: Buffy
+  # The program keeps its file name: connected agents and "start at login" hold
+  # its path. The installer renames the shortcuts of an older version.
+  shortcutName: Buttercup
+  uninstallDisplayName: Buttercup ${version}
   runAfterFinish: true
 
 mac:

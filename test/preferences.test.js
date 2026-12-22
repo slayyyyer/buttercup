@@ -1,3 +1,4 @@
+import fs from 'node:fs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
@@ -43,4 +44,41 @@ test('the switches survive a round trip with other preferences', () => {
   assert.equal(prefs.connection.freebuffDatabase, false);
   assert.equal(prefs.connection.claudeTranscript, true);
   assert.equal(prefs.companion.name, 'Mochi');
+});
+
+test('she is called Buttercup, and a name you gave her yourself is kept', () => {
+  const named = (version, name) => normalizePrefs({ ...defaultPrefs(), version, companion: { name } }).companion.name;
+  assert.equal(defaultPrefs().companion.name, 'Buttercup');
+  assert.equal(named(3, 'Buffy'), 'Buttercup', 'her old name was what 4.0.0 saved unless you typed another');
+  assert.equal(named(3, 'Clementine'), 'Clementine');
+  assert.equal(named(4, 'Buffy'), 'Buffy', 'since then it is a name somebody chose');
+});
+
+test('settings saved before she was renamed are all kept', () => {
+  const saved = defaultPrefs();
+  saved.version = 3;
+  saved.companion = { ...saved.companion, name: 'Buffy', pronouns: 'they/them' };
+  saved.alerts.sounds = true;
+  saved.personality.sleepAfterMs = 60000;
+  saved.shortcuts.summon = 'Alt+Space';
+  saved.characters.buffy.look = { outfit: 'cherry-dress', theme: 'mint' };
+  saved.characters.buffy.favorites = ['builtin-cherry-picking'];
+
+  const prefs = normalizePrefs(structuredClone(saved));
+  assert.equal(prefs.version, 4);
+  assert.deepEqual(prefs, { ...saved, version: 4, companion: { ...saved.companion, name: 'Buttercup' } });
+  assert.deepEqual(normalizePrefs(structuredClone(prefs)), prefs, 'and the next start changes nothing');
+});
+
+test('every text the app shows calls her Buttercup', () => {
+  // Code names, the `buffy` command, its folder and the installed program keep
+  // the old one: agents that are already connected, and updates, rely on them.
+  const read = (folder) =>
+    fs.readdirSync(new URL(`../${folder}/`, import.meta.url), { recursive: true })
+      .filter((name) => /\.(c?js|html)$/.test(name))
+      .flatMap((name) =>
+        fs.readFileSync(new URL(`../${folder}/${name}`, import.meta.url), 'utf8').split(/\r?\n/)
+          .filter((line) => /\bBuffy\b/.test(line)).map((line) => line.trim()));
+  // All but the name the settings of 4.0.0 are recognized by.
+  assert.deepEqual([...read('overlay'), ...read('src')], ["const FORMER_NAME = 'Buffy';"]);
 });

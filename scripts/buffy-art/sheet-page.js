@@ -1,4 +1,4 @@
-/* global window, document, performance, requestAnimationFrame, BuffyCharacters, BuffyCharacter */
+/* global window, document, performance, requestAnimationFrame, Blob, Image, URL, BuffyCharacters, BuffyPixelFace */
 // In-page drawing for the review sheets and the frame-cost probe. Uses the real renderer.
 (function sheetPage() {
   'use strict';
@@ -7,13 +7,13 @@
   const LABEL_HEIGHT = 22;
 
   function drawCell(ctx, cell) {
-    if (cell.fallback) BuffyCharacter.draw(ctx, cell.options);
-    else BuffyCharacters.draw(ctx, cell.options);
+    if (cell.view) ctx.translate(-cell.view.x, -cell.view.y);
+    BuffyCharacters.draw(ctx, cell.options);
   }
 
   // Draws the labelled grid on one canvas and resolves to its size in pixels.
   window.renderSheet = async function renderSheet(cells, { columns = 5, scale = 1 } = {}) {
-    if (window.BuffyCharacters) await BuffyCharacters.preload('buffy');
+    for (const cell of cells) await BuffyCharacters.preload('buffy', cell.options.look);
     const cols = Math.max(1, Math.min(columns, cells.length || 1));
     const rows = Math.ceil(cells.length / cols) || 1;
     const colWidths = new Array(cols).fill(120);
@@ -75,9 +75,62 @@
     return { width: canvas.width, height: canvas.height, png: canvas.toDataURL('image/png') };
   };
 
+  // Draws a cell on her icon's tile, rosy with a white edge, and resolves to its PNG.
+  window.renderIcon = async function renderIcon(cell) {
+    await BuffyCharacters.preload('buffy', cell.options.look);
+    const canvas = document.createElement('canvas');
+    const side = cell.width;
+    canvas.width = side;
+    canvas.height = side;
+    const ctx = canvas.getContext('2d');
+    const rosy = ctx.createLinearGradient(0, 0, 0, side);
+    rosy.addColorStop(0, '#fff4f8');
+    rosy.addColorStop(1, '#ffe0ed');
+    for (const [inset, fill] of [[0, '#ffffff'], [9, '#f59ec1'], [13, rosy]]) {
+      ctx.beginPath();
+      ctx.roundRect(inset, inset, side - 2 * inset, side - 2 * inset, 100 - inset);
+      ctx.fillStyle = fill;
+      ctx.fill();
+    }
+    ctx.clip();
+    drawCell(ctx, cell);
+    return canvas.toDataURL('image/png');
+  };
+
+  const canvasOf = (width, height) => Object.assign(document.createElement('canvas'), { width, height });
+
+  // Draws a cell over nothing and resolves to its WebP: all of it, or the
+  // `crop` of it. `blink` closes her eyes.
+  window.renderPicture = async function renderPicture(cell) {
+    await BuffyCharacters.preload('buffy', cell.options.look);
+    const whole = canvasOf(cell.width, cell.height);
+    const { draw } = BuffyPixelFace;
+    if (cell.blink) BuffyPixelFace.draw = (ctx, face) => draw(ctx, { ...face, blink: true });
+    try {
+      drawCell(whole.getContext('2d'), cell);
+    } finally {
+      BuffyPixelFace.draw = draw;
+    }
+    const { x, y, width, height } = cell.crop ?? { x: 0, y: 0, ...cell };
+    const canvas = canvasOf(width, height);
+    canvas.getContext('2d').drawImage(whole, -x, -y);
+    return canvas.toDataURL('image/webp', 0.86);
+  };
+
+  // Draws an SVG document at `scale` and resolves to its WebP.
+  window.renderSvg = async function renderSvg({ svg, width, height }, scale) {
+    const image = new Image();
+    image.src = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
+    await image.decode();
+    const canvas = canvasOf(width * scale, height * scale);
+    canvas.getContext('2d').drawImage(image, 0, 0, canvas.width, canvas.height);
+    URL.revokeObjectURL(image.src);
+    return canvas.toDataURL('image/webp', 0.86);
+  };
+
   // Animates one cell for `seconds` with the real clock, timing each draw.
   window.runPerf = async function runPerf(cell, seconds) {
-    await BuffyCharacters.preload('buffy');
+    await BuffyCharacters.preload('buffy', cell.options.look);
     const canvas = document.createElement('canvas');
     canvas.width = cell.width;
     canvas.height = cell.height;

@@ -1,131 +1,60 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
-import { createRequire } from 'node:module';
 
+import { buffy, loadCharacters } from './helpers/characters.js';
 import { loadClassic } from './helpers/classic.js';
 
-const require = createRequire(import.meta.url);
-const catalog = require('../overlay/catalog.cjs');
+const { poseFor } = loadCharacters().characters;
+const { HOBBIES } = loadClassic(new URL('../overlay/hobbies.js', import.meta.url)).BuffyHobbies;
+const { WEIGHTS } = loadClassic(new URL('../overlay/pose-smoother.js', import.meta.url)).BuffyPoses;
 
-const { BUFFY_MANIFEST: manifest } = loadClassic(
-  new URL('../overlay/characters/manifest.js', import.meta.url),
-);
-const context = loadClassic(new URL('../overlay/character-system.js', import.meta.url), {
-  BUFFY_MANIFEST: manifest,
-});
-const { poseFor, atlasPose } = context.BuffyCharacters;
-
-const REACTIONS = ['flustered', 'tapping', 'squish', 'waiting', 'celebrate'];
-
-test('Buffy declares every reaction pose and ships its art', () => {
-  const buffy = manifest.characters.find((character) => character.id === 'buffy');
-  for (const pose of REACTIONS) {
-    assert.ok(buffy.supportedPoses.includes(pose), `${pose} is missing from supportedPoses`);
-    assert.ok(fs.existsSync(new URL(`../overlay/characters/${buffy.poses[pose]}`, import.meta.url)), `${pose}.svg is missing`);
-  }
-});
-
-test('Mochi keeps its nine-cell atlas', () => {
-  const mochi = manifest.characters.find((character) => character.id === 'mochi');
-  assert.equal(mochi.supportedPoses.length, 9);
-  assert.equal(mochi.order.length, 9);
+test('what an agent does decides her pose', () => {
+  for (const [options, pose] of [
+    [{ state: 'idle' }, 'idle'],
+    [{ state: 'thinking' }, 'thinking'],
+    [{ state: 'working', category: 'editing' }, 'typingLeft'],
+    [{ state: 'working', category: 'running' }, 'typingLeft'],
+    [{ state: 'working', category: 'reading' }, 'reading'],
+    [{ state: 'working', category: 'searching' }, 'reading'],
+    [{ state: 'working', category: 'compacting' }, 'squish'],
+    [{ state: 'needs-you' }, 'tapping'],
+    [{ state: 'error' }, 'flustered'],
+    [{ state: 'done' }, 'happy'],
+    [{ state: 'hello' }, 'happy'],
+    [{ state: 'wave' }, 'wave'],
+    [{ state: 'sleepy' }, 'sleepy'],
+    [{ state: 'offline' }, 'idle'],
+  ]) assert.equal(poseFor(options), pose, JSON.stringify(options));
 });
 
-test('the atlas companions keep nine poses each', () => {
-  for (const character of manifest.characters.filter((entry) => entry.renderer === 'atlas')) {
-    assert.equal(character.supportedPoses.length, 9, `${character.id} should support nine poses`);
-    assert.equal(character.order.length, 9, `${character.id} should order nine poses`);
-    assert.deepEqual(character.order, character.supportedPoses, `${character.id} order should match its supported poses`);
-  }
+test('waiting, a celebration and a greeting show over what she is doing, and what needs you over them', () => {
+  const editing = { state: 'working', category: 'editing' };
+  assert.equal(poseFor({ ...editing, waiting: true }), 'waiting');
+  assert.equal(poseFor({ ...editing, waiting: true, celebration: true }), 'celebrate');
+  assert.equal(poseFor({ state: 'idle', greeting: true }), 'wave');
+  assert.equal(poseFor({ state: 'done', greeting: true, celebration: true }), 'celebrate');
+  assert.equal(poseFor({ state: 'needs-you', greeting: true, celebration: true }), 'tapping');
+  assert.equal(poseFor({ state: 'error', greeting: true, celebration: true }), 'flustered');
 });
 
-test('every reaction borrows a real nine-cell mood on the atlas cast', () => {
-  for (const reaction of REACTIONS) {
-    const cell = atlasPose(reaction);
-    assert.ok(manifest.poses.includes(cell), `${reaction} maps to ${cell}, which is not a nine-cell pose`);
-  }
+test('each hobby has a pose of its own', () => {
+  assert.deepEqual([...HOBBIES].map((hobby) => poseFor({ state: 'idle', hobby })), ['reading', 'tea', 'stretch', 'gardening']);
+  assert.equal(poseFor({ state: 'working', category: 'editing', hobby: HOBBIES[0] }), 'typingLeft', 'work comes first');
 });
 
-test('every companion ships its character art', () => {
-  assert.equal(
-    manifest.characters.map((character) => character.id).join(','),
-    'buffy,mochi,pip,mallow,fairy,retro-robot,knight,fox-wizard,little-ghost,red-panda,axolotl,clockwork-inventor,tiny-witch,star-keeper,little-vampire,cloud-shepherd,moon-bunny,wise-owl,tiny-pirate-captain,ribbon-dancer,sun-prince,dapper-gent',
-  );
-  for (const character of manifest.characters) {
-    assert.ok(character.name);
-    assert.ok(character.tagline);
-    const assets = [];
-    if (character.renderer === 'atlas') {
-      assets.push(character.atlas);
-    } else {
-      assets.push(character.base, ...Object.values(character.poses || {}));
-    }
-    assets.push(...Object.values(character.outfitAssets || {}));
-    for (const slot of Object.values(character.accessoryAssets || {})) {
-      assets.push(...Object.values(slot));
-    }
-    for (const rel of assets) {
-      assert.ok(fs.existsSync(new URL(`../overlay/characters/${rel}`, import.meta.url)), `${character.id} is missing ${rel}`);
+test('every pose she can take is drawn in every outfit, and ranked against the others', () => {
+  const states = ['idle', 'thinking', 'working', 'needs-you', 'error', 'done', 'offline', 'sleepy', 'hello', 'wave'];
+  const categories = ['thinking', 'reading', 'searching', 'editing', 'running', 'compacting', 'tool'];
+  const flags = [{}, { waiting: true }, { celebration: true }, { greeting: true }];
+  const taken = new Set(['typingRight']); // painting swaps between two
+  for (const state of states) {
+    for (const category of categories) {
+      for (const hobby of [null, ...HOBBIES]) for (const flag of flags) taken.add(poseFor({ state, category, hobby, ...flag }));
     }
   }
-});
-
-test('atlas companions expose complete wardrobe assets', () => {
-  for (const id of ['pip', 'mallow']) {
-    const character = catalog.getCharacter(id);
-    for (const slot of ['outfit', 'bow', 'hat', 'glasses', 'wand']) {
-      for (const value of catalog.allowedItems(character, slot)) {
-        if (value === 'none') continue;
-        const rel = catalog.assetFor(character, slot, value);
-        assert.ok(rel, `${id} ${slot}/${value} has no asset entry`);
-        assert.ok(fs.existsSync(new URL(`../overlay/characters/${rel}`, import.meta.url)), `${id} ${slot}/${value} is missing ${rel}`);
-      }
-    }
-    const builtins = catalog.looksFor(id, { looks: [] });
-    assert.equal(builtins.length, 2);
-    for (const preset of builtins) {
-      assert.equal(catalog.isLookAvailable(preset.look, id), true, `${preset.name} has an unavailable item`);
-    }
+  for (const [outfit, { posesFront }] of Object.entries(buffy.wardrobe)) {
+    for (const pose of taken) assert.ok(posesFront[pose], `${pose} has no drawing in ${outfit}`);
+    assert.deepEqual([...buffy.supportedPoses, 'stretch'].sort(), Object.keys(posesFront).sort(), outfit);
   }
-});
-
-test('Buffy ships every catalog outfit, including the new dress collection', () => {
-  const buffy = catalog.getCharacter('buffy');
-  const outfits = catalog.allowedItems(buffy, 'outfit');
-  const newDresses = [
-    'pink-princess',
-    'blue-princess',
-    'fairy-dress',
-    'ballet-tutu',
-    'rosebud-ballgown',
-    'lavender-lace',
-    'cherry-sundress',
-    'pearl-party',
-    'cranberry-bow-dress',
-    'moonlit-tulle',
-  ];
-  for (const id of newDresses) {
-    assert.ok(outfits.includes(id), `${id} is missing from Buffy's wardrobe`);
-  }
-  assert.ok(outfits.includes('tulip-skirt'), 'the skirt outfit is missing');
-  for (const id of outfits) {
-    if (id === 'none') continue;
-    const rel = catalog.assetFor(buffy, 'outfit', id);
-    assert.ok(rel, `buffy outfit/${id} has no asset entry`);
-    assert.ok(
-      fs.existsSync(new URL(`../overlay/characters/${rel}`, import.meta.url)),
-      `buffy outfit/${id} is missing ${rel}`,
-    );
-  }
-});
-
-test('state and explicit signals resolve to the reaction poses', () => {
-  assert.equal(poseFor({ state: 'error' }), 'flustered');
-  assert.equal(poseFor({ state: 'needs-you' }), 'tapping');
-  assert.equal(poseFor({ state: 'working', category: 'compacting' }), 'squish');
-  assert.equal(poseFor({ state: 'working', waiting: true }), 'waiting');
-  assert.equal(poseFor({ state: 'working', waiting: true, celebration: true }), 'celebrate');
-  assert.equal(poseFor({ state: 'done' }), 'happy');
-  assert.equal(poseFor({ state: 'working' }), 'typingLeft');
+  assert.deepEqual([...taken].sort(), Object.keys(WEIGHTS).sort());
 });

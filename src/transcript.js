@@ -4,7 +4,7 @@
  *
  * Claude Code writes one JSONL transcript per session under
  * `~/.claude/projects/<slug>/<session-id>.jsonl`. The filename is the same
- * session id the hook reports, so the two sources share one Buffy session:
+ * session id the hook reports, so the two sources share one Buttercup session:
  * while the hook is delivering events this adapter stays silent, and when the
  * hook goes quiet the transcript keeps the session alive.
  *
@@ -119,7 +119,7 @@ function timeOf(entry) {
 /**
  * Turn the tail of a transcript into one event, or null when it says nothing.
  *
- * `doneWindowMs` keeps a completion from being replayed when Buffy starts long
+ * `doneWindowMs` keeps a completion from being replayed when Buttercup starts long
  * after a turn ended; `stuckMs` is the abandon threshold for a tool call that
  * never returned (the hook would have reported a permission prompt instead).
  */

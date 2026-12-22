@@ -4,8 +4,8 @@ import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import { JSDOM } from 'jsdom';
 
-import { defaultCharacterPrefs, defaultPrefs, normalizePrefs } from '../src/prefs.js';
-import { ACCESSORY_SLOTS, piecesFor } from './helpers/pieces.js';
+import { defaultPrefs, normalizePrefs } from '../src/prefs.js';
+import { buffy } from './helpers/characters.js';
 
 const require = createRequire(import.meta.url);
 const catalog = require('../overlay/catalog.cjs');
@@ -37,9 +37,9 @@ function stubCanvas(window) {
   window.HTMLCanvasElement.prototype.getContext = () => context;
 }
 
-function boot(documentName, prepare) {
+function boot(documentName, prepare, query = '') {
   const dom = new JSDOM(source(documentName), {
-    url: 'http://localhost/',
+    url: `http://localhost/${query}`,
     runScripts: 'outside-only',
     pretendToBeVisual: true,
   });
@@ -47,6 +47,9 @@ function boot(documentName, prepare) {
   if (prepare) prepare(dom.window);
   return dom;
 }
+
+// The scripts a page loads, in its order.
+const scriptsOf = (page) => [...source(page).matchAll(/<script src="([^"]+)"/g)].map(([, script]) => script);
 
 function run(window, ...scripts) {
   for (const script of scripts) window.eval(source(script));
@@ -102,15 +105,12 @@ function overlayApi(listen) {
   };
 }
 
-// The scripts index.html loads before renderer.js, in its order.
-const OVERLAY_SCRIPTS = ['character.js', 'characters/manifest.js', 'hobbies.js', 'pose-smoother.js', 'layer-cache.js', 'pixel-face.js', 'character-system.js'];
-
 /**
  * Boot the overlay. `prepare(window)` runs before any script, `before(window)`
- * after the character scripts and before renderer.js, so a test can wrap what
- * the renderer will call. `handlers` holds what the renderer subscribed to.
+ * before the last one, renderer.js, so a test can wrap what the renderer will
+ * call. `handlers` holds what the renderer subscribed to.
  */
-function bootOverlay({ prepare, before } = {}) {
+function bootOverlay({ prepare, before, query } = {}) {
   const handlers = new Map();
   const listen = (name) => (fn) => {
     handlers.set(name, fn);
@@ -119,12 +119,29 @@ function bootOverlay({ prepare, before } = {}) {
   const dom = boot('index.html', (window) => {
     window.buffy = overlayApi(listen);
     prepare?.(window);
-  });
-  run(dom.window, ...OVERLAY_SCRIPTS);
+  }, query);
+  const scripts = scriptsOf('index.html');
+  run(dom.window, ...scripts.slice(0, -1));
   before?.(dom.window);
-  run(dom.window, 'renderer.js');
+  run(dom.window, scripts.at(-1));
   return { dom, document: dom.window.document, handlers };
 }
+
+test('her pill says the name in her settings, and Buttercup until they arrive', async () => {
+  const { dom, document, handlers } = bootOverlay();
+  try {
+    const name = () => document.getElementById('pill-name').textContent;
+    // What the stored state of an older version calls her.
+    handlers.get('state')({ current: { state: 'idle' }, sessions: [], pendingRequests: 0, companion: { name: 'Momo' } });
+    assert.equal(name(), 'Buttercup');
+    const prefs = defaultPrefs();
+    prefs.companion.name = 'Rosie';
+    handlers.get('prefs')({ prefs, mode: 'full', scale: 1 });
+    await waitFor(() => name() === 'Rosie', 'the name in her settings');
+  } finally {
+    dom.window.close();
+  }
+});
 
 test('the overlay boots with the toolbar it actually wires', async () => {
   const { dom, handlers } = bootOverlay();
@@ -159,6 +176,54 @@ test('the overlay boots with the toolbar it actually wires', async () => {
   }
 });
 
+test('what waits for you is counted on the pill and the toolbar, and nowhere else', async () => {
+  const { dom, document, handlers } = bootOverlay();
+  try {
+    handlers.get('state')({ ...snapshot({ state: 'needs-you', category: 'permission' }, 2), pendingRequests: 2 });
+    await waitFor(() => !document.getElementById('pill-pending').hidden, 'the count on the pill');
+    const counts = [...document.querySelectorAll('body *')].filter((element) => element.children.length === 0 && element.textContent.trim() === '2');
+    assert.deepEqual(counts.map(({ id }) => id), ['pill-pending', 'toolbar-pending']);
+  } finally {
+    dom.window.close();
+  }
+});
+
+test('what an agent is doing follows its state, unless that only says it again', async () => {
+  const { dom, document, handlers } = bootOverlay();
+  try {
+    const says = [
+      ['thinking', 'thinking', 'Thinking'],
+      ['working', 'editing', 'Working · editing'],
+      ['error', 'error', 'Error'],
+      ['needs-you', 'permission', 'Needs you · permission'],
+      ['done', 'completion', 'Finished'],
+    ];
+    document.querySelector('#toolbar [data-action="activity"]').click();
+    for (const [index, [state, category, line]] of says.entries()) {
+      const sessions = [{ id: 'one', source: 'claude', state, category, message: 'a message', updatedAt: Date.now() }];
+      handlers.get('state')({ ...snapshot({ state, category }, index + 2), sessions });
+      await waitFor(() => document.querySelector('.card')?.dataset.state === state, `the ${state} card`);
+      assert.equal(document.getElementById('pill-state').textContent, line);
+      assert.match(document.querySelector('.card .card-meta').textContent, new RegExp(`^${line} · [^·]+$`));
+    }
+  } finally {
+    dom.window.close();
+  }
+});
+
+test('her celebration carries her own name', async () => {
+  const { dom, document, handlers } = bootOverlay();
+  try {
+    const { textContent: name } = document.getElementById('pill-name');
+    handlers.get('state')({ ...snapshot({ state: 'done', category: 'completion' }, 2), celebration: { at: 5, message: 'tests passed' } });
+    await waitFor(() => /tests passed/.test(document.getElementById('bubble').textContent), 'the bubble');
+    assert.equal(document.querySelector('.bubble-source').textContent, name);
+    assert.equal(name, 'Buttercup');
+  } finally {
+    dom.window.close();
+  }
+});
+
 test('the overlay draws the default look before preferences arrive', async () => {
   const drawn = [];
   const { dom } = bootOverlay({
@@ -176,30 +241,28 @@ test('the overlay draws the default look before preferences arrive', async () =>
   });
   try {
     await waitFor(() => drawn.length > 0, 'the first frame');
-    const buffy = dom.window.BuffyCharacters.getCharacter('buffy');
     assert.equal(drawn[0].characterId, 'buffy');
-    assert.deepEqual(drawn[0].look, buffy.defaultLook);
+    assert.deepEqual({ ...drawn[0].look }, { ...buffy.defaultLook });
   } finally {
     dom.window.close();
   }
 });
 
-// Preferences as main.cjs broadcasts them, with `characterId` as her companion.
+// The looks she changes between here, told apart by their themes, and a
+// stand-in for the first row her frame paints in each, which the overlay
+// measures to seat her name pill.
+const LOOKS = { plum: 'studio', rose: 'cherry-dress', mint: 'studio', midnight: 'cherry-dress' };
+const TOP_ROW = { plum: 222, rose: 149, mint: 148, midnight: 233 };
+
+// Preferences as main.cjs broadcasts them, with her in the look of a theme.
 // Return greetings are off, so she is idle (and her pill is laid out) at once.
-function prefsEvent(characterId, edit = () => {}) {
+function prefsEvent(theme = 'plum', edit = () => {}) {
   const prefs = normalizePrefs(defaultPrefs(), { now: Date.now() });
-  prefs.companion.characterId = characterId;
+  prefs.characters.buffy.look = { outfit: LOOKS[theme], theme };
   prefs.personality.returnGreetings = false;
-  for (const character of catalog.CATALOG.characters) {
-    if (!prefs.characters[character.id]) prefs.characters[character.id] = defaultCharacterPrefs(character.defaultLook);
-  }
   edit(prefs);
   return { prefs, mode: 'full', scale: 1 };
 }
-
-// A stand-in for the first row each character's frame paints, which the
-// overlay measures to seat her name pill. Each character gets its own row.
-const TOP_ROW = { buffy: 222, knight: 149, 'fox-wizard': 148, mallow: 233 };
 
 /**
  * An overlay whose warm-ups the test watches. With `hold`, each call to
@@ -207,7 +270,7 @@ const TOP_ROW = { buffy: 222, knight: 149, 'fox-wizard': 148, mallow: 233 };
  * it resolves at once. `events` lists the frames drawn and the warm-ups asked
  * for, in order; `aging` the calls that pause, resume or trim her bitmaps; and
  * timers of 30 s or more wait in `longTimers` for the test to run them. The
- * canvas reports a top row that depends on the character drawn last, and
+ * canvas reports a top row that depends on the look drawn last, and
  * `frames` counts the frames drawn. Frames get the page's clock moved
  * `clock.ahead` ms forward, so a test can let time pass for them.
  */
@@ -249,7 +312,7 @@ function bootWarmingOverlay({ hold = true } = {}) {
       const { BuffyCharacters } = window;
       const draw = BuffyCharacters.draw;
       BuffyCharacters.draw = (ctx, options) => {
-        seen.lastDrawn = options.characterId;
+        seen.lastDrawn = options.look.theme;
         seen.frames += 1;
         events.push({ kind: 'draw', options });
         return draw(ctx, options);
@@ -273,6 +336,30 @@ function bootWarmingOverlay({ hold = true } = {}) {
   return { ...overlay, seen, warms, events, aging, longTimers, afterFrames, clock };
 }
 
+test('a frozen shot shows her as her preferences have her, even when they arrive after its first frame', async () => {
+  const drawn = [];
+  const { dom, handlers } = bootOverlay({
+    query: '?shot=frozen',
+    before: ({ BuffyCharacters }) => {
+      const { draw } = BuffyCharacters;
+      BuffyCharacters.draw = (ctx, options) => {
+        drawn.push(options.poseOverride);
+        return draw(ctx, options);
+      };
+    },
+  });
+  try {
+    // Its clock stands ten minutes on, when she would be asleep.
+    await waitFor(() => drawn.at(-1) === 'sleepy', 'her first frame');
+    handlers.get('prefs')(prefsEvent('plum', ({ personality }) => {
+      Object.assign(personality, { sleepy: false, idleHobbies: false, extraIdleGestures: false });
+    }));
+    await waitFor(() => drawn.at(-1) === 'idle', 'her awake');
+  } finally {
+    dom.window.close();
+  }
+});
+
 // A state snapshot as the daemon streams it.
 function snapshot(current, seq) {
   return {
@@ -289,28 +376,63 @@ function snapshot(current, seq) {
 
 const drawnPoses = (events) => events.filter((event) => event.kind === 'draw').map((event) => event.options.poseOverride);
 
-test('after a companion switch, the name pill and the bubble move to the new look once it is drawn', async () => {
+test('when her look changes, the name pill and the bubble move to the new one once it is drawn', async () => {
   const { dom, document, handlers, seen, warms, afterFrames } = bootWarmingOverlay();
   try {
     const pill = document.getElementById('pill');
     const bubble = document.getElementById('bubble');
     const { innerHeight } = dom.window;
     // jsdom lays out nothing, so the pill is 0 px tall: it sits 8 px over her top row.
-    const seated = (id) => [`${TOP_ROW[id] - 8}px`, `${innerHeight - (TOP_ROW[id] - 8) + 8}px`];
+    const seated = (theme) => [`${TOP_ROW[theme] - 8}px`, `${innerHeight - (TOP_ROW[theme] - 8) + 8}px`];
 
-    handlers.get('prefs')(prefsEvent('buffy'));
+    handlers.get('prefs')(prefsEvent('plum'));
     warms.shift().resolve();
-    await waitFor(() => pill.style.top === seated('buffy')[0], 'the pill over Buffy');
+    await waitFor(() => pill.style.top === seated('plum')[0], 'the pill over her first look');
 
-    handlers.get('prefs')(prefsEvent('knight'));
+    handlers.get('prefs')(prefsEvent('rose'));
     await afterFrames(3);
-    assert.equal(seen.lastDrawn, 'buffy', 'frames keep drawing her while the knight warms');
-    assert.deepEqual([pill.style.top, bubble.style.bottom], seated('buffy'));
+    assert.equal(seen.lastDrawn, 'plum', 'frames keep drawing the look she has on while the new one warms');
+    assert.deepEqual([pill.style.top, bubble.style.bottom], seated('plum'));
 
     warms.shift().resolve();
-    await waitFor(() => seen.lastDrawn === 'knight', 'the knight on screen');
+    await waitFor(() => seen.lastDrawn === 'rose', 'the new look on screen');
     await afterFrames(3);
-    assert.deepEqual([pill.style.top, bubble.style.bottom], seated('knight'), 'the pill and the bubble follow the knight');
+    assert.deepEqual([pill.style.top, bubble.style.bottom], seated('rose'), 'the pill and the bubble follow it');
+  } finally {
+    dom.window.close();
+  }
+});
+
+test('the pill and the bubble sit over her head while an agent works, and when a panel makes the window taller', async () => {
+  const { dom, document, handlers, warms } = bootWarmingOverlay();
+  try {
+    const pill = document.getElementById('pill');
+    const bubble = document.getElementById('bubble');
+    const over = () => [`${TOP_ROW.plum - 8}px`, `${dom.window.innerHeight - (TOP_ROW.plum - 8) + 8}px`];
+    // She has not stood still once since the app started.
+    handlers.get('state')(snapshot({ state: 'working', category: 'editing' }, 2));
+    handlers.get('prefs')(prefsEvent('plum'));
+    warms.shift().resolve();
+    await waitFor(() => pill.style.top === over()[0], 'the pill over her');
+    assert.equal(bubble.style.bottom, over()[1]);
+
+    handlers.get('state')(snapshot({ state: 'needs-you', category: 'permission' }, 3));
+    dom.window.innerHeight += 110;
+    dom.window.dispatchEvent(new dom.window.Event('resize'));
+    await waitFor(() => bubble.style.bottom === over()[1], 'the bubble over the pill again');
+    assert.equal(pill.style.top, over()[0]);
+  } finally {
+    dom.window.close();
+  }
+});
+
+test('her theme is on the page as soon as it is chosen', async () => {
+  const { dom, document, handlers } = bootOverlay();
+  try {
+    for (const theme of ['mint', 'midnight', 'plum']) {
+      handlers.get('prefs')(prefsEvent(theme));
+      assert.equal(document.documentElement.dataset.theme, theme);
+    }
   } finally {
     dom.window.close();
   }
@@ -319,27 +441,27 @@ test('after a companion switch, the name pill and the bubble move to the new loo
 test('a warm-up a newer one replaced never changes what she draws', async () => {
   const { dom, handlers, seen, warms, afterFrames } = bootWarmingOverlay();
   try {
-    handlers.get('prefs')(prefsEvent('buffy'));
+    handlers.get('prefs')(prefsEvent('plum'));
     warms.shift().resolve();
     await afterFrames(2);
 
-    handlers.get('prefs')(prefsEvent('knight'));
-    handlers.get('prefs')(prefsEvent('fox-wizard'));
-    const [knight, fox] = warms.splice(0);
-    knight.resolve();
+    handlers.get('prefs')(prefsEvent('rose'));
+    handlers.get('prefs')(prefsEvent('mint'));
+    const [rose, mint] = warms.splice(0);
+    rose.resolve();
     await afterFrames(3);
-    assert.equal(seen.lastDrawn, 'buffy', 'the replaced warm-up finished first, and changed nothing');
-    fox.resolve();
-    await waitFor(() => seen.lastDrawn === 'fox-wizard', 'the newest look on screen');
+    assert.equal(seen.lastDrawn, 'plum', 'the replaced warm-up finished first, and changed nothing');
+    mint.resolve();
+    await waitFor(() => seen.lastDrawn === 'mint', 'the newest look on screen');
 
-    handlers.get('prefs')(prefsEvent('mallow'));
-    handlers.get('prefs')(prefsEvent('knight'));
-    const [mallow, knightAgain] = warms.splice(0);
-    knightAgain.resolve();
-    await waitFor(() => seen.lastDrawn === 'knight', 'the newest look on screen');
-    mallow.resolve();
+    handlers.get('prefs')(prefsEvent('midnight'));
+    handlers.get('prefs')(prefsEvent('rose'));
+    const [midnight, roseAgain] = warms.splice(0);
+    roseAgain.resolve();
+    await waitFor(() => seen.lastDrawn === 'rose', 'the newest look on screen');
+    midnight.resolve();
     await afterFrames(3);
-    assert.equal(seen.lastDrawn, 'knight', 'the replaced warm-up finished last, and changed nothing');
+    assert.equal(seen.lastDrawn, 'rose', 'the replaced warm-up finished last, and changed nothing');
   } finally {
     dom.window.close();
   }
@@ -348,16 +470,16 @@ test('a warm-up a newer one replaced never changes what she draws', async () => 
 test('a warm-up that fails is logged, and the new look still shows', async () => {
   const { dom, handlers, seen, warms, afterFrames } = bootWarmingOverlay();
   try {
-    handlers.get('prefs')(prefsEvent('buffy'));
+    handlers.get('prefs')(prefsEvent('plum'));
     warms.shift().resolve();
     await afterFrames(2);
 
     const warnings = [];
     dom.window.console.warn = (...args) => warnings.push(args);
-    handlers.get('prefs')(prefsEvent('knight'));
+    handlers.get('prefs')(prefsEvent('rose'));
     const failure = new Error('a layer could not be built');
     warms.shift().reject(failure);
-    await waitFor(() => seen.lastDrawn === 'knight', 'the knight on screen');
+    await waitFor(() => seen.lastDrawn === 'rose', 'the new look on screen');
     assert.equal(warnings.length, 1);
     assert.ok(warnings[0].includes(failure), 'the warning carries the error');
   } finally {
@@ -368,7 +490,7 @@ test('a warm-up that fails is logged, and the new look still shows', async () =>
 test('the pose the smoother is about to settle on is warmed before a frame draws it', async () => {
   const { dom, handlers, events } = bootWarmingOverlay({ hold: false });
   try {
-    handlers.get('prefs')(prefsEvent('buffy'));
+    handlers.get('prefs')(prefsEvent());
     await waitFor(() => drawnPoses(events).filter((pose) => pose === 'idle').length > 3, 'her idle frames');
     handlers.get('state')(snapshot({ state: 'done', category: 'completion' }, 2));
     await waitFor(() => drawnPoses(events).includes('happy'), 'her happy pose');
@@ -391,7 +513,7 @@ test('the pose the smoother is about to settle on is warmed before a frame draws
 test('while she types, every pose a state change would show at once is warmed', async () => {
   const { dom, handlers, events } = bootWarmingOverlay({ hold: false });
   try {
-    handlers.get('prefs')(prefsEvent('buffy'));
+    handlers.get('prefs')(prefsEvent());
     await waitFor(() => drawnPoses(events).filter((pose) => pose === 'idle').length > 3, 'her idle frames');
     handlers.get('state')(snapshot({ state: 'working', category: 'editing' }, 2));
     // Typing is drawn without the smoother's pose: frames pick the hand.
@@ -422,7 +544,7 @@ test('while she types, every pose a state change would show at once is warmed', 
 test('hiding pauses the aging of her bitmaps, and a long hide keeps only what the first frames after show draw', async () => {
   const { dom, handlers, events, aging, longTimers, afterFrames } = bootWarmingOverlay({ hold: false });
   try {
-    handlers.get('prefs')(prefsEvent('buffy'));
+    handlers.get('prefs')(prefsEvent());
     await afterFrames(5);
     handlers.get('visibility')(false);
     assert.deepEqual(aging.map((call) => call.kind), ['pause']);
@@ -442,29 +564,15 @@ test('hiding pauses the aging of her bitmaps, and a long hide keeps only what th
   }
 });
 
-test("frames carry the window scale, which sizes a pixel face's gaze", async () => {
-  const { dom, handlers, events, afterFrames } = bootWarmingOverlay({ hold: false });
-  try {
-    handlers.get('prefs')(prefsEvent('buffy'));
-    await afterFrames(2);
-    assert.equal(events.filter((event) => event.kind === 'draw').at(-1).options.windowScale, 1);
-    handlers.get('mode')({ mode: 'full', scale: 1.75 });
-    await afterFrames(2);
-    assert.equal(events.filter((event) => event.kind === 'draw').at(-1).options.windowScale, 1.75);
-  } finally {
-    dom.window.close();
-  }
-});
-
 test('preferences that arrive without the message round them are ignored, not half applied', async () => {
   const { dom, handlers, events, afterFrames } = bootWarmingOverlay({ hold: false });
   try {
-    handlers.get('prefs')(prefsEvent('buffy'));
+    handlers.get('prefs')(prefsEvent());
     await afterFrames(2);
     // Main always sends { prefs, mode, scale }. Bare preferences would skip
     // all a real change does (its mode, its warm-up, its pill), so they must
     // change nothing at all.
-    const bare = prefsEvent('buffy', (prefs) => {
+    const bare = prefsEvent('plum', (prefs) => {
       prefs.personality.reducedMotion = true;
     }).prefs;
     handlers.get('prefs')(bare);
@@ -481,7 +589,7 @@ test("after a switch to compact, the full size's layers are kept warm, and a res
   const { dom, handlers, events } = bootWarmingOverlay({ hold: false });
   const { window } = dom;
   try {
-    handlers.get('prefs')(prefsEvent('buffy'));
+    handlers.get('prefs')(prefsEvent());
     const full = { width: window.innerWidth, height: window.innerHeight };
     // Long enough at the full size for it to count as the full mode's size.
     await new Promise((resolve) => setTimeout(resolve, 700));
@@ -528,7 +636,7 @@ test('in full mode, once the composer and the cards have been open, a pose chang
   const { dom, handlers, events } = bootWarmingOverlay({ hold: false });
   const { window } = dom;
   try {
-    handlers.get('prefs')(prefsEvent('buffy'));
+    handlers.get('prefs')(prefsEvent());
     const full = { width: window.innerWidth, height: window.innerHeight };
     await sizeRemembered();
     showMode(window, handlers, 'compose');
@@ -552,7 +660,7 @@ test('while she is compact, a state change warms nothing at her other sizes, whi
   const { dom, handlers, events, clock } = bootWarmingOverlay({ hold: false });
   const { window } = dom;
   try {
-    handlers.get('prefs')(prefsEvent('buffy'));
+    handlers.get('prefs')(prefsEvent());
     await sizeRemembered();
     showMode(window, handlers, 'compose');
     await sizeRemembered();
@@ -581,7 +689,7 @@ test('a switch after a pose change touches the sizes she is not drawn at in the 
   const { dom, handlers, events, afterFrames } = bootWarmingOverlay({ hold: false });
   const { window } = dom;
   try {
-    handlers.get('prefs')(prefsEvent('buffy'));
+    handlers.get('prefs')(prefsEvent());
     const full = { width: window.innerWidth, height: window.innerHeight };
     await sizeRemembered();
     showMode(window, handlers, 'compose');
@@ -607,14 +715,10 @@ test('a switch after a pose change touches the sizes she is not drawn at in the 
   }
 });
 
-/**
- * A settings payload as main.cjs sends it: every companion with a stored
- * look, `prefs` as given.
- */
-function settingsPayload(prefs) {
-  for (const character of catalog.CATALOG.characters) {
-    if (!prefs.characters[character.id]) prefs.characters[character.id] = defaultCharacterPrefs(character.defaultLook);
-  }
+// A settings payload as main.cjs sends it, with preferences as `edit` leaves them.
+function settingsPayload(edit = () => {}) {
+  const prefs = normalizePrefs(defaultPrefs(), { now: Date.now() });
+  edit(prefs);
   return {
     version,
     scale: 1,
@@ -631,27 +735,48 @@ function settingsPayload(prefs) {
   };
 }
 
-// Boot the settings window with its scripts, serving `payload`.
-function bootSettings(payload) {
+/**
+ * Boot the settings window with its scripts, serving `payload`. It asks main
+ * for changes through `answer(type, change)`, which says what comes back, and
+ * `asked` lists them. `drawn` lists the frames it draws of her.
+ */
+function bootSettings(payload, { answer = () => ({ ok: true }), confirm = () => true } = {}) {
+  const asked = [];
+  const drawn = [];
   const dom = boot('settings.html', (window) => {
+    window.confirm = confirm;
+    // jsdom lays out nothing: give the preview a size, or it draws no frame.
+    Object.defineProperties(window.HTMLCanvasElement.prototype, { clientWidth: { value: 240 }, clientHeight: { value: 300 } });
     window.buffySettings = {
       get: async () => payload,
-      action: async () => ({ ok: true }),
+      action: async (type, change) => {
+        asked.push([type, structuredClone(change)]);
+        return answer(type, change);
+      },
       close: async () => {},
       openExternal: async () => {},
       onSection: () => () => {},
       onState: () => () => {},
     };
   });
-  run(dom.window, 'character.js', 'characters/manifest.js', 'layer-cache.js', 'pixel-face.js', 'character-system.js', 'settings.js');
-  return dom;
+  const scripts = scriptsOf('settings.html');
+  run(dom.window, ...scripts.slice(0, -1));
+  const { BuffyCharacters } = dom.window;
+  const { draw } = BuffyCharacters;
+  BuffyCharacters.draw = (ctx, options) => {
+    drawn.push(options);
+    return draw(ctx, options);
+  };
+  // jsdom never loads her images, so loading is stubbed as done.
+  BuffyCharacters.preload = async () => ({ ready: true });
+  run(dom.window, scripts.at(-1));
+  return { dom, document: dom.window.document, asked, drawn };
 }
 
 test('the settings window boots every pane, including the trimmed Connection one', async () => {
-  const dom = bootSettings(settingsPayload(normalizePrefs(defaultPrefs(), { now: Date.now() })));
+  const { dom, document } = bootSettings(settingsPayload());
 
   try {
-    const { document } = dom.window;
     await waitFor(() => document.querySelector('[data-section]'), 'the settings sections');
 
     const sections = [...document.querySelectorAll('[data-section]')].map((button) => button.dataset.section);
@@ -679,145 +804,104 @@ test('the settings window boots every pane, including the trimmed Connection one
   }
 });
 
-// The wardrobe a companion's Companion pane shows: each picker's chips (slot
-// -> chip values), the chips pressed in each, and the Clothing switches.
-async function wardrobeChips(characterId, edit = () => {}) {
-  const prefs = normalizePrefs(defaultPrefs(), { now: Date.now() });
-  prefs.companion.characterId = characterId;
-  const payload = settingsPayload(prefs);
-  // A look saved while she still wore her bow, her glasses and a beret: all
-  // three are kept, and drawn as none.
-  prefs.characters.buffy.look = { ...prefs.characters.buffy.look, bow: 'pink', glasses: 'round', hat: 'beret' };
-  prefs.characters.pip.look = { ...prefs.characters.pip.look, hat: 'beret' };
-  edit(payload);
-  const dom = bootSettings(payload);
+const pressed = (document, selector) => [...document.querySelectorAll(selector)].filter((button) => button.getAttribute('aria-pressed') === 'true').map((button) => button.dataset.value);
+
+test('her wardrobe shows her in each outfit, and offers every theme', async () => {
+  const { dom, document, drawn } = bootSettings(settingsPayload((prefs) => {
+    prefs.characters.buffy.look = { outfit: 'cherry-dress', theme: 'mint' };
+  }));
   try {
-    const { document } = dom.window;
-    await waitFor(() => document.querySelector('.slot .chip'), 'the wardrobe pickers');
-    const chips = {};
-    const pressed = {};
-    for (const chip of document.querySelectorAll('.slot .chip')) {
-      (chips[chip.dataset.slot] ||= []).push(chip.dataset.value);
-      pressed[chip.dataset.slot] ||= [];
-      if (chip.getAttribute('aria-pressed') === 'true') pressed[chip.dataset.slot].push(chip.dataset.value);
-    }
-    const switches = [...document.querySelectorAll('[data-clothing]')].map((input) => input.dataset.clothing);
-    return { chips, pressed, switches };
+    await waitFor(() => document.querySelector('.outfit'), 'the outfits');
+    const offered = (slot) => [...document.querySelectorAll(`[data-slot="${slot}"]`)].map((button) => button.dataset.value);
+    assert.deepEqual(offered('outfit'), Object.keys(buffy.wardrobe));
+    assert.deepEqual(offered('theme'), [...buffy.themes]);
+    assert.deepEqual(new Set([...document.querySelectorAll('[data-slot]')].map((button) => button.dataset.slot)), new Set(catalog.SLOT_IDS), 'and nothing else to wear');
+    assert.deepEqual(pressed(document, '[data-slot]'), ['cherry-dress', 'mint'], 'what she wears is pressed');
+
+    // Each picture is of her in that outfit, standing still. The preview moves.
+    assert.equal(document.querySelectorAll('.outfit canvas').length, offered('outfit').length);
+    const pictures = () => drawn.filter((options) => options.reducedMotion).map(({ look }) => `${look.outfit} ${look.theme}`);
+    await waitFor(() => pictures().length === offered('outfit').length, 'a picture for each');
+    assert.deepEqual(pictures(), offered('outfit').map((outfit) => `${outfit} mint`));
   } finally {
     dom.window.close();
   }
-}
-
-test("her settings offer the tiara, and no empty picker for a slot she has no pieces in", async () => {
-  const { chips } = await wardrobeChips('buffy');
-  assert.deepEqual(chips.hat, ['none', 'tiara']);
-  for (const slot of ['bow', 'glasses', 'wand']) assert.equal(chips[slot], undefined, `no ${slot} picker`);
-  assert.ok(chips.outfit.includes('blue-princess'));
-  assert.ok(chips.theme.includes('midnight'));
 });
 
-test('her settings press the chip for what she is drawn in, and switch only the pieces her pickers show', async () => {
-  const { pressed, switches } = await wardrobeChips('buffy');
-  // Her stored beret is hidden: she is drawn with no hat.
-  assert.deepEqual(pressed.hat, ['none']);
-  for (const slot of ['outfit', 'theme']) assert.equal(pressed[slot].length, 1, `one ${slot} chip is pressed`);
-  assert.deepEqual(switches, ['outfit', 'hat']);
-});
-
-test("another companion's settings still offer every accessory", async () => {
-  const { chips, pressed, switches } = await wardrobeChips('pip');
-  assert.deepEqual(chips.bow, ['none', 'gold']);
-  assert.deepEqual(chips.hat, ['none', 'beret']);
-  assert.deepEqual(chips.glasses, ['none', 'star']);
-  assert.deepEqual(chips.wand, ['none', 'heart']);
-  // Pip offers the beret, so it is drawn and its chip is pressed.
-  assert.deepEqual(pressed.hat, ['beret']);
-  assert.deepEqual(switches, ['outfit', 'bow', 'hat', 'glasses', 'wand']);
-});
-
-test("for every piece, settings offer what the catalog allows and press the chip for what its isHiddenAccessory says she is drawn in", async () => {
-  const variants = [
-    ...['buffy', 'mochi', 'pip', 'mallow', 'fairy'].map((id) => ({ id, change: () => {} })),
-    // Each slot's only piece is not 'none'.
-    {
-      id: 'pip',
-      change: (pip) => {
-        for (const slot of ACCESSORY_SLOTS) pip.accessories[slot] = pip.accessories[slot].filter((piece) => piece !== 'none');
-      },
+test('choosing an outfit or a theme changes that, and keeps the other', async () => {
+  const payload = settingsPayload();
+  const { dom, document, asked } = bootSettings(payload, {
+    // As main answers: the preferences with the look stored.
+    answer: (_type, { look }) => {
+      const prefs = structuredClone(payload.prefs);
+      prefs.characters.buffy.look = look;
+      return { ok: true, prefs };
     },
-    // A crown in each slot that she lists and has art for, but the catalog does not know.
-    {
-      id: 'pip',
-      change: (pip) => {
-        for (const slot of ACCESSORY_SLOTS) {
-          pip.accessories[slot].push('crown');
-          pip.accessoryAssets[slot].crown = `pip/accessories/${slot}-crown.svg`;
-        }
-      },
-    },
-  ];
-  let checked = 0;
-  for (const { id, change } of variants) {
-    const character = structuredClone(catalog.CATALOG.characters.find((one) => one.id === id));
-    change(character);
-    const pieces = Object.fromEntries(ACCESSORY_SLOTS.map((slot) => [slot, piecesFor(character, slot)]));
-    const rounds = Math.max(...ACCESSORY_SLOTS.map((slot) => pieces[slot].length));
-    for (let round = 0; round < rounds; round += 1) {
-      const worn = Object.fromEntries(ACCESSORY_SLOTS.map((slot) => [slot, pieces[slot][round] ?? 'none']));
-      const { chips, pressed } = await wardrobeChips(id, (payload) => {
-        const at = payload.catalog.characters.findIndex((one) => one.id === id);
-        payload.catalog.characters[at] = structuredClone(character);
-        payload.prefs.characters[id].look = { ...payload.prefs.characters[id].look, ...worn };
-      });
-      for (const slot of ACCESSORY_SLOTS) {
-        const value = worn[slot];
-        const where = `${id}'s ${slot} ${value}`;
-        const shown = catalog.isHiddenAccessory(character, slot, value) ? 'none' : value;
-        if (chips[slot]) {
-          assert.deepEqual(chips[slot], catalog.allowedItems(character, slot), `${where}: the picker offers what the catalog allows`);
-          assert.deepEqual(pressed[slot], chips[slot].includes(shown) ? [shown] : [], where);
-        } else {
-          assert.ok(shown === 'none' || !character.accessoryAssets?.[slot]?.[value], `${where}: no picker, yet she is drawn in it`);
-        }
-        checked += 1;
-      }
-    }
-  }
-  assert.ok(checked >= variants.length * ACCESSORY_SLOTS.length * 4, `only ${checked} pieces were checked`);
-});
-
-test('the overlay and the settings window tell her renderer the pieces the catalog knows', async () => {
-  const told = [];
-  const spy = (window) => {
-    const knowItems = window.BuffyCharacters.knowItems;
-    window.BuffyCharacters.knowItems = (slots) => {
-      told.push(slots.map((slot) => [slot.id, slot.items.map((item) => item.id)]));
-      return knowItems(slots);
-    };
-  };
-  const known = catalog.CATALOG.slots.map((slot) => [slot.id, slot.items.map((item) => item.id)]);
-  const { dom, handlers } = bootOverlay({ before: spy });
-  try {
-    handlers.get('catalog')(structuredClone(catalog.CATALOG));
-    assert.deepEqual(told, [known], 'the overlay, once the catalog arrives');
-  } finally {
-    dom.window.close();
-  }
-  const settings = bootSettings(settingsPayload(normalizePrefs(defaultPrefs(), { now: Date.now() })));
-  try {
-    spy(settings.window);
-    await waitFor(() => told.length === 2, 'the settings window to load its catalog');
-    assert.deepEqual(told[1], known, 'the settings window, as it loads');
-  } finally {
-    settings.window.close();
-  }
-});
-
-test('a character with no accessories list shows no accessory picker, as the catalog and the renderer have it', async () => {
-  const { chips, switches } = await wardrobeChips('pip', (payload) => {
-    delete payload.catalog.characters.find((character) => character.id === 'pip').accessories;
   });
-  for (const slot of ['bow', 'hat', 'glasses', 'wand']) assert.equal(chips[slot], undefined, `no ${slot} picker`);
-  assert.ok(chips.outfit.length > 0);
-  assert.deepEqual(switches, ['outfit']);
+  try {
+    await waitFor(() => document.querySelector('.outfit'), 'the outfits');
+    document.querySelector('[data-value="cherry-dress"] strong').click();
+    await waitFor(() => pressed(document, '.outfit')[0] === 'cherry-dress', 'the cherry dress pressed');
+    document.querySelector('[data-value="midnight"]').click();
+    await waitFor(() => pressed(document, '.chip')[0] === 'midnight', 'the midnight theme pressed');
+    assert.deepEqual(asked, [
+      ['look', { characterId: 'buffy', look: { outfit: 'cherry-dress', theme: 'plum' } }],
+      ['look', { characterId: 'buffy', look: { outfit: 'cherry-dress', theme: 'midnight' } }],
+    ]);
+    assert.match(document.getElementById('preview-look').textContent, /Cherry dress.*Midnight/i);
+    assert.equal(document.getElementById('preview-frame').dataset.theme, 'midnight', 'the preview shows her in that color');
+  } finally {
+    dom.window.close();
+  }
+});
+
+test('a look saved in her old wardrobe is listed last, and all you can do with it is delete it', async () => {
+  const look = (id, outfit) => ({ id, name: id, look: { outfit, theme: 'mint' }, includeInRotation: true });
+  const answers = [false, true];
+  const { dom, document, asked } = bootSettings(
+    settingsPayload((prefs) => {
+      prefs.characters.buffy.looks = [look('Ball', 'blue-princess'), look('Picnic', 'cherry-dress')];
+    }),
+    { confirm: () => answers.shift() },
+  );
+  try {
+    await waitFor(() => document.querySelector('.look-row'), 'the saved looks');
+    const rows = [...document.querySelectorAll('.look-row')];
+    const names = rows.map((row) => row.querySelector('strong').textContent);
+    assert.deepEqual(names, [...catalog.CATALOG.builtinPresets.map(({ name }) => name), 'Picnic', 'Ball']);
+    const buttons = (row) => [...row.querySelectorAll('button')].map((button) => button.textContent);
+    assert.deepEqual(buttons(rows.at(-2)), ['☆', 'Wear', 'Rename', 'Replace', 'Delete']);
+    assert.deepEqual(buttons(rows.at(-1)), ['Delete']);
+    assert.match(rows.at(-1).textContent, /from her old wardrobe/);
+
+    const remove = rows.at(-1).querySelector('button');
+    remove.click();
+    assert.deepEqual(asked, [], 'it asks you first');
+    remove.click();
+    assert.deepEqual(asked, [['delete-look', { characterId: 'buffy', id: 'Ball' }]]);
+  } finally {
+    dom.window.close();
+  }
+});
+
+test('the preview has a button for every pose, and shows the one you press', async () => {
+  const { dom, document, drawn } = bootSettings(settingsPayload());
+  try {
+    await waitFor(() => document.querySelector('.outfit'), 'the outfits');
+    const buttons = [...document.querySelectorAll('[data-pose]')].filter((button) => !button.hidden);
+    // Painting goes on by itself, from one hand position to the other.
+    assert.deepEqual(buttons.map((button) => button.dataset.pose).sort(), [...buffy.supportedPoses].filter((pose) => pose !== 'typingRight').sort());
+    const { poseFor } = dom.window.BuffyCharacters;
+    for (const button of buttons) {
+      button.click();
+      const { pose } = button.dataset;
+      const from = drawn.length;
+      await waitFor(() => drawn.length > from + 1, `the ${pose} preview`);
+      const { poseOverride, ...options } = drawn.at(-1);
+      assert.equal(poseOverride ?? poseFor(options), pose);
+      assert.deepEqual([...document.querySelectorAll('[data-pose][aria-pressed="true"]')], [button]);
+    }
+  } finally {
+    dom.window.close();
+  }
 });

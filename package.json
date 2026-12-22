@@ -26,6 +26,8 @@
     "test:shots": "node --test test/golden-shots.test.js",
     "smoke:packaged": "node scripts/smoke-packaged.js",
     "art:sheet": "electron scripts/buffy-art/sheet.cjs",
+    "art:icon": "electron scripts/buffy-art/sheet.cjs --icon",
+    "art:site": "electron scripts/buffy-art/sheet.cjs --site",
     "art:buffy": "node scripts/buffy-art/draw.mjs"
   },
   "engines": {

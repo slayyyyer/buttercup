@@ -1,7 +1,7 @@
 /**
  * End-to-end check for source precedence, in the real desktop app.
  *
- * Starts Buffy with a temporary home whose `config.json` switches the Freebuff
+ * Starts Buttercup with a temporary home whose `config.json` switches the Freebuff
  * database off while its preferences say on, then asserts:
  *   1. the app's own daemon reports the adapter disabled in `/health`,
  *   2. the Connection panel renders that switch locked and unchecked,

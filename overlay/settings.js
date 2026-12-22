@@ -8,6 +8,7 @@
   const eyebrow = $('section-eyebrow');
   const saveState = $('save-state');
   const preview = $('preview');
+  const previewFrame = $('preview-frame');
   const previewName = $('preview-name');
   const previewLook = $('preview-look');
   const poseButtons = $('pose-buttons');
@@ -44,6 +45,7 @@
     tapping: { state: 'needs-you', poseOverride: 'tapping' },
     squish: { state: 'working', category: 'compacting', poseOverride: 'squish' },
     waiting: { state: 'working', poseOverride: 'waiting', category: 'editing' },
+    thinking: { state: 'thinking' },
     celebrate: { state: 'done', poseOverride: 'celebrate' },
   };
 
@@ -51,26 +53,18 @@
     claude: {
       name: 'Claude Code',
       description:
-        'The packaged helper installs a stable launcher in your Buffy folder and merges hooks into your user-level Claude Code settings. It preserves unrelated hooks and respects disableAllHooks; permission decisions are a separate opt-in below.',
+        'The packaged helper installs a stable launcher in her folder (~/.buffy) and merges hooks into your user-level Claude Code settings. It preserves unrelated hooks and respects disableAllHooks; permission decisions are a separate opt-in below.',
     },
     gemini: {
       name: 'Gemini CLI',
       description:
-        'Merges Buffy lifecycle hooks into your user-level Gemini CLI settings. Existing settings and hook groups are preserved, hooksConfig is respected, and every hook returns an empty JSON object without blocking.',
+        'Merges Buttercup lifecycle hooks into your user-level Gemini CLI settings. Existing settings and hook groups are preserved, hooksConfig is respected, and every hook returns an empty JSON object without blocking.',
     },
     cursor: {
       name: 'Cursor',
       description:
-        'Adds observational hooks to your user-level Cursor hooks.json. Buffy does not install Cursor’s preToolUse permission hook, so it can never approve or block a tool call.',
+        'Adds observational hooks to your user-level Cursor hooks.json. Buttercup does not install Cursor’s preToolUse permission hook, so it can never approve or block a tool call.',
     },
-  };
-
-  const CLOTHING_LABELS = {
-    outfit: 'Outfit',
-    bow: 'Bow',
-    hat: 'Hat',
-    glasses: 'Glasses',
-    wand: 'Wand',
   };
 
   let data = null;
@@ -99,70 +93,28 @@
   }
 
   function characterPrefs() {
-    if (!prefs.characters[characterId]) {
-      prefs.characters[characterId] = {
-        look: { outfit: 'none', bow: 'none', hat: 'none', glasses: 'none', wand: 'none', theme: 'plum' },
-        clothing: { outfit: true, bow: true, hat: true, glasses: true, wand: true },
-        favorites: [],
-        looks: [],
-        rotation: { enabled: false },
-      };
-    }
     return prefs.characters[characterId];
   }
 
   function currentLook() {
-    return characterPrefs().look || {};
+    return characterPrefs().look;
   }
 
+  // The items of a slot she has.
   function allowed(slotId) {
-    const char = character();
-    const slot = catalog.slots.find((entry) => entry.id === slotId);
-    if (!slot || !char) return [];
-    const ids =
-      slotId === 'outfit'
-        ? char.outfits || ['none']
-        : slotId === 'theme'
-          ? char.themes || ['plum']
-          : char.accessories?.[slotId] || ['none'];
-    return slot.items.filter((item) => ids.includes(item.id));
+    const { wardrobe, themes } = character();
+    const offered = slotId === 'outfit' ? Object.keys(wardrobe) : themes;
+    return catalog.slots.find((slot) => slot.id === slotId).items.filter((item) => offered.includes(item.id));
   }
 
-  // Hidden is the catalog's and the renderer's rule: a piece she has art for
-  // but does not offer. A look that still names one is drawn without it.
-  function isHidden(slotId, value) {
-    if (!value || value === 'none') return false;
-    return Boolean(character()?.accessoryAssets?.[slotId]?.[value]) && !allowed(slotId).some((item) => item.id === value);
-  }
-
-  // A slot whose every piece is hidden would be a picker with only "none", so
-  // neither its picker nor its Clothing switch is shown.
-  function pickerShown(slotId) {
-    return !(allowed(slotId).every((item) => item.id === 'none') && Object.keys(character()?.accessoryAssets?.[slotId] || {}).length);
-  }
-
-  // The piece a slot is drawn with: a hidden one is drawn as none.
-  function shownPiece(slotId) {
-    const value = currentLook()[slotId];
-    return isHidden(slotId, value) ? 'none' : value;
+  // Whether she still has all a look names: a saved one can name an outfit
+  // that is gone.
+  function canWear(look) {
+    return ['outfit', 'theme'].every((slotId) => allowed(slotId).some((item) => item.id === look[slotId]));
   }
 
   function swatchStyle(swatch) {
-    if (Array.isArray(swatch)) return `background:linear-gradient(135deg, ${swatch[0]}, ${swatch[1] || swatch[0]})`;
-    if (!swatch || swatch === 'transparent') return 'background:transparent';
-    return `background:${swatch}`;
-  }
-
-  function lookForCharacter(id) {
-    const char = catalog.characters.find((entry) => entry.id === id);
-    return {
-      outfit: char?.defaultLook?.outfit || 'none',
-      bow: char?.defaultLook?.bow || 'none',
-      hat: char?.defaultLook?.hat || 'none',
-      glasses: char?.defaultLook?.glasses || 'none',
-      wand: char?.defaultLook?.wand || 'none',
-      theme: char?.defaultLook?.theme || 'plum',
-    };
+    return `background:linear-gradient(135deg, ${swatch[0]}, ${swatch[1]})`;
   }
 
   function setLocal(nextPrefs) {
@@ -219,7 +171,7 @@
   // Saving a source switch restarts the daemon for you, so the toast says that
   // instead of asking for a manual restart.
   function sourceToast(name, enabled) {
-    return enabled ? `${name} enabled. Buffy restarts its daemon to apply it.` : `${name} disabled.`;
+    return enabled ? `${name} enabled. Buttercup restarts its daemon to apply it.` : `${name} disabled.`;
   }
 
   function card(titleText, hint, body, extra = '') {
@@ -231,59 +183,71 @@
     </section>`;
   }
 
-  function renderCompanion() {
-    const char = character();
-    const cp = characterPrefs();
-    const looks = cp.looks || [];
-    const savedCount = looks.length;
-    const rotation = cp.rotation || {};
-    const builtins = (catalog.builtinPresets || []).filter(
-      (preset) => !preset.characterId || preset.characterId === characterId,
-    );
-    const slotHtml = catalog.slots
-      .map((slot) => {
-        if (!pickerShown(slot.id)) return '';
-        const shown = shownPiece(slot.id);
-        return `<div class="slot">
-          <div class="slot-head"><strong>${esc(slot.label)}</strong><small>${esc(slot.description || '')}</small></div>
-          <div class="chips">
-            ${allowed(slot.id)
-              .map(
-                (item) =>
-                  `<button type="button" class="chip" data-slot="${esc(slot.id)}" data-value="${esc(item.id)}" aria-pressed="${shown === item.id}"><i style="${swatchStyle(item.swatch)}"></i>${esc(item.label)}</button>`,
-              )
-              .join('')}
-          </div>
-        </div>`;
-      })
-      .join('');
+  function outfitPicker() {
+    const slot = catalog.slots.find((entry) => entry.id === 'outfit');
+    return `<div class="slot">
+      <div class="slot-head"><strong>${esc(slot.label)}</strong><small>${esc(slot.description)}</small></div>
+      <div class="outfit-grid">
+        ${allowed('outfit')
+          .map(
+            (item) => `<button type="button" class="outfit" data-slot="outfit" data-value="${esc(item.id)}" aria-pressed="${currentLook().outfit === item.id}">
+              <canvas class="outfit-thumb" data-outfit-thumb="${esc(item.id)}" aria-hidden="true"></canvas>
+              <strong>${esc(item.label)}</strong>
+              <small>${esc(item.hint)}</small>
+            </button>`,
+          )
+          .join('')}
+      </div>
+    </div>`;
+  }
 
-    const lookRows = [...builtins, ...looks]
-      .map((look) => {
-        const saved = !look.builtin;
-        const favorite = (cp.favorites || []).includes(look.id);
-        const renaming = renamingId === look.id;
-        return `<div class="look-row">
-          ${renaming ? `<input id="rename-input" type="text" maxlength="40" value="${esc(look.name)}" aria-label="New look name" />` : `<strong>${esc(look.name)}</strong>`}
-          <small>${look.builtin ? 'built in' : 'saved'}</small>
-          <span class="grow"></span>
-          ${
-            renaming
-              ? `<button type="button" class="mini" data-rename-save="${esc(look.id)}">Save name</button><button type="button" class="mini" data-rename-cancel>Cancel</button>`
-              : `<button type="button" class="mini" data-look-favorite="${esc(look.id)}" aria-pressed="${favorite}" title="Favorite">${favorite ? '★' : '☆'}</button>
-                 <button type="button" class="mini" data-look-wear="${esc(look.id)}">Wear</button>
-                 ${
-                   saved
-                     ? `<label class="mini" title="Include in daily rotation"><input type="checkbox" data-look-rotation="${esc(look.id)}" ${look.includeInRotation !== false ? 'checked' : ''}/> daily</label>
-                        <button type="button" class="mini" data-look-rename="${esc(look.id)}">Rename</button>
-                        <button type="button" class="mini" data-look-replace="${esc(look.id)}">Replace</button>
-                        <button type="button" class="mini danger" data-look-delete="${esc(look.id)}">Delete</button>`
-                     : ''
-                 }`
-          }
-        </div>`;
-      })
-      .join('');
+  function themePicker() {
+    const slot = catalog.slots.find((entry) => entry.id === 'theme');
+    return `<div class="slot">
+      <div class="slot-head"><strong>${esc(slot.label)}</strong><small>${esc(slot.description)}</small></div>
+      <div class="chips">
+        ${allowed('theme')
+          .map(
+            (item) =>
+              `<button type="button" class="chip" data-slot="theme" data-value="${esc(item.id)}" aria-pressed="${currentLook().theme === item.id}"><i style="${swatchStyle(item.swatch)}"></i>${esc(item.label)}</button>`,
+          )
+          .join('')}
+      </div>
+    </div>`;
+  }
+
+  function lookRow(look) {
+    const id = esc(look.id);
+    const row = (note, buttons) => `<div class="look-row"><strong>${esc(look.name)}</strong><small>${note}</small><span class="grow"></span>${buttons}</div>`;
+    const remove = `<button type="button" class="mini danger" data-look-delete="${id}">Delete</button>`;
+    // Its outfit is gone, so all that is left to do is let it go.
+    if (!canWear(look.look)) return row('from her old wardrobe', remove);
+    if (renamingId === look.id) {
+      return `<div class="look-row">
+        <input id="rename-input" type="text" maxlength="40" value="${esc(look.name)}" aria-label="New look name" />
+        <span class="grow"></span>
+        <button type="button" class="mini" data-rename-save="${id}">Save name</button><button type="button" class="mini" data-rename-cancel>Cancel</button>
+      </div>`;
+    }
+    const favorite = (characterPrefs().favorites || []).includes(look.id);
+    const wear = `<button type="button" class="mini" data-look-favorite="${id}" aria-pressed="${favorite}" title="Favorite">${favorite ? '★' : '☆'}</button>
+      <button type="button" class="mini" data-look-wear="${id}">Wear</button>`;
+    if (look.builtin) return row('built in', wear);
+    return row('saved', `${wear}
+      <label class="mini" title="Include in daily rotation"><input type="checkbox" data-look-rotation="${id}" ${look.includeInRotation !== false ? 'checked' : ''}/> daily</label>
+      <button type="button" class="mini" data-look-rename="${id}">Rename</button>
+      <button type="button" class="mini" data-look-replace="${id}">Replace</button>
+      ${remove}`);
+  }
+
+  function renderCompanion() {
+    const saved = characterPrefs().looks || [];
+    const rotation = characterPrefs().rotation || {};
+    const rows = [
+      ...catalog.builtinPresets.map((look) => ({ ...look, builtin: true })),
+      ...saved.filter(({ look }) => canWear(look)),
+      ...saved.filter(({ look }) => !canWear(look)),
+    ].map(lookRow);
 
     panel.innerHTML = [
       card(
@@ -292,18 +256,13 @@
         `<div class="field-grid">
           <div class="field"><label for="companion-name">Name</label><input id="companion-name" type="text" maxlength="32" value="${esc(prefs.companion.name)}" data-companion="name" /></div>
           <div class="field"><label for="companion-pronouns">Pronouns</label><input id="companion-pronouns" type="text" maxlength="24" value="${esc(prefs.companion.pronouns)}" data-companion="pronouns" /></div>
-        </div>
-        <div class="character-grid" style="margin-top:12px">
-          ${catalog.characters
-            .map(
-              (entry) => `<button type="button" class="character" data-character="${esc(entry.id)}" aria-pressed="${entry.id === characterId}" title="${esc(entry.tagline || '')}">
-                <canvas class="character-thumb" data-character-thumb="${esc(entry.id)}" width="150" height="64" aria-hidden="true"></canvas>
-                <span class="character-copy"><strong>${esc(entry.name)}</strong><small>${esc(entry.shortTagline || entry.tagline || '')}</small></span>
-              </button>`,
-            )
-            .join('')}
-        </div>
-        <p class="hint" style="margin-bottom:0">${catalog.characters.length} companions · ${char ? esc(char.tagline || '') : ''}</p>`,
+        </div>`,
+      ),
+      card(
+        'Wardrobe',
+        'What she paints in today.',
+        `${outfitPicker()}${themePicker()}
+        <div class="row-actions"><button type="button" class="button" data-random>Surprise me</button><span class="hint" style="margin:0">Favorites get a gentle bias.</span></div>`,
       ),
       card(
         'On your desktop',
@@ -318,32 +277,15 @@
         </div>`,
       ),
       card(
-        'Wardrobe',
-        'Outfits are drawn to the same anchors across every pose. Each piece can be switched off independently.',
-        `${slotHtml}
-        <div class="row-actions"><button type="button" class="button" data-random>Surprise me</button><span class="hint" style="margin:0">Favorites get a gentle bias.</span></div>`,
-      ),
-      card(
-        'Clothing switches',
-        'Turning a piece off keeps it in your saved looks; it just does not render right now.',
-        Object.keys(CLOTHING_LABELS)
-          .filter(pickerShown)
-          .map((key) => {
-            const checked = cp.clothing?.[key] !== false;
-            return `<div class="toggle-row"><div><strong>${esc(CLOTHING_LABELS[key])}</strong><small>${checked ? 'Visible' : 'Hidden without deleting the look'}</small></div><label class="switch"><input type="checkbox" data-clothing="${key}" ${checked ? 'checked' : ''} /><span aria-hidden="true"></span></label></div>`;
-          })
-          .join(''),
-      ),
-      card(
         'Saved looks',
-        `Save the current combination, give it a name, and include it in the daily rotation. ${savedCount} / 32 saved for ${esc(char?.name || 'this character')}.`,
-        `<div class="looks-list">${lookRows || '<p class="empty">No looks yet. Build one above and save it below.</p>'}</div>
+        `Save her outfit and theme together, give them a name, and include them in the daily rotation. ${saved.length} / 32 saved.`,
+        `<div class="looks-list">${rows.join('')}</div>
         <div class="inline-input"><input id="look-name" type="text" maxlength="40" placeholder="Name this look" /><button type="button" class="button primary" data-save-look>Save current look</button></div>
         <p class="note rose">Daily rotation starts on the next local day after you enable it, and never replaces a manual change made today.</p>`,
       ),
       card(
         'Daily rotation',
-        'Prefer a different outfit each day? Rotation only runs while Buffy is resting and skips looks whose art is unavailable.',
+        'Prefer a different look each day? Rotation only runs while Buttercup is resting, and skips looks she no longer has.',
         toggleRow('rotation-enabled', 'Rotate daily', 'Pick a different saved or built-in look each day.', rotation.enabled === true, 'data-rotation="enabled"') +
           `<p class="note">${rotation.enabled ? `Enabled ${esc(rotation.enabledOn || 'today')}. Last rotation: ${esc(rotation.lastRotatedDay || 'not yet')}.` : 'Off. Your current look stays put.'}</p>`,
       ),
@@ -357,9 +299,9 @@
       card(
         'Quiet company',
         'These are presentation preferences, not a second activity model. They never change what the agents report.',
-        toggleRow('idle-hobbies', 'Idle hobbies', 'Tea, reading, and a little gardening when there is no work.', p.idleHobbies !== false, 'data-personality="idleHobbies"') +
+        toggleRow('idle-hobbies', 'Idle hobbies', 'Tea, her sketchbook, and a little gardening when there is no work.', p.idleHobbies !== false, 'data-personality="idleHobbies"') +
           toggleRow('extra-gestures', 'Extra idle gestures', 'An occasional wave or stretch while resting.', p.extraIdleGestures !== false, 'data-personality="extraIdleGestures"') +
-          toggleRow('return-greetings', 'Return greetings', 'A small wave when Buffy comes back after being hidden or summoned.', p.returnGreetings !== false, 'data-personality="returnGreetings"') +
+          toggleRow('return-greetings', 'Return greetings', 'A small wave when Buttercup comes back after being hidden or summoned.', p.returnGreetings !== false, 'data-personality="returnGreetings"') +
           toggleRow('sleepy', 'Sleep when idle', 'Close her eyes after the quiet timeout instead of staying awake forever.', p.sleepy !== false, 'data-personality="sleepy"') +
           toggleRow('reduced-motion', 'Reduce motion', 'Keep bobbing, blinking, and celebration sparkles still.', p.reducedMotion === true, 'data-personality="reducedMotion"'),
       ),
@@ -401,7 +343,7 @@
     const shortcut = data.shortcut || {};
     panel.innerHTML = [
       card(
-        'Summon Buffy',
+        'Summon Buttercup',
         'Reveal and focus the composer from anywhere. If a draft already exists, it is focused and preserved; nothing is recorded or sent.',
         `<div class="field"><label for="summon-shortcut">Global shortcut</label>
           <input id="summon-shortcut" type="text" maxlength="80" value="${esc(shortcut.accelerator || prefs.shortcuts.summon)}" spellcheck="false" />
@@ -411,7 +353,7 @@
       ),
       card(
         'Keyboard',
-        'Local shortcuts only work while Buffy is focused.',
+        'Local shortcuts only work while Buttercup is focused.',
         `<div class="kv"><span>Compose</span><strong>C</strong><span>Activity</span><strong>A</strong><span>Send draft</span><strong>Ctrl / Cmd + Enter</strong><span>Close panel</span><strong>Esc</strong></div>
         <p class="hint" style="margin-bottom:0">Clicking the character says hi. Dragging the character moves the window.</p>`,
       ),
@@ -516,12 +458,12 @@
     panel.innerHTML = [
       connectionCard('claude', connections.claude || {}),
       card(
-        'Permission decisions from Buffy',
+        'Permission decisions from Buttercup',
         'Claude Code only, off by default. When enabled, a live permission request gets Allow once and Deny actions in the activity card instead of requiring a window switch.',
         toggleRow(
           'claude-decisions',
-          'Allow decisions from Buffy',
-          'Shows Allow once and Deny while Claude’s PermissionRequest hook is waiting. Buffy holds Claude’s own prompt for up to 8 seconds.',
+          'Allow decisions from Buttercup',
+          'Shows Allow once and Deny while Claude’s PermissionRequest hook is waiting. Buttercup holds Claude’s own prompt for up to 8 seconds.',
           prefs.permissions.claudeDecisions === true,
           'data-permission="claudeDecisions"',
         ) +
@@ -531,7 +473,7 @@
       connectionCard('cursor', connections.cursor || {}),
       card(
         'Freebuff watcher',
-        'Freebuff has no hook stream. Buffy watches the project for file activity and labels those events as inferred.',
+        'Freebuff has no hook stream. Buttercup watches the project for file activity and labels those events as inferred.',
         toggleRow(
           'watcher',
           'Watch repository activity',
@@ -565,8 +507,8 @@
       ),
       card(
         'Local daemon',
-        'Buffy keeps state on your computer and serves it over loopback only.',
-        `<div class="status" data-state="${health?.ok ? 'connected' : 'error'}"><span class="status-dot"></span><span>${health?.ok ? `Online on 127.0.0.1:${esc(health.port)} (v${esc(health.version)}).` : 'The local daemon is offline. It will restart with Buffy.'}</span></div>
+        'Buttercup keeps state on your computer and serves it over loopback only.',
+        `<div class="status" data-state="${health?.ok ? 'connected' : 'error'}"><span class="status-dot"></span><span>${health?.ok ? `Online on 127.0.0.1:${esc(health.port)} (v${esc(health.version)}).` : 'The local daemon is offline. It will restart with Buttercup.'}</span></div>
         <div class="kv">
           <span>Watcher</span><strong>${watch?.enabled ? esc(watch.directory) : esc(watch?.reason || 'starting')}</strong>
           <span>Quiet window</span><strong>${watch?.quietMs ? `${Math.round(watch.quietMs / 1000)}s` : '—'}</strong>
@@ -589,7 +531,7 @@
     panel.innerHTML = [
       card(
         'Installed version',
-        'Updates are downloaded from the release channel. Buffy never installs an update in the middle of a draft or handoff.',
+        'Updates are downloaded from the release channel. Buttercup never installs an update in the middle of a draft or handoff.',
         `<div class="kv">
           <span>Current</span><strong>v${esc(data.version)}</strong>
           <span>Build</span><strong>${update.packaged ? 'Installed release' : 'Development checkout'}</strong>
@@ -622,59 +564,29 @@
   }
 
   function renderPreviewMeta() {
-    const char = character();
-    previewName.textContent = char?.name || 'Buffy';
-    previewLook.replaceChildren();
-    for (const [key, value] of Object.entries(currentLook())) {
+    previewName.textContent = prefs.companion.name;
+    previewFrame.dataset.theme = currentLook().theme;
+    previewLook.replaceChildren(...catalog.slots.map((slot) => {
       const chip = document.createElement('span');
-      chip.textContent = `${key}: ${value}`;
-      previewLook.append(chip);
-    }
+      const worn = slot.items.find((item) => item.id === currentLook()[slot.id]);
+      chip.textContent = `${slot.label}: ${worn?.label ?? 'none'}`;
+      return chip;
+    }));
   }
 
-  let thumbToken = 0;
-
-  function renderCharacterThumbs() {
-    const canvases = [...panel.querySelectorAll('[data-character-thumb]')];
-    if (!canvases.length) return;
-    const token = ++thumbToken;
-    for (const canvas of canvases) {
-      const id = canvas.dataset.characterThumb;
-      const entry = catalog?.characters?.find((character) => character.id === id);
-      if (!entry) continue;
-      BuffyCharacters.preload(id).then(() => {
-        if (token !== thumbToken || !canvas.isConnected) return;
-        const dpr = Math.min(2, window.devicePixelRatio || 1);
-        const rect = canvas.getBoundingClientRect();
-        const width = Math.max(1, Math.round(rect.width || 150));
-        const height = Math.max(1, Math.round(rect.height || 64));
+  // Her in each outfit, standing still.
+  function renderOutfitThumbs() {
+    for (const canvas of panel.querySelectorAll('[data-outfit-thumb]')) {
+      const look = { ...currentLook(), outfit: canvas.dataset.outfitThumb };
+      BuffyCharacters.preload(characterId, look).then(() => {
+        if (!canvas.isConnected) return;
+        const { width, height } = canvas.getBoundingClientRect();
+        const dpr = window.devicePixelRatio || 1;
         canvas.width = Math.round(width * dpr);
         canvas.height = Math.round(height * dpr);
         const ctx = canvas.getContext('2d');
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        ctx.clearRect(0, 0, width, height);
-        BuffyCharacters.draw(ctx, {
-          characterId: id,
-          look: entry.defaultLook,
-          clothing: { outfit: true, bow: true, hat: true, glasses: true, wand: true },
-          state: 'idle',
-          category: 'thinking',
-          hobby: null,
-          now: 1000,
-          width,
-          height,
-          baseY: height,
-          compact: true,
-          crop: entry.thumbCrop,
-          cursor: null,
-          reducedMotion: true,
-          thoughtBubbles: 'off',
-          greeting: false,
-          pending: 0,
-          waiting: false,
-          celebration: false,
-          stateSince: 0,
-        });
+        BuffyCharacters.draw(ctx, { characterId, look, now: 1000, width, height, baseY: height - 4, reducedMotion: true });
       });
     }
   }
@@ -695,7 +607,7 @@
       else button.removeAttribute('aria-current');
     });
     renderPanel();
-    renderCharacterThumbs();
+    renderOutfitThumbs();
   }
 
   async function wearLook(id) {
@@ -714,17 +626,6 @@
   }
 
   panel.addEventListener('click', async (event) => {
-    const characterButton = event.target.closest('[data-character]');
-    if (characterButton) {
-      const next = characterButton.dataset.character;
-      const result = await action('character', { characterId: next });
-      if (result?.ok) {
-        characterId = next;
-        BuffyCharacters.preload(characterId);
-        render();
-      }
-      return;
-    }
     const slot = event.target.closest('[data-slot]');
     if (slot) {
       const nextLook = { ...currentLook(), [slot.dataset.slot]: slot.dataset.value };
@@ -826,7 +727,7 @@
             : operation === 'uninstall'
               ? `${meta.name} hooks removed.`
               : operation === 'test'
-                ? `${meta.name} delivered a test event to Buffy in ${result.test?.ms ?? 0} ms.`
+                ? `${meta.name} delivered a test event to Buttercup in ${result.test?.ms ?? 0} ms.`
                 : 'Connection checked.',
         );
       } else if (operation === 'test') {
@@ -899,15 +800,6 @@
         toast(`Size: ${option?.name || result.scale}.`);
       }
       render();
-      return;
-    }
-    if (target.matches('[data-clothing]')) {
-      const key = target.dataset.clothing;
-      const result = await action('clothing', {
-        characterId,
-        clothing: { [key]: target.checked },
-      });
-      if (result?.ok) render();
       return;
     }
     if (target.matches('[data-look-rotation]')) {
@@ -992,7 +884,7 @@
     }
     if (target.matches('[data-companion]')) {
       prefs.companion[target.dataset.companion] = target.value;
-      if (target.dataset.companion === 'name') previewName.textContent = character()?.name || 'Buffy';
+      if (target.dataset.companion === 'name') previewName.textContent = target.value || 'Buttercup';
       scheduleSave();
       return;
     }
@@ -1059,11 +951,10 @@
       BuffyCharacters.draw(ctx, {
         characterId,
         look: currentLook(),
-        clothing: characterPrefs().clothing,
         state: mapping.state,
         category: mapping.category || 'thinking',
         hobby: mapping.hobby || null,
-        poseOverride: mapping.poseOverride || (pose === 'happy' || pose === 'wave' ? pose : null),
+        poseOverride: mapping.poseOverride || null,
         now,
         width,
         height,
@@ -1072,7 +963,6 @@
         cursor: null,
         reducedMotion: false,
         thoughtBubbles: 'off',
-        greeting: pose === 'wave',
         pending: 0,
       });
     }
@@ -1085,11 +975,8 @@
       if (!data?.prefs) throw new Error('Preferences could not be loaded.');
       prefs = data.prefs;
       catalog = data.catalog;
-      // Her previews are drawn without a piece the catalog does not know.
-      BuffyCharacters.knowItems(catalog.slots);
       characterId = prefs.companion.characterId || catalog.characters[0].id;
-      $('version').textContent = `Buffy v${data.version}`;
-      BuffyCharacters.preload(characterId);
+      $('version').textContent = `Buttercup v${data.version}`;
       render();
       startPreview();
       const connections = Object.values(data.connections || {});

@@ -1,17 +1,61 @@
-// The text of a drawing: numbers, paths, small shapes and filters, and the SVG
-// document around them. Every drawing carries its own filters and gradients on
-// Buffy's 512x640 canvas, because each one is loaded as an image on its own.
+// The text of a drawing: numbers, paths, small shapes, and the SVG document
+// around them. Each drawing is loaded as an image on its own, so each carries
+// the filters and gradients it uses, and only those.
 
 export const n = (v) => Number(v.toFixed(2));
-export const pt = ([x, y]) => `${n(x)} ${n(y)}`;
+// One decimal is a tenth of a unit, finer than a device pixel at her largest
+// size; long curves use it, or her hair alone would be a megabyte.
+const n1 = (v) => Number(v.toFixed(1));
+export const pt = ([x, y]) => `${n1(x)} ${n1(y)}`;
 
-export const svg = (defs, body) =>
-  `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 512 640" width="512" height="640">${defs ? `<defs>${defs}</defs>` : ''}${body}</svg>\n`;
+// What a drawing shows: her figure is drawn round x = 256 with her soles on
+// y = 625, and the view leaves room round it for her easel, a waving hand and
+// the bun. overlay/characters/manifest.js gives the app this size, and every
+// box there is measured from the view's corner.
+export const VIEW = { x: -20, y: -50, width: 552, height: 690 };
 
+// ---------------------------------------------------------------- definitions
+// Filters, gradients, patterns and clips by id. A part registers its own once,
+// and doc() puts in the ones a drawing refers to, and the ones those refer to.
+const DEFS = new Map();
+export function define(id, markup) {
+  if (!markup.includes(`id="${id}"`)) throw new Error(`the definition of "${id}" does not carry its id`);
+  if (DEFS.has(id) && DEFS.get(id) !== markup) throw new Error(`"${id}" is defined twice`);
+  DEFS.set(id, markup);
+  return id;
+}
+const refs = (text) => [...text.matchAll(/url\(#([\w-]+)\)/g)].map((m) => m[1]);
+
+export function doc(body, view = VIEW) {
+  const own = new Set([...body.matchAll(/ id="([\w-]+)"/g)].map((m) => m[1]));
+  const used = new Set();
+  const visit = (text) => {
+    for (const id of refs(text)) {
+      if (own.has(id) || used.has(id)) continue;
+      if (!DEFS.has(id)) throw new Error(`nothing defines "${id}"`);
+      used.add(id);
+      visit(DEFS.get(id));
+    }
+  };
+  visit(body);
+  const defs = [...DEFS].filter(([id]) => used.has(id)).map(([, markup]) => markup).join('\n');
+  const { x, y, width, height } = view;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${x} ${y} ${width} ${height}" width="${width}" height="${height}">${defs ? `<defs>${defs}</defs>` : ''}${body}</svg>\n`;
+}
+
+// ---------------------------------------------------------------- gradients
 // A gradient's stops: the offsets as written ('0 .55 1') and a colour for each.
 export const stops = (offsets, colors) =>
   offsets.split(' ').map((offset, i) => `<stop offset="${offset}" stop-color="${colors[i]}"/>`).join('');
+// Top to bottom, between two heights on the canvas.
+export const fall = (id, y0, y1, offsets, colors) =>
+  `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="0" y1="${y0}" x2="0" y2="${y1}">${stops(offsets, colors)}</linearGradient>`;
+// Top to bottom over the shape's own box.
+export const fade = (id, offsets, colors) =>
+  `<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1">${stops(offsets, colors)}</linearGradient>`;
+export const blur = (id, s) => `<filter id="${id}" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="${s}"/></filter>`;
 
+// ---------------------------------------------------------------- small shapes
 // A closed path through the points, each corner rounded by up to r.
 export function roundPoly(pts, r) {
   let d = '';
@@ -34,31 +78,4 @@ export function heartPath(cx, cy, w, h) {
   const x = (u) => n(cx + u * w);
   const y = (v) => n(cy + v * h);
   return `M${x(0)} ${y(0.5)} C${x(-0.12)} ${y(0.37)} ${x(-0.5)} ${y(0.12)} ${x(-0.5)} ${y(-0.17)} C${x(-0.5)} ${y(-0.42)} ${x(-0.29)} ${y(-0.54)} ${x(-0.14)} ${y(-0.5)} C${x(-0.06)} ${y(-0.48)} ${x(0)} ${y(-0.41)} ${x(0)} ${y(-0.32)} C${x(0)} ${y(-0.41)} ${x(0.06)} ${y(-0.48)} ${x(0.14)} ${y(-0.5)} C${x(0.29)} ${y(-0.54)} ${x(0.5)} ${y(-0.42)} ${x(0.5)} ${y(-0.17)} C${x(0.5)} ${y(0.12)} ${x(0.12)} ${y(0.37)} ${x(0)} ${y(0.5)} Z`;
-}
-
-// A five-pointed star, point up, `r` to its points and `inset` of that to the
-// corners between them, every corner rounded by up to `round`.
-export function starPath(cx, cy, r, { inset = 0.45, round = 0 } = {}) {
-  const corners = Array.from({ length: 10 }, (_, k) => {
-    const turn = -Math.PI / 2 + (k * Math.PI) / 5;
-    const reach = k % 2 ? r * inset : r;
-    return [cx + reach * Math.cos(turn), cy + reach * Math.sin(turn)];
-  });
-  return round ? roundPoly(corners, round) : `M${corners.map(pt).join(' L')} Z`;
-}
-
-// A four-pointed twinkle.
-export function sparkle(cx, cy, r, color = '#fff', opacity = 1) {
-  const s = r * 0.22;
-  return `<path d="M${n(cx)} ${n(cy - r)} Q${n(cx + s)} ${n(cy - s)} ${n(cx + r)} ${n(cy)} Q${n(cx + s)} ${n(cy + s)} ${n(cx)} ${n(cy + r)} Q${n(cx - s)} ${n(cy + s)} ${n(cx - r)} ${n(cy)} Q${n(cx - s)} ${n(cy - s)} ${n(cx)} ${n(cy - r)} Z" fill="${color}" opacity="${opacity}"/>`;
-}
-
-export const blurFilter = (id, s) => `<filter id="${id}" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="${s}"/></filter>`;
-
-// An id that is the same on every run and differs between different contents,
-// so two parts built by one helper can share a drawing without their ids clashing.
-export function uid(prefix, text) {
-  let hash = 0x811c9dc5;
-  for (let i = 0; i < text.length; i += 1) hash = Math.imul(hash ^ text.charCodeAt(i), 0x01000193);
-  return `${prefix}${(hash >>> 0).toString(36)}`;
 }
