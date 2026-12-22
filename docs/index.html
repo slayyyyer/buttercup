@@ -1,302 +1,303 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="plum" data-outfit="studio">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Buffy — a plush desktop companion for your coding agent</title>
-  <meta name="description" content="Buffy is a plush cloud companion for Claude Code, Gemini CLI, Cursor, and Freebuff, with 22 companions, a prompt composer, layered wardrobe, request-aware sessions, and quiet idle hobbies.">
+  <title>Buttercup, the little painter who watches your coding agent</title>
+  <meta name="description" content="Buttercup is a little painter who lives on your desktop. She paints while Claude Code, Gemini CLI, Cursor or Freebuff works, and taps the glass when one of them needs you. Free and open source, for Windows, macOS and Linux.">
   <meta name="color-scheme" content="light">
-  <meta name="theme-color" content="#fff8f4">
+  <meta name="theme-color" content="#b5dff7">
   <link rel="canonical" href="https://slayyyyer.github.io/buffy/">
-  <link rel="icon" href="icon.png?v=4.0.0-felt" type="image/png">
+  <link rel="icon" href="icon.png?v=painter" type="image/png">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Buffy — a plush desktop companion for your coding agent">
-  <meta property="og:description" content="A plush little cloud who lives on your desktop, carries your next prompt into Claude, and naps when the work is done.">
+  <meta property="og:title" content="Buttercup, the little painter who watches your coding agent">
+  <meta property="og:description" content="She paints while your agent works, and taps the glass when it needs you. Free and open source, for Windows, macOS and Linux.">
   <meta property="og:url" content="https://slayyyyer.github.io/buffy/">
-  <meta property="og:image" content="https://slayyyyer.github.io/buffy/shots/buffy.png?v=4.0.0-felt">
-  <link rel="stylesheet" href="site.css?v=3.4.0-gallery">
+  <meta property="og:image" content="https://slayyyyer.github.io/buffy/shots/card.png?v=painter">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Buttercup on a green hill, holding up her brush beside her own name, painted across the sky in pink pixel letters">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preload" href="art/buttercup.woff?v=painter" as="font" type="font/woff" crossorigin>
+  <link rel="stylesheet" href="art/themes.css?v=painter">
+  <link rel="stylesheet" href="site.css?v=painter">
+  <script src="site.js?v=painter" defer></script>
 </head>
 <body>
-  <a class="skip-link" href="#main">Skip to content</a>
+  <a class="skip" href="#turn">Skip to content</a>
 
-  <header class="site-header">
-    <nav class="nav wrap" aria-label="Main navigation">
-      <a class="brand" href="./" aria-label="Buffy home">
-        <img src="icon.png?v=4.0.0-felt" width="38" height="38" alt="">
-        <span>buffy<span class="brand-dot">.</span></span>
-      </a>
-      <div class="nav-links">
-        <a href="#features">Features</a>
-        <a href="#companions">Companions</a>
-        <a href="#screenshots">Screenshots</a>
+  <main>
+    <section class="hero" id="top">
+      <div class="clouds" aria-hidden="true">
+        <img class="cloud c1" src="art/cloud-big.webp?v=painter" width="460" height="224" alt="">
+        <img class="cloud c2" src="art/cloud-small.webp?v=painter" width="294" height="158" alt="">
+        <img class="cloud c3" src="art/cloud-small.webp?v=painter" width="294" height="158" alt="">
+      </div>
+      <div class="hill hill-far" aria-hidden="true"></div>
+      <div class="hill hill-near" aria-hidden="true"></div>
+
+      <nav class="nav" aria-label="On this page">
+        <a href="#turn">One turn</a>
+        <a href="#desk">On your desk</a>
+        <a href="#wardrobe">Wardrobe</a>
+        <a href="#private">Privacy</a>
         <a href="#install">Install</a>
-        <a class="nav-github" href="https://github.com/slayyyyer/buffy">GitHub <span aria-hidden="true">↗</span></a>
-      </div>
-    </nav>
-  </header>
+        <a class="nav-out" href="https://github.com/slayyyyer/buffy">GitHub</a>
+        <button type="button" class="still" id="still" hidden>Hold still</button>
+      </nav>
 
-  <main id="main">
-    <section class="hero wrap">
-      <div class="hero-copy">
-        <p class="eyebrow"><span class="status-dot" aria-hidden="true"></span> A companion for your coding agent</p>
-        <h1>Your agent is busy.<br><em>Buffy</em> is on it.</h1>
-        <p class="lede">A plush little cloud who lives on your desktop, tracks Claude Code, Gemini CLI, Cursor, and Freebuff sessions, carries your next prompt into Claude, and settles in for a nap when the work is done.</p>
-        <div class="hero-actions">
-          <a class="button button-primary" href="https://github.com/slayyyyer/buffy/releases/download/v4.0.0/Buffy-4.0.0-win-x64.exe">
-            <span>Download for Windows</span>
-            <small>v4.0.0 · macOS &amp; Linux too</small>
-          </a>
-          <a class="button button-ghost" href="https://github.com/slayyyyer/buffy">View source</a>
+      <div class="hero-words">
+        <h1>
+          <img class="name" src="art/name.svg?v=painter" width="840" height="238" alt="Buttercup">
+          <span>She paints while your coding agent works.</span>
+        </h1>
+        <p class="lede">Buttercup is a little painter who lives on your desktop. One look at her tells you whether Claude Code, Gemini CLI, Cursor or Freebuff is busy, stuck, or waiting for you.</p>
+        <p class="get">
+          <a class="button" id="download" href="https://github.com/slayyyyer/buffy/releases/download/v4.0.0/Buffy-4.0.0-win-x64.exe">Download for Windows</a>
+          <span class="get-note">Free, version 4.0.0<br><a href="#install" id="other-systems">Also for macOS and Linux</a></span>
+        </p>
+      </div>
+
+      <div class="stage" id="stage" data-mood="idle">
+        <div class="overhead" aria-hidden="true">
+          <p class="bubble" id="bubble" hidden><b></b> <span></span></p>
+          <p class="pill" id="pill" data-state="idle"><i></i><strong>Buttercup</strong> <span>Idle</span></p>
         </div>
-        <p class="hero-meta"><span>Free &amp; open source</span><span>No telemetry</span><span>Local-only daemon</span></p>
-      </div>
-
-      <div class="hero-stage" aria-label="Buffy peeking out from the desktop overlay">
-        <span class="stage-sparkle sparkle-one" aria-hidden="true">✦</span>
-        <span class="stage-sparkle sparkle-two" aria-hidden="true">✦</span>
-        <span class="stage-heart" aria-hidden="true">♥</span>
-        <span class="float-tag tag-working" aria-hidden="true"><i></i> thinking</span>
-        <span class="float-tag tag-done" aria-hidden="true">needs you <b>●</b></span>
-        <img class="hero-buffy" src="shots/buffy.png?v=4.0.0-felt" width="880" height="1120" alt="Buffy, a plush pink felt cloud robot with a dark screen face, pixel eyes and a little smile, pink headphones, a gold heart tiara, and a blue satin princess dress">
-        <span class="stage-caption" aria-hidden="true">always on top · always on your side</span>
-      </div>
-    </section>
-
-    <section id="features" class="section wrap">
-      <div class="section-heading">
-        <p class="kicker">Little companion, big feelings</p>
-        <h2>She’s there for the whole loop.</h2>
-        <p>Buffy isn’t another chat window. She’s a small, always-on-top signal that your agent is thinking, working, stuck, or finished — and a shortcut for the prompt you were about to write anyway.</p>
-      </div>
-
-      <div class="feature-grid">
-        <article class="feature-card">
-          <span class="feature-icon icon-pink" aria-hidden="true">✎</span>
-          <h3>A composer, not a chat window</h3>
-          <p>Write a prompt in the overlay, press <code>Cmd/Ctrl+Enter</code>, and Buffy opens it in Claude’s new-session screen. Nothing sends until you send it in Claude, and drafts survive hiding, compact mode, and a failed handoff.</p>
-        </article>
-        <article class="feature-card">
-          <span class="feature-icon icon-lilac" aria-hidden="true">◌</span>
-          <h3>Every session, ranked</h3>
-          <p><code>needs-you</code> beats <code>error</code>, then <code>working</code>, <code>thinking</code>, <code>done</code>, and <code>idle</code>. Parallel requests keep their own cards, so one finished tool call doesn’t wipe another session’s question.</p>
-        </article>
-        <article class="feature-card">
-          <span class="feature-icon icon-pink" aria-hidden="true">✓</span>
-          <h3>Decide without switching windows</h3>
-          <p>Opt in and Claude Code permission requests get <strong>Allow once</strong> and <strong>Deny</strong> actions right in the activity card. It is off by default, scoped to one live request, and never applied to Gemini or Cursor.</p>
-        </article>
-        <article class="feature-card">
-          <span class="feature-icon icon-sky" aria-hidden="true">✦</span>
-          <h3>Twenty-two little friends</h3>
-          <p>Buffy, Mochi, Pip, Mallow, and eighteen new companions share nine hand-drawn poses, plus five reactions for errors, waiting, compaction, long tasks, and verified passes that every companion shows: Buffy has hand-drawn art for each, and the rest draw the same effects over their nearest pose. Buffy has 19 outfits, including ten dresses and a pleated skirt. For Buffy, Pip, and Mallow, toggle outfits, bows, hats, glasses, and wands independently, save 32 looks per character, favorite the good ones, or let a daily rotation pick for you.</p>
-        </article>
-        <article class="feature-card">
-          <span class="feature-icon icon-mint" aria-hidden="true">☾</span>
-          <h3>Quiet by default</h3>
-          <p>Notifications and sounds are off until you ask. Snooze for 15 minutes, an hour, or four. Personality decorations pause while you compose, and reduced motion, compact head-only mode, and 80–175% scale keep her out of the way.</p>
-        </article>
-      </div>
-    </section>
-
-    <section id="companions" class="section companion-section wrap">
-      <div class="section-heading companion-heading">
-        <p class="kicker">The whole little cast</p>
-        <h2>Twenty-two friends.<br>One desk.</h2>
-        <p>Every companion shares the same nine poses and a place in the picker. Meet the whole roster, then choose your favorite in <strong>Settings → Companion &amp; wardrobe</strong>.</p>
-      </div>
-      <ul class="companion-gallery" aria-label="All 22 Buffy companions">
-        <li class="companion-card companion-card-buffy">
-          <span class="companion-portrait"><img src="shots/buffy.png?v=4.0.0-felt-gallery" width="880" height="1120" loading="lazy" decoding="async" alt=""></span>
-          <span class="companion-name">Buffy</span>
-        </li>
-        <li class="companion-card">
-          <span class="companion-portrait"><img src="companions/mochi.svg?v=3.4.0-gallery" width="256" height="210" loading="lazy" decoding="async" alt=""></span>
-          <span class="companion-name">Mochi</span>
-        </li>
-        <li class="companion-card">
-          <span class="companion-portrait"><img src="companions/pip.svg?v=3.4.0-gallery" width="256" height="210" loading="lazy" decoding="async" alt=""></span>
-          <span class="companion-name">Pip</span>
-        </li>
-        <li class="companion-card">
-          <span class="companion-portrait"><img src="companions/mallow.svg?v=3.4.0-gallery" width="256" height="210" loading="lazy" decoding="async" alt=""></span>
-          <span class="companion-name">Mallow</span>
-        </li>
-        <li class="companion-card">
-          <span class="companion-portrait"><img src="companions/fairy.svg?v=3.4.0-gallery" width="256" height="210" loading="lazy" decoding="async" alt=""></span>
-          <span class="companion-name">Fairy</span>
-        </li>
-        <li class="companion-card">
-          <span class="companion-portrait"><img src="companions/retro-robot.svg?v=3.4.0-gallery" width="256" height="210" loading="lazy" decoding="async" alt=""></span>
-          <span class="companion-name">Retro robot</span>
-        </li>
-        <li class="companion-card">
-          <span class="companion-portrait"><img src="companions/knight.svg?v=3.4.0-gallery" width="256" height="210" loading="lazy" decoding="async" alt=""></span>
-          <span class="companion-name">Knight</span>
-        </li>
-        <li class="companion-card">
-          <span class="companion-portrait"><img src="companions/fox-wizard.svg?v=3.4.0-gallery" width="256" height="210" loading="lazy" decoding="async" alt=""></span>
-          <span class="companion-name">Fox wizard</span>
-        </li>
-        <li class="companion-card">
-          <span class="companion-portrait"><img src="companions/little-ghost.svg?v=3.4.0-gallery" width="256" height="210" loading="lazy" decoding="async" alt=""></span>
-          <span class="companion-name">Little ghost</span>
-        </li>
-        <li class="companion-card">
-          <span class="companion-portrait"><img src="companions/red-panda.svg?v=3.4.0-gallery" width="256" height="210" loading="lazy" decoding="async" alt=""></span>
-          <span class="companion-name">Red panda</span>
-        </li>
-        <li class="companion-card">
-          <span class="companion-portrait"><img src="companions/axolotl.svg?v=3.4.0-gallery" width="256" height="210" loading="lazy" decoding="async" alt=""></span>
-          <span class="companion-name">Axolotl</span>
-        </li>
-        <li class="companion-card">
-          <span class="companion-portrait"><img src="companions/clockwork-inventor.svg?v=3.4.0-gallery" width="256" height="210" loading="lazy" decoding="async" alt=""></span>
-          <span class="companion-name">Clockwork inventor</span>
-        </li>
-        <li class="companion-card">
-          <span class="companion-portrait"><img src="companions/tiny-witch.svg?v=3.4.0-gallery" width="256" height="210" loading="lazy" decoding="async" alt=""></span>
-          <span class="companion-name">Tiny witch</span>
-        </li>
-        <li class="companion-card">
-          <span class="companion-portrait"><img src="companions/star-keeper.svg?v=3.4.0-gallery" width="256" height="210" loading="lazy" decoding="async" alt=""></span>
-          <span class="companion-name">Star keeper</span>
-        </li>
-        <li class="companion-card">
-          <span class="companion-portrait"><img src="companions/little-vampire.svg?v=3.4.0-gallery" width="256" height="210" loading="lazy" decoding="async" alt=""></span>
-          <span class="companion-name">Little vampire</span>
-        </li>
-        <li class="companion-card">
-          <span class="companion-portrait"><img src="companions/cloud-shepherd.svg?v=3.4.0-gallery" width="256" height="210" loading="lazy" decoding="async" alt=""></span>
-          <span class="companion-name">Cloud shepherd</span>
-        </li>
-        <li class="companion-card">
-          <span class="companion-portrait"><img src="companions/moon-bunny.svg?v=3.4.0-gallery" width="256" height="210" loading="lazy" decoding="async" alt=""></span>
-          <span class="companion-name">Moon bunny</span>
-        </li>
-        <li class="companion-card">
-          <span class="companion-portrait"><img src="companions/wise-owl.svg?v=3.4.0-gallery" width="256" height="210" loading="lazy" decoding="async" alt=""></span>
-          <span class="companion-name">Wise owl</span>
-        </li>
-        <li class="companion-card">
-          <span class="companion-portrait"><img src="companions/tiny-pirate-captain.svg?v=3.4.0-gallery" width="256" height="210" loading="lazy" decoding="async" alt=""></span>
-          <span class="companion-name">Tiny pirate captain</span>
-        </li>
-        <li class="companion-card">
-          <span class="companion-portrait"><img src="companions/ribbon-dancer.svg?v=3.4.0-gallery" width="256" height="210" loading="lazy" decoding="async" alt=""></span>
-          <span class="companion-name">Ribbon dancer</span>
-        </li>
-        <li class="companion-card">
-          <span class="companion-portrait"><img src="companions/sun-prince.svg?v=3.4.0-gallery" width="256" height="210" loading="lazy" decoding="async" alt=""></span>
-          <span class="companion-name">Sun prince</span>
-        </li>
-        <li class="companion-card">
-          <span class="companion-portrait"><img src="companions/dapper-gent.svg?v=3.4.0-gallery" width="256" height="210" loading="lazy" decoding="async" alt=""></span>
-          <span class="companion-name">Dapper gent</span>
-        </li>
-      </ul>
-    </section>
-
-    <section id="screenshots" class="screenshots-section">
-      <div class="wrap">
-        <div class="section-heading screenshots-heading">
-          <p class="kicker">In her natural habitat</p>
-          <h2>Small screenshots.<br>Big personality.</h2>
-          <p>Real moments from the overlay and settings — no mockups, no filters, just a small plush cloud doing her best.</p>
+        <div class="her">
+          <img id="her" data-pose="idle" src="poses/studio/idle.webp?v=painter" width="880" height="1100" fetchpriority="high" alt="Buttercup, a little painter with big blue pixel eyes and two brushes in her strawberry-blonde bun, holding up her brush and a heart-shaped palette.">
+          <img class="blink" data-pose="blink" src="poses/studio/blink.webp?v=painter" width="266" height="120" alt="">
         </div>
+        <button class="poke" type="button" id="poke" hidden><span class="hidden">Say hi to Buttercup</span></button>
+      </div>
 
-        <div class="shot-grid">
-          <figure class="shot shot-wide">
-            <div class="shot-art art-lilac">
-              <img src="shots/settings.png?v=4.0.0-roster-felt" width="1062" height="733" loading="lazy" alt="Buffy's settings window with the 22-companion roster, Buffy selected, the wardrobe chips and look summary, and a live preview of Buffy in her blue princess dress and gold tiara">
-            </div>
-            <figcaption><strong>Make her yours</strong><span>Six settings sections, a Small–Huge size control, a 22-companion roster, per-character looks, 32 saved looks, and a live animated preview.</span></figcaption>
-          </figure>
-          <figure class="shot shot-tall">
-            <div class="shot-art art-pink">
-              <img src="shots/overlay.png?v=4.0.0-shots-felt" width="475" height="813" loading="lazy" alt="The Buffy overlay showing Buffy in her blue princess dress and gold tiara, the Buffy Idle pill, and the quick-action toolbar">
-            </div>
-            <figcaption><strong>At the edge of your screen</strong><span>Buffy at rest in her blue princess dress and tiara, her name pill, and the toolbar for composing, activity, saying hi, compact mode, and settings.</span></figcaption>
-          </figure>
-          <figure class="shot shot-tall">
-            <div class="shot-art art-lilac">
-              <img src="shots/compose.png?v=4.0.0-shots-felt" width="525" height="975" loading="lazy" alt="The compose panel over Buffy in her gold tiara, with an empty prompt field, a note that nothing is sent automatically, and Copy and Open in Claude buttons">
-            </div>
-            <figcaption><strong>The composer</strong><span>Type, keep the draft, then hand it to Claude. Nothing sends until you send it.</span></figcaption>
-          </figure>
+      <div class="moods" id="moods" hidden>
+        <h2 id="moods-label">Your agent is</h2>
+        <div class="chips" role="group" aria-labelledby="moods-label">
+          <button type="button" class="chip" data-mood="thinking" aria-pressed="false">thinking</button>
+          <button type="button" class="chip" data-mood="reading" aria-pressed="false">reading</button>
+          <button type="button" class="chip" data-mood="writing" aria-pressed="false">writing code</button>
+          <button type="button" class="chip" data-mood="asking" aria-pressed="false">waiting for you</button>
+          <button type="button" class="chip" data-mood="stuck" aria-pressed="false">stuck</button>
+          <button type="button" class="chip" data-mood="done" aria-pressed="false">finished</button>
+          <button type="button" class="chip" data-mood="quiet" aria-pressed="false">taking a break</button>
+        </div>
+        <p class="hidden" role="status" id="told"></p>
+      </div>
+
+      <div class="flowers" aria-hidden="true">
+        <img class="flower f1" src="art/buttercup-open.webp?v=painter" width="190" height="330" alt="">
+        <img class="flower f2" src="art/buttercup-cup.webp?v=painter" width="160" height="300" alt="">
+        <img class="flower f3" src="art/buttercup-small.webp?v=painter" width="150" height="236" alt="">
+        <img class="flower f4" src="art/buttercup-cup.webp?v=painter" width="160" height="300" alt="">
+      </div>
+    </section>
+
+    <section class="turn" id="turn">
+      <div class="page">
+        <h2>One turn, start to finish</h2>
+        <p class="intro">There’s nothing to read. What she’s doing is what your agent is doing.</p>
+        <ol class="strip">
+          <li class="panel p-wave">
+            <p>You come back to your desk. Hello!</p>
+            <img data-pose="wave" src="poses/studio/wave.webp?v=painter" width="880" height="1100" loading="lazy" decoding="async" alt="Buttercup waves with a big smile.">
+          </li>
+          <li class="panel p-thinking">
+            <p>Your agent thinks it over. So does she.</p>
+            <img data-pose="thinking" src="poses/studio/thinking.webp?v=painter" width="880" height="1100" loading="lazy" decoding="async" alt="She looks off to one side with a finger to her chin.">
+            <b class="sfx" aria-hidden="true">hmm</b>
+          </li>
+          <li class="panel p-reading">
+            <p>It reads your code. She opens her sketchbook.</p>
+            <img data-pose="reading" src="poses/studio/reading.webp?v=painter" width="880" height="1100" loading="lazy" decoding="async" alt="She holds an open sketchbook.">
+          </li>
+          <li class="panel p-painting">
+            <p>It writes. She paints.</p>
+            <img data-pose="typingLeft" src="poses/studio/typingLeft.webp?v=painter" width="880" height="1100" loading="lazy" decoding="async" alt="She stands at her easel in a meadow, painting.">
+            <img class="dab" data-pose="typingRight" src="poses/studio/typingRight.webp?v=painter" width="880" height="1100" loading="lazy" decoding="async" alt="">
+            <b class="sfx" aria-hidden="true">dab dab</b>
+          </li>
+          <li class="panel p-tapping">
+            <p>It has a question for you.</p>
+            <img data-pose="tapping" src="poses/studio/tapping.webp?v=painter" width="880" height="1100" loading="lazy" decoding="async" alt="She looks straight at you, wide-eyed, and taps on the glass of your screen.">
+            <b class="sfx" aria-hidden="true">tap<br>tap</b>
+          </li>
+          <li class="panel p-flustered">
+            <p>A command fails. Oh dear.</p>
+            <img data-pose="flustered" src="poses/studio/flustered.webp?v=painter" width="880" height="1100" loading="lazy" decoding="async" alt="Hands on her cheeks and spirals for eyes, under a small rain cloud.">
+          </li>
+          <li class="panel p-squish">
+            <p>Its memory fills up. She squeezes out the last drop.</p>
+            <img data-pose="squish" src="poses/studio/squish.webp?v=painter" width="880" height="1100" loading="lazy" decoding="async" alt="Eyes shut tight, she squeezes a tube of pink paint.">
+            <b class="sfx" aria-hidden="true">nnngh</b>
+          </li>
+          <li class="panel p-happy">
+            <p>It’s finished. Look what she made!</p>
+            <img data-pose="happy" src="poses/studio/happy.webp?v=painter" width="880" height="1100" loading="lazy" decoding="async" alt="She beams and holds up a finished painting.">
+            <b class="sfx" aria-hidden="true">ta-da!</b>
+          </li>
+          <li class="panel p-celebrate">
+            <p>And if the tests pass, there’s confetti.</p>
+            <img data-pose="celebrate" src="poses/studio/celebrate.webp?v=painter" width="880" height="1100" loading="lazy" decoding="async" alt="Both arms in the air, brush in hand, in a shower of confetti.">
+          </li>
+          <li class="panel p-tea">
+            <p>Nothing to do. Tea.</p>
+            <img data-pose="tea" src="poses/studio/tea.webp?v=painter" width="880" height="1100" loading="lazy" decoding="async" alt="She enjoys tea from a pink mug.">
+          </li>
+          <li class="panel p-gardening">
+            <p>Still nothing. The flower gets a drink.</p>
+            <img data-pose="gardening" src="poses/studio/gardening.webp?v=painter" width="880" height="1100" loading="lazy" decoding="async" alt="She waters a small pink flower in a pot.">
+          </li>
+          <li class="panel p-sleepy">
+            <p>Two quiet minutes. Good night.</p>
+            <img data-pose="sleepy" src="poses/studio/sleepy.webp?v=painter" width="880" height="1100" loading="lazy" decoding="async" alt="She naps on her feet, hugging a heart-shaped pillow.">
+            <b class="sfx" aria-hidden="true">zzz</b>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="desk" id="desk">
+      <h2>Handy with more than a brush</h2>
+      <div class="wall">
+        <figure class="hung h-overlay">
+          <div class="frame"><img src="shots/overlay.webp?v=painter" width="570" height="816" loading="lazy" decoding="async" alt="Buttercup at her easel in the cherry dress. Over her head a bubble says Claude is using Edit, and a pill says Buttercup, Working, editing. A small toolbar sits at her feet."></div>
+          <figcaption><strong>Always in sight</strong> She stays on top of your other windows, in the spot you put her. Click her to say hi.</figcaption>
+        </figure>
+        <figure class="hung h-activity">
+          <div class="frame"><img src="shots/activity.webp?v=painter" width="630" height="954" loading="lazy" decoding="async" alt="Her Activity panel. First comes a permission request from Claude to run npm install, with Allow once and Deny, then a session with an error, then one that is still working."></div>
+          <figcaption><strong>Every session, most urgent first</strong> A question comes before an error, and an error before work that’s going fine. Turn it on, and you can answer Claude Code’s permission requests right here.</figcaption>
+        </figure>
+        <figure class="hung h-compose">
+          <div class="frame"><img src="shots/compose.webp?v=painter" width="630" height="876" loading="lazy" decoding="async" alt="Buttercup looks over the top of a panel called Start a new prompt, with a prompt typed into it and the buttons Copy and Open in Claude."></div>
+          <figcaption><strong>Your next prompt</strong> Press Ctrl+Shift+B, or Cmd+Shift+B on a Mac, and she’s ready to take it down. It opens in Claude, and nothing is sent until you send it there.</figcaption>
+        </figure>
+      </div>
+      <div class="agents">
+        <h3>Who she watches</h3>
+        <p><strong>Claude Code, Gemini CLI</strong> and <strong>Cursor</strong> tell her what they’re doing through hooks that she installs for you. <strong>Freebuff</strong> needs no setup at all. Anything else that can run a command can talk to her too, with the little <code>buffy</code> tool that comes with <a href="https://github.com/slayyyyer/buffy#readme">the source</a>:</p>
+        <pre tabindex="0" aria-label="Example commands"><code>buffy event working --msg "painting the shed"
+buffy event needs-you --msg "which green?"
+buffy event done</code></pre>
+      </div>
+    </section>
+
+    <section class="wardrobe" id="wardrobe">
+      <h2>What she paints in today</h2>
+      <p class="intro" id="wardrobe-intro">She has two outfits and seven colors.</p>
+      <div class="closet">
+        <div class="outfits" role="group" aria-label="Her outfit">
+          <button type="button" class="outfit" data-outfit="studio" aria-pressed="true" disabled>
+            <img src="poses/studio/idle.webp?v=painter" width="880" height="1100" loading="lazy" decoding="async" alt="">
+            <span><strong>Studio day</strong> A tie-dye sweater, ripped jeans, and two brushes in her bun.</span>
+          </button>
+          <button type="button" class="outfit" data-outfit="cherry-dress" aria-pressed="false" disabled>
+            <img src="poses/cherry-dress/idle.webp?v=painter" width="880" height="1100" loading="lazy" decoding="async" alt="">
+            <span><strong>Cherry dress</strong> A cherry print, a pink cardigan, and her hair down.</span>
+          </button>
+        </div>
+        <div class="colors">
+          <div class="palette" role="group" aria-label="The color of her pill, her panels and their buttons">
+            <button type="button" class="paint" data-theme="plum" aria-pressed="true" aria-label="Plum" disabled><img src="art/paint-plum.webp?v=painter" width="120" height="116" loading="lazy" alt=""></button>
+            <button type="button" class="paint" data-theme="rose" aria-pressed="false" aria-label="Rose" disabled><img src="art/paint-rose.webp?v=painter" width="120" height="116" loading="lazy" alt=""></button>
+            <button type="button" class="paint" data-theme="lavender" aria-pressed="false" aria-label="Lavender" disabled><img src="art/paint-lavender.webp?v=painter" width="120" height="116" loading="lazy" alt=""></button>
+            <button type="button" class="paint" data-theme="mint" aria-pressed="false" aria-label="Mint" disabled><img src="art/paint-mint.webp?v=painter" width="120" height="116" loading="lazy" alt=""></button>
+            <button type="button" class="paint" data-theme="sky" aria-pressed="false" aria-label="Sky" disabled><img src="art/paint-sky.webp?v=painter" width="120" height="116" loading="lazy" alt=""></button>
+            <button type="button" class="paint" data-theme="butter" aria-pressed="false" aria-label="Butter" disabled><img src="art/paint-butter.webp?v=painter" width="120" height="116" loading="lazy" alt=""></button>
+            <button type="button" class="paint" data-theme="midnight" aria-pressed="false" aria-label="Midnight" disabled><img src="art/paint-midnight.webp?v=painter" width="120" height="116" loading="lazy" alt=""></button>
+            <img class="brush" id="brush" src="art/brush-plum.webp?v=painter" width="110" height="240" loading="lazy" alt="">
+          </div>
+          <p class="mixed"><span class="pill" data-state="working"><i></i><strong>Buttercup</strong> <span>Working · editing</span></span> <span><b id="color-name">Plum</b>, for her pill, her panels and their buttons.</span></p>
         </div>
       </div>
-    </section>
-
-    <section class="section wrap how-section">
-      <div class="how-copy">
-        <p class="kicker">Under the little cloud</p>
-        <h2>Small events.<br>One very small operator.</h2>
-        <p>Buffy is not a chatbot. Agents send lightweight events to a daemon on <code>127.0.0.1</code>; the daemon owns the state and the overlay draws it. Settings, looks, and positions stay in <code>~/.buffy</code>, and the composer only builds a <code>claude://</code> link for you to confirm.</p>
-        <a class="text-link" href="https://github.com/slayyyyer/buffy#readme">Read how the agent hooks work <span aria-hidden="true">→</span></a>
-      </div>
-      <div class="how-terminal">
-        <div class="terminal-bar"><span></span><span></span><span></span><b>your project</b></div>
-        <pre><code><span class="prompt">$</span> buffy event thinking --source claude
-<span class="prompt">$</span> buffy event working \
-    --source freebuff --msg "editing src/app.ts"
-<span class="prompt">$</span> buffy event needs-you \
-    --msg "waiting on your approval"
-<span class="prompt">$</span> buffy event done
-<span class="muted"># she does the rest</span></code></pre>
+      <div class="looks">
+        <div class="frame"><img src="shots/settings.webp?v=painter" width="1593" height="1100" loading="lazy" decoding="async" alt="Her settings window: her name and pronouns, a picture of her in each outfit, seven colors, and a live preview of her with her brush and palette."></div>
+        <ul>
+          <li>Keep an outfit and a color together as a look. There’s room for 32, and a star for the ones you love.</li>
+          <li>Press Surprise me, or have her put on a different look every day.</li>
+          <li>Five sizes, from small to huge, and a compact mode for a crowded screen.</li>
+          <li>Give her another name if you like. She won’t mind.</li>
+        </ul>
       </div>
     </section>
 
-    <section id="install" class="section wrap install-section">
-      <div class="install-card">
-        <div class="install-copy">
-          <p class="kicker kicker-light">Ready for a coworker?</p>
-          <h2>Give your desktop<br>a little company.</h2>
-          <p>Buffy ships unsigned, so on macOS the terminal is the recommended way in. Homebrew installs her, the local daemon, and the packaged hook installers for Claude Code, Gemini CLI, and Cursor in <strong>Settings → Connection</strong>, and keeps her updates in one place. On Windows the download is the install path. Both are the same builds — neither hand you a certificate, so each asks for approval once.</p>
-          <p class="source-label">Or download directly</p>
-          <a class="button button-light" href="https://github.com/slayyyyer/buffy/releases/download/v4.0.0/Buffy-4.0.0-win-x64.exe">
-            <span>Download for Windows</span>
-            <small>Windows 10/11 · x64</small>
-          </a>
-          <p class="download-links">
-            <a href="https://github.com/slayyyyer/buffy/releases/download/v4.0.0/Buffy-4.0.0-mac-arm64.dmg">macOS Apple silicon</a>
-            <a href="https://github.com/slayyyyer/buffy/releases/download/v4.0.0/Buffy-4.0.0-mac-x64.dmg">macOS Intel</a>
-            <a href="https://github.com/slayyyyer/buffy/releases/download/v4.0.0/Buffy-4.0.0-linux-x86_64.AppImage">Linux AppImage</a>
-          </p>
-          <p class="fine-print">Free and open source under the MIT license. Builds are unsigned unless signing credentials are configured, so Windows SmartScreen or macOS Gatekeeper may ask you to confirm. Checksums and update metadata are attached to the release.</p>
-          <details class="checksum">
-            <summary>Checksums</summary>
-            <p>Every installer has a matching <code>.sha256</code> file on the v4.0.0 release page.</p>
-          </details>
-        </div>
-        <div class="install-source">
-          <p class="source-label">Install from the terminal</p>
-          <pre><code>brew tap slayyyyer/buffy https://github.com/slayyyyer/buffy
+    <section class="private" id="private">
+      <div class="private-her">
+        <img data-pose="reading" src="poses/studio/reading.webp?v=painter" width="880" height="1100" loading="lazy" decoding="async" alt="Buttercup, busy with her sketchbook.">
+      </div>
+      <div class="private-words">
+        <h2>She minds her own business</h2>
+        <dl>
+          <div>
+            <dt>She lives on your computer</dt>
+            <dd>Your agents talk to a small service on 127.0.0.1, and everything she knows stays in your <code>~/.buffy</code> folder. There’s no account and no telemetry. On her own, the only thing she goes online for is a new version of herself.</dd>
+          </div>
+          <div>
+            <dt>She never presses send for you</dt>
+            <dd>Your prompt opens in Claude, and there it waits for you. Answering permission requests from her panel stays off until you turn it on.</dd>
+          </div>
+          <div>
+            <dt>She’s quiet until you ask</dt>
+            <dd>Notifications and sounds start switched off. When even she is too much, snooze her for 15 minutes, an hour or four.</dd>
+          </div>
+          <div>
+            <dt>She stays out of your meetings</dt>
+            <dd>On Windows and macOS, screenshots and screen shares leave her out, unless you want her in them.</dd>
+          </div>
+          <div>
+            <dt>You can read every line of her</dt>
+            <dd>She’s free and open source, under the MIT license. <a href="https://github.com/slayyyyer/buffy">Have a look on GitHub</a>.</dd>
+          </div>
+        </dl>
+      </div>
+    </section>
+
+    <section class="night" id="install">
+      <div class="stars" aria-hidden="true"></div>
+      <img class="moon" src="art/moon.webp?v=painter" width="220" height="220" loading="lazy" alt="">
+      <div class="night-words">
+        <h2>Give your desk a painter</h2>
+        <div class="systems">
+          <div class="system" id="windows">
+            <h3>Windows</h3>
+            <p><a class="button" href="https://github.com/slayyyyer/buffy/releases/download/v4.0.0/Buffy-4.0.0-win-x64.exe">Get the installer</a></p>
+            <p>For Windows 10 and 11, 64-bit. She isn’t signed, so Windows asks once whether you trust her. Choose <strong>More info</strong>, then <strong>Run anyway</strong>.</p>
+          </div>
+          <div class="system" id="linux">
+            <h3>Linux</h3>
+            <p><a class="button" href="https://github.com/slayyyyer/buffy/releases/download/v4.0.0/Buffy-4.0.0-linux-x86_64.AppImage">Get the AppImage</a></p>
+            <p>For 64-bit x86.</p>
+          </div>
+          <div class="system" id="macos">
+            <h3>macOS</h3>
+            <p>Homebrew is the easy way in:</p>
+            <pre tabindex="0" aria-label="Homebrew commands"><code>brew tap slayyyyer/buffy \
+  https://github.com/slayyyyer/buffy
 brew trust slayyyyer/buffy
 brew install --cask buffy</code></pre>
-          <p>Windows has no package-manager channel yet, so take the installer and approve Buffy once through <strong>More info → Run anyway</strong>.</p>
-          <p class="source-label">Prefer to build it?</p>
-          <pre><code>git clone https://github.com/slayyyyer/buffy.git
+            <p>Or take the disk image for <a href="https://github.com/slayyyyer/buffy/releases/download/v4.0.0/Buffy-4.0.0-mac-arm64.dmg">Apple silicon</a> or <a href="https://github.com/slayyyyer/buffy/releases/download/v4.0.0/Buffy-4.0.0-mac-x64.dmg">Intel</a>. Either way macOS wants your OK once, in System Settings under <strong>Privacy &amp; Security</strong>: choose <strong>Open Anyway</strong>.</p>
+          </div>
+          <div class="system" id="source">
+            <h3>From source</h3>
+            <pre tabindex="0" aria-label="Commands to build from source"><code>git clone https://github.com/slayyyyer/buffy
 cd buffy
 npm install
 npm run dist:win</code></pre>
-          <p>macOS and Linux targets are included too. Build on the target OS with <code>npm run dist:mac</code> or <code>npm run dist:linux</code>.</p>
-          <a class="text-link text-link-light" href="https://github.com/slayyyyer/buffy#install-and-run">Full install and agent setup <span aria-hidden="true">→</span></a>
+            <p>Build on the system it’s for. There’s <code>dist:mac</code> and <code>dist:linux</code> too.</p>
+          </div>
         </div>
+        <p class="after">Then open her settings, go to <strong>Connection</strong>, and introduce her to your agent. On Windows and Linux she finds new versions by herself, and asks before she installs one. On a Mac they come with <code>brew upgrade --cask buffy</code> or a new disk image. <a href="https://github.com/slayyyyer/buffy#install-and-run">The full guide</a> has the details, and <a href="https://github.com/slayyyyer/buffy/releases/tag/v4.0.0">the release page</a> has a checksum for every download.</p>
+        <p class="after">The download, the command and her folder are still called <code>buffy</code>, the name she started out with.</p>
       </div>
+      <div class="night-her">
+        <div class="overhead" aria-hidden="true"><p class="pill" data-state="idle"><i></i><strong>Buttercup</strong> <span>Resting</span></p></div>
+        <img data-pose="sleepy" src="poses/studio/sleepy.webp?v=painter" width="880" height="1100" loading="lazy" decoding="async" alt="Buttercup asleep on a dark hill, hugging a heart-shaped pillow.">
+      </div>
+      <div class="hill hill-night" aria-hidden="true"></div>
+      <footer class="foot">
+        <p>Made with too much pink and plenty of paint. © 2026 slayyyyer</p>
+        <p class="foot-links"><a href="https://github.com/slayyyyer/buffy">GitHub</a> <a href="https://github.com/slayyyyer/buffy#readme">README</a> <a href="https://github.com/slayyyyer/buffy/blob/main/CHANGELOG.md">Changelog</a> <a href="https://github.com/slayyyyer/buffy/blob/main/LICENSE">MIT license</a></p>
+      </footer>
     </section>
   </main>
-
-  <footer class="footer wrap">
-    <div>
-      <a class="footer-brand" href="./">buffy<span>.</span></a>
-      <p>A tiny companion for long coding sessions.</p>
-    </div>
-    <div class="footer-links">
-      <a href="https://github.com/slayyyyer/buffy">GitHub</a>
-      <a href="https://github.com/slayyyyer/buffy#readme">README</a>
-      <a href="https://github.com/slayyyyer/buffy/blob/main/LICENSE">MIT</a>
-    </div>
-    <p class="footer-note">© 2026 slayyyyer · Made with too much pink and one small cloud</p>
-  </footer>
 </body>
 </html>

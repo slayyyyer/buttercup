@@ -1,9 +1,12 @@
-# Releasing Buffy
+# Releasing Buttercup
 
 The release runs in two stages, because the second one depends on the first.
 Pushing the tag is what publishes the installers; only after that do their
 checksums exist, and only then can the Homebrew cask point at them. Nothing
 downstream of the tag can be filled in beforehand.
+
+The repository, the installers, and the cask are still called `buffy`, the name
+she had up to 4.0.0. Leave those alone.
 
 Everything below assumes you release from `main`, from the repository root, with
 a clean tree and a fresh `git fetch`.
@@ -13,7 +16,7 @@ a clean tree and a fresh `git fetch`.
 - [ ] version chosen, `package.json` and `package-lock.json` bumped
 - [ ] `CHANGELOG.md` entry written
 - [ ] `README.md` status line, "through" line, and installer block updated
-- [ ] `docs/index.html` download links, version label, cache-busters updated
+- [ ] `docs/index.html` download links and version label updated, cache-buster bumped
 - [ ] `npm test`, `npm run test:shots`, `node scripts/check-cask.js`
 - [ ] bump committed, annotated `vX.Y.Z` tag created, `main` and tag pushed
 - [ ] release workflow published four installers and `latest*.yml`
@@ -28,7 +31,7 @@ a clean tree and a fresh `git fetch`.
 | `package.json`, `package-lock.json` | `version`, together, via `npm version` |
 | `CHANGELOG.md` | a new `## X.Y.Z` section at the top |
 | `README.md` | status line, "through X.Y.Z", and the installer block |
-| `docs/index.html` | download links, version label, checksum line, cache-busters |
+| `docs/index.html` | download links, version label, link to the release page |
 | `Casks/buffy.rb` | `version` and two `sha256` values, only through `bump-cask` |
 
 `docs/superpowers/**` holds historical plans and specs. Leave their versions
@@ -36,7 +39,7 @@ alone.
 
 ## 1. Pick the version
 
-Buffy is on plain semver and has no prerelease channel.
+Buttercup is on plain semver and has no prerelease channel.
 
 - **Minor** for anything a user can see: art, copy, a new setting, changed
   behaviour. The plush character redraw was `3.4.0`.
@@ -63,8 +66,8 @@ checks out exactly the tagged tree.
 
 ## 3. Write the changelog entry
 
-Add `## X.Y.Z` immediately below the intro of `CHANGELOG.md`, newest first, and
-match the existing shape: each bullet opens with a bold sentence naming the user
+Add `## X.Y.Z` immediately below the intro of `CHANGELOG.md`, newest first, or
+rename `## Unreleased` if it is there, and match the existing shape: each bullet opens with a bold sentence naming the user
 visible change, then explains what was wrong before. Write it for someone
 deciding whether to update, not for someone reading the diff.
 
@@ -72,11 +75,11 @@ deciding whether to update, not for someone reading the diff.
 
 This is the step that has been missed before. All of these are in `README.md`:
 
-- **Status** (near the top): `Buffy is at **vX.Y.Z**.`
+- **Status** (near the top): `The latest release is **vX.Y.Z**.`
 - The sentence ending the feature list: `Every release from 2.0.1 through X.Y.Z
   is written up in [CHANGELOG.md](CHANGELOG.md).`
-- **Install and run → Direct installers**: `Buffy **X.Y.Z** ships for Windows,
-  macOS, and Linux:` and **all four bullets** under it. Each bullet carries two
+- **Install and run → Direct installers**: `Buttercup **X.Y.Z** ships for
+  Windows, macOS, and Linux:` and **all four bullets** under it. Each bullet carries two
   URLs, the installer and its `.sha256`, so that is eight links to update:
 
   ```
@@ -98,16 +101,22 @@ is not caught by any workflow.
 
 `docs/index.html` reads the version in more places than the download button:
 
-- **Hero** (around line 45): the `button-primary` `href`, and the
-  `<small>vX.Y.Z · macOS &amp; Linux too</small>` beside it.
-- **Install section** (around line 256): the `button-light` `href`, the three
-  `download-links` (macOS Apple silicon, macOS Intel, Linux AppImage), and the
-  checksums summary, which says `on the vX.Y.Z release page`.
+- **Hero** (`id="download"`): the `href` of the button, and `version X.Y.Z` in
+  the note beside it.
+- **Install section** (`id="install"`): the buttons for Windows and Linux, the two
+  macOS disk images, and the link to the release page that has the checksums.
 
-Cache-busters: the `?v=` query strings on `shots/*.png`, `companions/*.svg`, the
-stylesheet, and `og:image` exist so returning visitors pick up replaced files.
-Bump the ones whose file changed (a single `?v=X.Y.Z-<tag>` across each group is
-enough); leave them alone when no asset changed. They are not a second place to
+`test/site.test.js` compares every one of those links with the version in the
+note, so a forgotten one fails `npm test`.
+
+If her art changed, run `npm run art:site` first: it draws every picture of her on
+the site, the scenery, and the lettering again. The screenshots in `docs/shots`
+are taken by hand.
+
+Cache-buster: the `?v=` on every picture, stylesheet, script, and font exists so
+returning visitors pick up replaced files. It is one value in `docs/index.html`,
+`docs/site.css`, and `docs/site.js`; when any of those files changed, bump it in
+all three (the same test notices one left behind). It is not a second place to
 record the release version.
 
 Pushing `docs/**` runs **Deploy site to GitHub Pages**; the release commit does
@@ -126,9 +135,9 @@ git grep -nE "${old_re}|Buffy-${old_re}" README.md docs/index.html || echo "no l
 ```
 
 A hit is a leftover unless it is a deliberate historical mention, like the
-`2.0.1 through …` line. The README installer bullets and the hero button are
-the ones that have gone stale before, so look at them first, then follow each
-of the eight README URLs and the four site links once more by eye.
+`2.0.1 through …` line. The README installer bullets are the ones that have gone
+stale before, so look at them first, then follow each of the eight README URLs
+and the links on the site once more by eye.
 
 `Casks/buffy.rb` still shows the previous version at this point and that is
 correct; step 9 moves it.
@@ -156,7 +165,7 @@ run.
 ```bash
 git add -A
 git commit -m "Cut X.Y.Z, and point every download link at it."
-git tag -a vX.Y.Z -m "Buffy X.Y.Z"
+git tag -a vX.Y.Z -m "Buttercup X.Y.Z"
 git push origin main
 git push origin vX.Y.Z
 ```

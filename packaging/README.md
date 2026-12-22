@@ -30,12 +30,12 @@ architecture with `sha256 arm: … , intel: …`, both taken from the release's 
 release bump is the version line plus two hashes and nothing else. A
 `depends_on macos: :ventura` line records Electron 45's floor.
 
-The cask declares `auto_updates true` because Buffy ships `electron-updater` and
-updates herself in place. Homebrew therefore treats the install as self-managing:
-it handles the first install and skips the cask during `brew upgrade`, so a new
-release reaches you through the app rather than through a second upgrade path.
-If an in-app update ever leaves a broken install, `brew reinstall --cask buffy`
-puts the pinned release back.
+The cask declares `auto_updates true` because Buttercup ships `electron-updater`.
+macOS lets only signed apps update themselves, though, so while the builds are
+unsigned a new release arrives with `brew upgrade --cask buffy`. Name the cask:
+a plain `brew upgrade` can leave out casks that say they update themselves. If
+an upgrade ever leaves a broken install, `brew reinstall --cask buffy` puts the
+pinned release back.
 
 Windows has no equivalent channel, so the release installer is the install path
 there. SmartScreen warns once, and **More info →
