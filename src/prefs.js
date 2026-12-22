@@ -3,15 +3,18 @@ import path from 'node:path';
 
 import { buffyFile, ensureBuffyDir } from './config.js';
 
-export const PREFS_VERSION = 3;
+export const PREFS_VERSION = 4;
+// What came before it is not read: she starts again from the defaults.
+const OLDEST_PREFS_VERSION = 3;
 export const MAX_SAVED_LOOKS = 32;
 
-// The plush cloud used to be called Nimbus, so saved preferences can still
-// carry the old character id.
+// She used to be called Nimbus, so saved preferences can still carry the old
+// character id. It stayed `buffy` when she became Buttercup.
 const LEGACY_CHARACTER_IDS = { nimbus: 'buffy' };
+// What version 3 saved as her name unless you had typed another.
+const FORMER_NAME = 'Buffy';
 
-export const SLOT_KEYS = ['outfit', 'bow', 'hat', 'glasses', 'wand', 'theme'];
-export const CLOTHING_KEYS = ['outfit', 'bow', 'hat', 'glasses', 'wand'];
+export const SLOT_KEYS = ['outfit', 'theme'];
 
 export const DEFAULT_PERSONALITY = Object.freeze({
   idleHobbies: true,
@@ -45,31 +48,12 @@ export const DEFAULT_PRIVACY = Object.freeze({
   hideFromCapture: true,
 });
 
-// Buffy's reference look: new installs start here.
-export const REFERENCE_LOOK = Object.freeze({
-  outfit: 'blue-princess',
-  bow: 'none',
-  hat: 'tiara',
-  glasses: 'none',
-  wand: 'none',
-  theme: 'plum',
-});
-
-// What a look rebuilt from stored data fills its missing keys with. It never
-// borrows the reference look, so an older wardrobe doesn't gain a tiara.
-export const NEUTRAL_LOOK = Object.freeze({
-  outfit: 'dress',
-  bow: 'none',
-  hat: 'none',
-  glasses: 'none',
-  wand: 'none',
-  theme: 'plum',
-});
+// What she wears until you choose something else.
+export const DEFAULT_LOOK = Object.freeze({ outfit: 'studio', theme: 'plum' });
 
 export function defaultCharacterPrefs(look) {
   return {
-    look: look ? { ...NEUTRAL_LOOK, ...look } : { ...REFERENCE_LOOK },
-    clothing: { outfit: true, bow: true, hat: true, glasses: true, wand: true },
+    look: { ...DEFAULT_LOOK, ...look },
     favorites: [],
     looks: [],
     rotation: {
@@ -85,7 +69,7 @@ export function defaultPrefs() {
   return {
     version: PREFS_VERSION,
     companion: {
-      name: 'Buffy',
+      name: 'Buttercup',
       pronouns: 'she/her',
       characterId: 'buffy',
       theme: 'plum',
@@ -115,24 +99,8 @@ function cleanText(value, max = 32) {
   return text ? text.slice(0, max) : null;
 }
 
-function sanitizeLook(raw, fallback = {}) {
-  const source = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
-  const base = { ...NEUTRAL_LOOK, ...fallback };
-  const look = {};
-  for (const key of SLOT_KEYS) {
-    const value = typeof source[key] === 'string' ? source[key] : base[key];
-    look[key] = value;
-  }
-  return look;
-}
-
-function sanitizeBooleanMap(raw, fallback) {
-  const source = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
-  const next = {};
-  for (const key of CLOTHING_KEYS) {
-    next[key] = typeof source[key] === 'boolean' ? source[key] : fallback[key];
-  }
-  return next;
+function sanitizeLook(raw, fallback = DEFAULT_LOOK) {
+  return Object.fromEntries(SLOT_KEYS.map((key) => [key, typeof raw?.[key] === 'string' ? raw[key] : fallback[key]]));
 }
 
 export function normalizeSavedLooks(raw, now = Date.now()) {
@@ -161,13 +129,11 @@ export function normalizeSavedLooks(raw, now = Date.now()) {
   return looks;
 }
 
-function normalizeCharacter(raw, fallbackLook, now) {
+function normalizeCharacter(raw, now) {
   const source = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
-  const base = defaultCharacterPrefs({ ...NEUTRAL_LOOK, ...fallbackLook });
   const rotation = source.rotation && typeof source.rotation === 'object' ? source.rotation : {};
   return {
-    look: sanitizeLook(source.look, base.look),
-    clothing: sanitizeBooleanMap(source.clothing, base.clothing),
+    look: sanitizeLook(source.look),
     favorites: Array.isArray(source.favorites)
       ? [...new Set(source.favorites.filter((value) => typeof value === 'string' && value.trim()))].slice(0, 64)
       : [],
@@ -189,39 +155,12 @@ function normalizeSnooze(value, now) {
 }
 
 /**
- * Merge legacy `wardrobe.json` (v1 flat or v2 flat + presets) and the old
- * `config.overlay` settings into version 3 preferences. Nothing is deleted:
- * old saved looks become character looks, and old outfit ids are mapped to the
- * current catalog ids.
+ * Preferences for someone who has none in this format yet: the defaults, with
+ * the old `config.overlay` settings. The clothes in the `wardrobe.json` of
+ * those days are gone, so nothing is taken from it.
  */
-export function migrateLegacy({ wardrobe, overlay } = {}) {
+export function migrateLegacy({ overlay } = {}) {
   const prefs = defaultPrefs();
-  const wardrobeRaw = wardrobe && typeof wardrobe === 'object' ? wardrobe : null;
-  if (wardrobeRaw) {
-    const legacyOutfit = wardrobeRaw.outfit;
-    const outfit = legacyOutfit === 'princess' ? 'dress' : legacyOutfit === 'sleepover' ? 'overalls' : legacyOutfit;
-    prefs.characters.buffy.look = sanitizeLook({ ...wardrobeRaw, outfit }, NEUTRAL_LOOK);
-    if (Array.isArray(wardrobeRaw.presets)) {
-      prefs.characters.buffy.looks = normalizeSavedLooks(
-        wardrobeRaw.presets.map((preset) => ({
-          id: preset.id,
-          name: preset.name,
-          look: {
-            ...preset.look,
-            outfit:
-              preset.look?.outfit === 'princess'
-                ? 'dress'
-                : preset.look?.outfit === 'sleepover'
-                  ? 'overalls'
-                  : preset.look?.outfit,
-          },
-          createdAt: preset.createdAt,
-          includeInRotation: true,
-        })),
-      );
-    }
-  }
-
   if (overlay && typeof overlay === 'object') {
     if (typeof overlay.idleHobbies === 'boolean') prefs.personality.idleHobbies = overlay.idleHobbies;
     if (Number.isFinite(Number(overlay.sleepAfterMs))) {
@@ -255,12 +194,18 @@ function migrateCharacterIds(raw) {
   return { ...raw, characters: nextCharacters ?? raw.characters, companion: nextCompanion ?? raw.companion };
 }
 
-export function normalizePrefs(raw, { now = Date.now(), legacyWardrobe, legacyOverlay } = {}) {
-  if (!raw || typeof raw !== 'object' || Array.isArray(raw) || Number(raw.version) < PREFS_VERSION) {
-    return migrateLegacy({ wardrobe: legacyWardrobe ?? raw, overlay: legacyOverlay });
+/** She was renamed in version 4. A name you gave her yourself is yours. */
+function migrateName(raw) {
+  if (!(Number(raw.version) < 4) || raw.companion?.name !== FORMER_NAME) return raw;
+  return { ...raw, companion: { ...raw.companion, name: defaultPrefs().companion.name } };
+}
+
+export function normalizePrefs(raw, { now = Date.now(), legacyOverlay } = {}) {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw) || Number(raw.version) < OLDEST_PREFS_VERSION) {
+    return migrateLegacy({ overlay: legacyOverlay });
   }
 
-  raw = migrateCharacterIds(raw);
+  raw = migrateName(migrateCharacterIds(raw));
 
   const base = defaultPrefs();
   const companion = raw.companion && typeof raw.companion === 'object' ? raw.companion : {};
@@ -339,7 +284,7 @@ export function normalizePrefs(raw, { now = Date.now(), legacyWardrobe, legacyOv
     : {};
   for (const [id, value] of Object.entries(characters)) {
     if (!/^[a-z0-9][a-z0-9-]{0,39}$/.test(id)) continue;
-    prefs.characters[id] = normalizeCharacter(value, NEUTRAL_LOOK, now);
+    prefs.characters[id] = normalizeCharacter(value, now);
   }
   if (!prefs.characters.buffy) prefs.characters.buffy = defaultCharacterPrefs();
   if (!prefs.characters[prefs.companion.characterId]) {
@@ -348,14 +293,14 @@ export function normalizePrefs(raw, { now = Date.now(), legacyWardrobe, legacyOv
   return prefs;
 }
 
-export function loadPrefs({ env = process.env, legacyWardrobe, legacyOverlay, now = Date.now() } = {}) {
+export function loadPrefs({ env = process.env, legacyOverlay, now = Date.now() } = {}) {
   let raw = null;
   try {
     raw = JSON.parse(fs.readFileSync(buffyFile('preferences.json', env), 'utf8'));
   } catch {
     /* first run or a malformed file falls back to migration */
   }
-  return normalizePrefs(raw, { now, legacyWardrobe, legacyOverlay });
+  return normalizePrefs(raw, { now, legacyOverlay });
 }
 
 export function savePrefs(prefs, env = process.env) {
@@ -377,7 +322,6 @@ export function updateCharacterPrefs(prefs, characterId, patch) {
     ...current,
     ...(patch && typeof patch === 'object' ? patch : {}),
     look: patch?.look ? sanitizeLook(patch.look, current.look) : current.look,
-    clothing: patch?.clothing ? sanitizeBooleanMap(patch.clothing, current.clothing) : current.clothing,
     favorites: Array.isArray(patch?.favorites)
       ? [...new Set(patch.favorites.filter((value) => typeof value === 'string'))].slice(0, 64)
       : current.favorites,

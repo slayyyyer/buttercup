@@ -9,7 +9,7 @@
   // so the label is correct before the first paint. Without it the markup's
   // plain product name stays, rather than naming a version we do not know.
   const version = new URLSearchParams(window.location.search).get('version');
-  if (version) document.getElementById('app-version').textContent = `Buffy v${version}`;
+  if (version) document.getElementById('app-version').textContent = `Buttercup v${version}`;
 
   function announce(message) {
     status.textContent = message;

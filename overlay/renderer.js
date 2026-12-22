@@ -25,8 +25,6 @@
   const cardsEl = $('cards');
   const cardsTabs = $('cards-tabs');
   const cardsBody = $('cards-body');
-  const compactBadge = $('compact-badge');
-  const compactCount = $('compact-count');
   const toastEl = $('toast');
   const PILL_GAP = 8;
   // --shot-fixture loads the page with ?shot=frozen: golden shots need a clock
@@ -132,23 +130,15 @@
     const stored = state.prefs?.characters?.[id];
     if (stored) return stored;
     // Before preferences arrive: the character's own default look.
-    const defaultLook = BuffyCharacters.getCharacter(id)?.defaultLook;
-    return {
-      look: { ...defaultLook },
-      clothing: { outfit: true, bow: true, hat: true, glasses: true, wand: true },
-    };
+    return { look: { ...BuffyCharacters.getCharacter(id)?.defaultLook } };
   }
 
   function look() {
     return characterPrefs().look || {};
   }
 
-  function clothing() {
-    return characterPrefs().clothing || {};
-  }
-
   function companionName() {
-    return state.prefs?.companion?.name || state.snapshot?.companion?.name || 'Buffy';
+    return state.prefs?.companion?.name || 'Buttercup';
   }
 
   function baseState() {
@@ -199,19 +189,14 @@
   }
 
   function layoutHit() {
-    const width = window.innerWidth;
-    const height = window.innerHeight;
-    if (state.mode === 'compact') {
-      hit.style.left = `${Math.round(width * 0.1)}px`;
-      hit.style.top = `${Math.round(height * 0.14)}px`;
-      hit.style.width = `${Math.round(width * 0.8)}px`;
-      hit.style.height = `${Math.round(height * 0.62)}px`;
-    } else {
-      hit.style.left = `${Math.round(width * 0.15)}px`;
-      hit.style.top = `${Math.round(height * 0.16)}px`;
-      hit.style.width = `${Math.round(width * 0.7)}px`;
-      hit.style.height = `${Math.round(height * 0.6)}px`;
-    }
+    // From the top of her bun to her shoes, and as wide as she holds things.
+    // The toolbar covers her toes.
+    const { innerWidth: width, innerHeight: height } = window;
+    const [left, top, right, bottom] = state.mode === 'compact' ? [0.1, 0.04, 0.9, 0.84] : [0.14, 0.27, 0.86, 0.91];
+    hit.style.left = `${Math.round(width * left)}px`;
+    hit.style.top = `${Math.round(height * top)}px`;
+    hit.style.width = `${Math.round(width * (right - left))}px`;
+    hit.style.height = `${Math.round(height * (bottom - top))}px`;
   }
 
   function schedulePillLayout() {
@@ -219,11 +204,17 @@
     state.pillBlocked = false;
   }
 
+  // The first row of the window with anything of her in it, as she stands still:
+  // a state's effects reach higher than her head, and she moves.
   function measureHeadTop() {
     try {
       const dpr = window.devicePixelRatio || 1;
       const { width, height } = canvas;
-      const data = ctx.getImageData(0, 0, width, height).data;
+      const still = Object.assign(document.createElement('canvas'), { width, height }).getContext('2d');
+      still.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const options = drawOptions({ local: 'idle', hobby: null, now: 0, poseOverride: 'idle' });
+      BuffyCharacters.draw(still, { ...options, reducedMotion: true, pending: 0, cursor: null });
+      const data = still.getImageData(0, 0, width, height).data;
       for (let y = 0; y < height; y += 1) {
         const row = y * width * 4;
         for (let x = 0; x < width; x += 1) {
@@ -237,7 +228,7 @@
     }
   }
 
-  function updatePillTop(local) {
+  function updatePillTop() {
     if (state.mode === 'compact') {
       state.pillDirty = false;
       if (state.pillTop !== null) {
@@ -248,7 +239,8 @@
       }
       return;
     }
-    if (!state.pillDirty || state.pillBlocked || local !== 'idle') return;
+    // Until her first look is up, only the dots of the placeholder are drawn.
+    if (!state.pillDirty || state.pillBlocked || !state.shown) return;
     const headTop = measureHeadTop();
     if (headTop === null) return;
     state.pillDirty = false;
@@ -263,6 +255,13 @@
 
   function categoryLabel(category) {
     return CATEGORY_LABELS[category] ?? String(category || '').replace(/-/g, ' ');
+  }
+
+  // A state and what it is about: "Working · editing". A category that only
+  // says the state again ("thinking") adds nothing.
+  function withCategory(label, category) {
+    const detail = categoryLabel(category);
+    return detail && detail !== label.toLowerCase() ? `${label} · ${detail}` : label;
   }
 
   function ageLabel(at) {
@@ -305,10 +304,8 @@
     const text = String(count);
     pillPending.textContent = text;
     toolbarPending.textContent = text;
-    compactCount.textContent = text;
     pillPending.hidden = count === 0;
     toolbarPending.hidden = count === 0;
-    compactBadge.hidden = count === 0;
     pillPending.setAttribute(
       'aria-label',
       count ? `${count} pending request${count === 1 ? '' : 's'}` : 'No pending requests',
@@ -354,15 +351,14 @@
     app.dataset.state = local === 'sleepy' ? 'idle' : local;
     pillName.textContent = companionName();
     const stateLabel = STATE_LABELS[local] || STATE_LABELS[base] || 'Idle';
-    const detail = categoryLabel(currentCategory());
     pillState.textContent =
       local === 'sleepy'
         ? 'Resting'
         : base === 'needs-you'
-          ? `Needs you${detail ? ` · ${detail}` : ''}`
+          ? withCategory('Needs you', currentCategory())
           : base === 'idle'
             ? stateLabel
-            : `${stateLabel}${detail ? ` · ${detail}` : ''}`;
+            : withCategory(stateLabel, currentCategory());
     const project =
       state.snapshot?.watch?.directory && state.snapshot.watch.enabled !== false
         ? String(state.snapshot.watch.directory).split(/[\\/]/).filter(Boolean).pop()
@@ -387,7 +383,7 @@
       state.lastCelebrationAt = celebration.at;
       state.celebrateAt = now;
       scheduler.activity(now);
-      showBubble(celebration.message || 'All green!', 'buffy', 'explicit', false, 3000);
+      showBubble(celebration.message || 'All green!', companionName(), 'explicit', false, 3000);
     }
   }
 
@@ -395,7 +391,7 @@
     if (session.pendingRequests) {
       return `${session.pendingRequests} waiting`;
     }
-    return `${STATE_LABELS[session.state] || session.state}${session.category ? ` · ${categoryLabel(session.category)}` : ''}`;
+    return withCategory(STATE_LABELS[session.state] || session.state, session.category);
   }
 
   function makeButton(label, action, data = {}, danger = false) {
@@ -545,8 +541,8 @@
         const empty = document.createElement('p');
         empty.className = 'empty';
         empty.textContent = state.offline
-          ? 'The local daemon is offline. Buffy reconnects automatically when it returns.'
-          : 'No agent activity right now. Start Claude Code, Gemini CLI, Cursor, or a Freebuff session and Buffy will follow along.';
+          ? 'The local daemon is offline. Buttercup reconnects automatically when it returns.'
+          : 'No agent activity right now. Start Claude Code, Gemini CLI, Cursor, or a Freebuff session and Buttercup will follow along.';
         body.append(empty);
       }
     } else {
@@ -584,7 +580,7 @@
     }
     const compactButton = toolbar.querySelector('[data-action="compact"]');
     if (compactButton) {
-      compactButton.setAttribute('aria-label', mode === 'compact' ? 'Expand Buffy' : 'Switch to compact mode');
+      compactButton.setAttribute('aria-label', mode === 'compact' ? 'Expand Buttercup' : 'Switch to compact mode');
       compactButton.title = mode === 'compact' ? 'Expand' : 'Compact mode';
     }
     updatePill();
@@ -692,7 +688,7 @@
           draftEl.value = '';
           state.draftRevision = result.revision ?? state.draftRevision + 1;
         }
-        composerNoteText('Opened Claude Desktop with your draft. Review and send it there; Buffy did not send it.');
+        composerNoteText('Opened Claude Desktop with your draft. Review and send it there; Buttercup did not send it.');
         showToast('Claude Desktop opened with your draft.');
         state.greetingAt = performance.now();
       } else {
@@ -713,7 +709,7 @@
     }
   }
 
-  const liveTarget = () => ({ characterId: characterId(), look: look(), clothing: clothing() });
+  const liveTarget = () => ({ characterId: characterId(), look: look() });
 
   // Build the new look's bitmaps off the frame loop. Frames keep drawing the
   // look on screen (state.shown) until they are ready, then switch to it.
@@ -731,7 +727,7 @@
       if (warming.signal.aborted) return;
       state.shown = target;
       // The new look has its own top row: seat the pill (and the bubble that
-      // hangs off it) over it on the next idle frame.
+      // hangs off it) over it on the next frame.
       schedulePillLayout();
     };
     // A failed warm-up still shows the look: frames build what is missing.
@@ -762,7 +758,7 @@
   // The candidate is warmed at once. Typing's exits and the other sizes may
   // never be drawn, so they are warmed patiently: only in idle time the
   // frames leave over.
-  const TYPING_EXITS = ['idle', 'happy', 'celebrate', 'flustered', 'tapping', 'reading', 'waiting', 'squish'];
+  const TYPING_EXITS = ['idle', 'happy', 'celebrate', 'flustered', 'tapping', 'reading', 'waiting', 'thinking', 'squish'];
   const KEEP_FRESH_MS = 10_000; // well inside the cache's 30 s
   const SIZE_SETTLES_MS = 500; // drawn this long, a size is a mode's and not a step of a resize
   const LONG_HIDE_MS = 30_000;
@@ -773,7 +769,7 @@
   // Her look at this device pixel ratio: what her layers depend on, besides
   // the size, her pose and her hobby.
   function lookInputs(options) {
-    return [options.characterId, JSON.stringify(options.look), JSON.stringify(options.clothing), window.devicePixelRatio || 1].join('|');
+    return [options.characterId, JSON.stringify(options.look), window.devicePixelRatio || 1].join('|');
   }
 
   // What a frame's layers depend on: the look, the size, the pose and the hobby.
@@ -868,18 +864,14 @@
       idleHobbies: state.prefs.personality?.idleHobbies !== false,
       sleepAfterMs: state.prefs.personality?.sleepy === false ? 24 * 60 * 60 * 1000 : state.prefs.personality?.sleepAfterMs || 120000,
     });
-    BuffyCharacters.preload(characterId()).then(schedulePillLayout, schedulePillLayout);
     warmLook();
-    document.documentElement.style.setProperty('--accent', BuffyCharacters.themeAccent(look().theme));
+    document.documentElement.dataset.theme = look().theme;
     updatePill();
     if (state.cardsOpen) renderCards();
   }
 
   function applyCatalog(catalog) {
     state.catalog = catalog;
-    // She is drawn without a piece the catalog does not know, as it hides it.
-    BuffyCharacters.knowItems(catalog?.slots);
-    BuffyCharacters.preload(characterId()).then(schedulePillLayout, schedulePillLayout);
   }
 
   function applySnapshot(next) {
@@ -895,7 +887,7 @@
     const seq = current.seq ?? 0;
     const message = current.message || '';
     if (wasOffline) {
-      showToast('Buffy reconnected.');
+      showToast('Buttercup reconnected.');
       scheduler.activity(now);
     }
     if (seq !== state.lastSeq || message !== state.lastMessage) {
@@ -927,9 +919,8 @@
     pillState.textContent = 'Offline';
     pillPending.hidden = true;
     toolbarPending.hidden = true;
-    compactBadge.hidden = true;
     hideBubble();
-    showToast('Buffy’s local daemon is offline. Reconnecting…');
+    showToast('Buttercup’s local daemon is offline. Reconnecting…');
     renderCards();
   }
 
@@ -1008,7 +999,6 @@
       height,
       baseY: height - (state.mode === 'compact' ? 24 : 44),
       compact: state.mode === 'compact',
-      windowScale: state.scale,
       cursor: state.cursor,
       reducedMotion: personality().reducedMotion === true,
       thoughtBubbles: personality().thoughtBubbles || 'off',
@@ -1063,8 +1053,9 @@
       celebration: celebrating,
     });
     // Settle the pose before drawing, but leave the typing pair alone so her
-    // hands keep alternating.
-    const settledPose = state.poseSmoother.push(candidatePose, now);
+    // hands keep alternating. A frozen clock would never settle on another
+    // pose than the first, which is drawn before her preferences arrive.
+    const settledPose = SHOT_NOW === null ? state.poseSmoother.push(candidatePose, now) : candidatePose;
     const poseOverride =
       settledPose === 'typingLeft' || settledPose === 'typingRight' ? null : settledPose;
 
@@ -1074,7 +1065,7 @@
     // A custom sprite draws no layer.
     if (!options.customImage?.naturalWidth) keepReady(options, candidatePose, settledPose, now);
     drawTrail(now);
-    updatePillTop(local);
+    updatePillTop();
     if (state.bubbleUntil && now > state.bubbleUntil) hideBubble();
     if (now - state.lastPillAt > 500) {
       state.lastPillAt = now;
@@ -1100,7 +1091,7 @@
     try {
       const result = await window.buffy.hello();
       if (!result?.ok) {
-        showToast('Buffy’s daemon is offline; she could not react.');
+        showToast('Buttercup’s daemon is offline; she could not react.');
         return;
       }
       state.helloAt = performance.now();
@@ -1108,7 +1099,7 @@
       scheduler.activity(performance.now());
       showBubble('That tickles!', 'you', 'explicit', false, 1900);
     } catch {
-      showToast('Buffy’s daemon is offline; she could not react.');
+      showToast('Buttercup’s daemon is offline; she could not react.');
     }
   }
 
@@ -1255,7 +1246,7 @@
             renderCards();
           }
         } catch {
-          showToast('Buffy could not answer that permission request.');
+          showToast('Buttercup could not answer that permission request.');
           renderCards();
         } finally {
           state.decidingPermission = null;
@@ -1454,7 +1445,7 @@
       const now = performance.now();
       state.greetingAt = now;
       await openComposer();
-      if (!draftEl.value) composerNoteText('Buffy is ready for a prompt. Nothing is sent until you send it in Claude.');
+      if (!draftEl.value) composerNoteText('Buttercup is ready for a prompt. Nothing is sent until you send it in Claude.');
     });
     window.buffy.onOpenPanel((panel) => {
       if (panel === 'cards') openCards();
@@ -1462,7 +1453,7 @@
     });
     window.buffy.onUpdate((update) => {
       if (!update) return;
-      if (update.kind === 'ready') showToast(`Buffy ${update.version} is ready. Restart from Settings or the tray when you are not mid-draft.`);
+      if (update.kind === 'ready') showToast(`Buttercup ${update.version} is ready. Restart from Settings or the tray when you are not mid-draft.`);
       if (update.kind === 'deferred') showToast('Update deferred until your draft or handoff is finished.');
     });
   }

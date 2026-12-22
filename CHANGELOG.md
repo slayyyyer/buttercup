@@ -1,7 +1,49 @@
 # Changelog
 
-Release notes for every Buffy version, newest first. The current feature list,
-install steps, adapter setup and configuration live in [README.md](README.md).
+Release notes for every version, newest first. Up to 4.0.0 she was called Buffy.
+The current feature list, install steps, adapter setup and configuration live in
+[README.md](README.md).
+
+## Unreleased
+
+- **Buffy is Buttercup now, and she is a little painter.** The plush robot is
+  gone. In its place is a painter with big blue pixel eyes, strawberry-blonde
+  hair, a brush, and a heart-shaped palette, still in soft felt but with a crisp
+  pixel outline. Your copy takes the new name once; if you had typed a name of
+  your own, that one stays. The `buffy` command, the `~/.buffy` folder, and the
+  program file keep the old name, so connected agents and **start at login** go on
+  working. On Windows the installer renames her shortcuts.
+- **What she is doing is what your agent is doing.** She paints at an easel while
+  it works, puts a finger to her chin while it thinks, opens her sketchbook while
+  it reads, and holds up the finished painting when it is done. Thinking used to
+  look like resting. Between jobs she also waters a flower now.
+- **She is the only companion.** The other twenty-one are gone. If you had one of
+  them on your desktop, Buttercup takes its place, and the name and pronouns you
+  typed stay.
+- **She has two outfits, each with its own hair.** Studio day is a tie-dye
+  sweater, ripped jeans, and two brushes in her bun; the Cherry dress comes with a
+  pink cardigan and her hair down. The nineteen old outfits, the bows, hats,
+  glasses, and wands, and the switches for single pieces are gone. Looks you saved
+  with them stay in your list, marked **from her old wardrobe**, until you delete
+  them.
+- **A theme colors her pill, her panels, and their buttons.** All it used to
+  change was one of her dresses.
+- **Her pill stays over her head.** With a panel open while an agent worked, it
+  could end up floating well above her. It also stopped repeating itself:
+  "Thinking", not "Thinking · thinking".
+- **Requests are counted once.** While some were waiting, a second number sat on
+  top of her thought bubble.
+- **The command line knows her name.** `buffy status`, `buffy hello`, and
+  `/buffy` in Claude Code called her Momo, whatever you had named her. They use
+  the name in her settings now.
+- **Reduce motion holds more of her still.** Her hands kept typing and the
+  sparkles kept circling; now her brush and the sparkles rest too.
+- **There is a new icon and a [new website](https://slayyyyer.github.io/buttercup/).**
+  On the website you can pick what your agent is doing and watch her do it, and try
+  on her outfits and colors.
+- **Her project moved to [slayyyyer/buttercup](https://github.com/slayyyyer/buttercup).**
+  GitHub forwards the old links, so installed copies still find updates. The
+  website's old address does not forward, so use the new one above.
 
 ## 4.0.0
 

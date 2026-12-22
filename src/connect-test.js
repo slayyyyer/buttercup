@@ -36,7 +36,7 @@ export function testHook(agent, nonce = 'buffy-connect') {
         payload: {
           conversation_id: id,
           hook_event_name: 'beforeSubmitPrompt',
-          prompt: 'Buffy connection check',
+          prompt: 'Buttercup connection check',
         },
       };
     default:

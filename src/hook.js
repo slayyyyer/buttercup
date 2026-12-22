@@ -125,7 +125,7 @@ function writePermissionDecision(decision) {
       hookEventName: 'PermissionRequest',
       decision: {
         behavior,
-        ...(behavior === 'deny' ? { message: 'Denied from Buffy' } : {}),
+        ...(behavior === 'deny' ? { message: 'Denied from Buttercup' } : {}),
       },
     },
   };

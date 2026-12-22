@@ -1,0 +1,39 @@
+// What she paints, as pixel pictures; her easel; and a finished canvas.
+import { felt } from '../lib/felt.mjs';
+import { define, n, stops } from '../lib/svg.mjs';
+import { pixels } from '../lib/pixels.mjs';
+
+const PICTURES = {
+  heart: [['.PPP.PPP.', 'PLLPPPPPD', 'PLPPPPPPD', 'PPPPPPPPD', '.PPPPPPD.', '..PPPPD..', '...PPD...', '....D....'], { P: '#ff5f9e', L: '#ffd0e2', D: '#d93d7d' }],
+  flower: [['...PPD...', '...PLD...', 'PPDPPDPPD', 'PLPYYYPLD', 'PPPYOYPPD', '.PPYYYPD.', '.PPDDPPD.', 'PLPD.PLPD', 'PPD..PPD.'], { P: '#ff7f9c', L: '#ffd3dc', D: '#e04a72', Y: '#ffd95e', O: '#f0a93a' }],
+};
+// One of them, round its middle.
+export function painted(what, [x, y], cell = 5) {
+  const [rows, inks] = PICTURES[what];
+  return pixels(rows, inks, x - (rows[0].length * cell) / 2, y - (rows.length * cell) / 2, cell);
+}
+
+define('woodFelt', felt('woodFelt', { blur: 5, lift: 3.6, shadow: '#7d431a', shadowAlpha: 0.5, shineAlpha: 0.5, rim: 0.24, seed: 12, dark: 0.05, grainInk: [0.5, 0.26, 0.1] }));
+define('paperFelt', felt('paperFelt', { blur: 4, lift: 2.6, shadow: '#a97c8e', shadowAlpha: 0.4, shineAlpha: 0.3, rim: 0.2, seed: 9, lite: 0.03, dark: 0.03 }));
+define('easelWood', `<linearGradient id="easelWood" gradientUnits="userSpaceOnUse" x1="10" y1="110" x2="120" y2="620">${stops('0 .5 1', ['#f3cf9c', '#dfa868', '#c98a4c'])}</linearGradient>`);
+
+// A stretched canvas `w` by `h` round its middle, with a sky, a hill and what
+// she painted on it.
+export function canvas(what, [x, y], [w, h], cell) {
+  const [left, top] = [x - w / 2, y - h / 2];
+  const [l, t, r, b] = [left + 4.5, top + 4.5, left + w - 4.5, top + h - 4.5];
+  const hill = t + (b - t) * 0.74;
+  return `<g filter="url(#paperFelt)"><rect x="${n(left)}" y="${n(top)}" width="${w}" height="${h}" rx="5" fill="#fffaf4"/></g><rect x="${n(l)}" y="${n(t)}" width="${n(r - l)}" height="${n(b - t)}" rx="3" fill="#dcf0fb"/>
+<path d="M${n(l)} ${n(hill)} Q${n(l + (r - l) * 0.26)} ${n(hill - 11)} ${n(l + (r - l) * 0.52)} ${n(hill - 2)} T${n(r)} ${n(hill - 5)} V${n(b - 3)} Q${n(r)} ${n(b)} ${n(r - 3)} ${n(b)} H${n(l + 3)} Q${n(l)} ${n(b)} ${n(l)} ${n(b - 3)} Z" fill="#cdeec9"/>
+${painted(what, [x, y - 3], cell)}`;
+}
+
+// Her easel, standing beside her with the canvas on its ledge.
+export function easel(what, [x, y], [w, h]) {
+  const top = y - h / 2;
+  const ledge = y + h / 2 + 5;
+  const wood = (d, width) => `<path d="${d}" fill="none" stroke="url(#easelWood)" stroke-width="${width}" stroke-linecap="round"/>`;
+  return `<g filter="url(#woodFelt)">${wood(`M${x} ${top - 16} L${x} 622`, 8)}${wood(`M${x - 6} ${top - 8} L${x - 40} 640`, 9)}${wood(`M${x + 6} ${top - 8} L${x + 40} 640`, 9)}${wood(`M${x - 26} 512 L${x + 26} 512`, 7)}</g>
+${canvas(what, [x, y], [w, h], 6)}
+<g filter="url(#woodFelt)">${wood(`M${x - w / 2 + 1} ${ledge} L${x + w / 2 - 1} ${ledge}`, 11)}<rect x="${x - 11}" y="${top - 10}" width="22" height="15" rx="4" fill="url(#easelWood)"/></g>`;
+}

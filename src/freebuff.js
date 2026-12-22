@@ -10,7 +10,7 @@
  *
  * The database is a private file the host app can change without notice, so
  * every read is optional: a missing column, a locked file, or an unexpected
- * shape leaves Buffy on whatever the other adapters reported.
+ * shape leaves Buttercup on whatever the other adapters reported.
  */
 
 import fs from 'node:fs';
@@ -105,9 +105,9 @@ function toolLive(part) {
 }
 
 /**
- * Map a recorded turn onto one Buffy event.
+ * Map a recorded turn onto one Buttercup event.
  *
- * `null` means "nothing worth reporting": Buffy keeps whatever another source
+ * `null` means "nothing worth reporting": Buttercup keeps whatever another source
  * said rather than clearing an unrelated agent's session.
  */
 export function classifyFreebuffThread({
@@ -129,7 +129,7 @@ export function classifyFreebuffThread({
 
   if (running) {
     // A crashed session leaves turn_state behind. Without a heartbeat or a
-    // live tool part, the turn is not really running any more, so Buffy stops
+    // live tool part, the turn is not really running any more, so Buttercup stops
     // pretending along with it.
     const alive = now - aliveAt;
     if (alive > staleMs && !toolLive(part)) {
@@ -191,7 +191,7 @@ export function classifyFreebuffThread({
   }
 
   // A finished turn is reported once, inside a short window. Without that
-  // window, opening Buffy hours later would replay an old completion.
+  // window, opening Buttercup hours later would replay an old completion.
   if (finishedAt && now - finishedAt <= doneWindowMs) {
     return {
       state: 'done',
@@ -376,7 +376,7 @@ export function createFreebuffAdapter({
 
     // The cheap gate: statting the project files is nearly free, so when
     // nothing on disk has moved since the last tick and no turn was running,
-    // there is nothing a database read could tell us. Idle Buffy opens nothing.
+    // there is nothing a database read could tell us. Idle Buttercup opens nothing.
     const fingerprint = projectsFingerprint(projects);
     if (fingerprint === lastFingerprint && !liveTurn) {
       skipped += 1;

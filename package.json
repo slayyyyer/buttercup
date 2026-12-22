@@ -6,7 +6,7 @@
   "author": "slayyyyer",
   "repository": {
     "type": "git",
-    "url": "https://github.com/slayyyyer/buffy.git"
+    "url": "https://github.com/slayyyyer/buttercup.git"
   },
   "type": "module",
   "main": "overlay/main.cjs",
@@ -22,10 +22,13 @@
     "dist:win": "electron-builder --win nsis --x64 --publish never",
     "dist:mac": "electron-builder --mac dmg zip --x64 --arm64 --publish never",
     "dist:linux": "electron-builder --linux AppImage --x64 --publish never",
+    "pretest": "install-electron",
     "test": "node --test",
     "test:shots": "node --test test/golden-shots.test.js",
     "smoke:packaged": "node scripts/smoke-packaged.js",
     "art:sheet": "electron scripts/buffy-art/sheet.cjs",
+    "art:icon": "electron scripts/buffy-art/sheet.cjs --icon",
+    "art:site": "electron scripts/buffy-art/sheet.cjs --site",
     "art:buffy": "node scripts/buffy-art/draw.mjs"
   },
   "engines": {

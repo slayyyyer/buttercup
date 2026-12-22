@@ -43,10 +43,10 @@ test('sleep finishes the active hobby and then wins', () => {
   assert.equal(scheduler.update(53000), null);
   assert.equal(scheduler.update(62000).id, 'stretch');
   assert.equal(scheduler.update(69000), null);
-  assert.equal(scheduler.update(78000).id, 'reading');
-  assert.equal(scheduler.update(98000), null);
-  assert.equal(scheduler.update(107000).id, 'coffee');
-  assert.equal(scheduler.update(120000).id, 'coffee');
+  assert.equal(scheduler.update(78000).id, 'gardening');
+  assert.equal(scheduler.update(94000), null);
+  assert.equal(scheduler.update(103000).id, 'reading');
+  assert.equal(scheduler.update(120000).id, 'reading');
   assert.equal(scheduler.isAsleep(120000), false);
   assert.equal(scheduler.update(123000), null);
   assert.equal(scheduler.isAsleep(123000), true);

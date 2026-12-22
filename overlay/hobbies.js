@@ -6,6 +6,7 @@
     { id: 'reading', label: 'Reading', durationMs: 20000 },
     { id: 'coffee', label: 'Coffee', durationMs: 16000 },
     { id: 'stretch', label: 'Stretch', durationMs: 7000 },
+    { id: 'gardening', label: 'Gardening', durationMs: 16000 },
   ];
 
   const DEFAULTS = {

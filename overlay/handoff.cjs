@@ -8,7 +8,7 @@
  * proves that the app link was handed to the operating system.
  *
  * The documented prompt limit is roughly 14,000 characters, but the encoded
- * URL crosses platforms with different command-line ceilings, so Buffy uses a
+ * URL crosses platforms with different command-line ceilings, so Buttercup uses a
  * deliberately smaller portable limit and never truncates a draft.
  */
 const CLAUDE_CODE_BASE = 'claude://code/new';

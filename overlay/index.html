@@ -6,17 +6,18 @@
       http-equiv="Content-Security-Policy"
       content="default-src 'self'; img-src 'self' data: http://127.0.0.1:*; style-src 'self' 'unsafe-inline'; script-src 'self'"
     />
-    <title>Buffy</title>
+    <title>Buttercup</title>
+    <link rel="stylesheet" href="themes.css" />
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
     <main id="app" data-mode="full" data-state="idle">
       <canvas id="stage" aria-hidden="true"></canvas>
-      <div id="hit" class="hit" data-interactive aria-label="Drag Buffy, or click to say hi"></div>
+      <div id="hit" class="hit" data-interactive aria-label="Drag Buttercup, or click to say hi"></div>
 
       <header id="pill" class="pill" data-interactive>
         <span id="pill-dot" class="pill-dot" aria-hidden="true"></span>
-        <span id="pill-name" class="pill-name">Buffy</span>
+        <span id="pill-name" class="pill-name">Buttercup</span>
         <span id="pill-state" class="pill-state">Idle</span>
         <span id="pill-project" class="pill-project" hidden></span>
         <span id="pill-pending" class="pill-badge" role="status" aria-label="No pending requests" hidden>0</span>
@@ -27,7 +28,7 @@
         <span id="bubble-text"></span>
       </div>
 
-      <nav id="toolbar" class="toolbar" aria-label="Buffy controls" data-interactive>
+      <nav id="toolbar" class="toolbar" aria-label="Buttercup controls" data-interactive>
         <button class="tool" type="button" data-action="compose" aria-label="Compose a message for Claude" title="Compose (C)">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg>
         </button>
@@ -35,7 +36,7 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18V9M10 18V5M16 18v-6M22 18H2"/></svg>
           <span id="toolbar-pending" class="tool-badge" aria-hidden="true" hidden>0</span>
         </button>
-        <button class="tool" type="button" data-action="hello" aria-label="Say hi to Buffy" title="Say hi to Buffy">
+        <button class="tool" type="button" data-action="hello" aria-label="Say hi to Buttercup" title="Say hi to Buttercup">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-9a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 4.6-7 9-7 9z"/></svg>
         </button>
         <button class="tool" type="button" data-action="compact" aria-label="Switch to compact mode" title="Compact mode">
@@ -68,7 +69,7 @@
       <section id="cards" class="sheet cards hidden" data-interactive aria-label="Activity and alerts">
         <header class="sheet-head">
           <div>
-            <p class="sheet-eyebrow">Buffy's desk</p>
+            <p class="sheet-eyebrow">Buttercup's desk</p>
             <h2>Activity</h2>
           </div>
           <button class="sheet-close" type="button" data-action="close-cards" aria-label="Close activity" title="Close (Esc)">×</button>
@@ -89,14 +90,9 @@
         <div id="cards-body" class="cards-body" role="tabpanel"></div>
       </section>
 
-      <div id="compact-badge" class="compact-badge" hidden aria-live="polite">
-        <span id="compact-count">0</span>
-      </div>
-
       <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
     </main>
 
-    <script src="character.js"></script>
     <script src="characters/manifest.js"></script>
     <script src="hobbies.js"></script>
     <script src="pose-smoother.js"></script>

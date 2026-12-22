@@ -180,19 +180,10 @@ test('inferred completions never produce completion notifications', () => {
   assert.equal(result.notifications[0].sessionId, 'claude:a');
 });
 
-test('legacy wardrobe and overlay settings migrate into v3 preferences', () => {
-  const prefs = migrateLegacy({
-    wardrobe: {
-      outfit: 'princess',
-      bow: 'lavender',
-      presets: [{ id: 'p1', name: 'Old sleepover', look: { outfit: 'sleepover', bow: 'pink' } }],
-    },
-    overlay: { idleHobbies: false, sleepAfterMs: 60000 },
-  });
-  assert.equal(prefs.version, 3);
-  assert.equal(prefs.characters.buffy.look.outfit, 'dress');
-  assert.equal(prefs.characters.buffy.look.bow, 'lavender');
-  assert.equal(prefs.characters.buffy.looks[0].look.outfit, 'overalls');
+test('the overlay settings of the first versions migrate into current preferences', () => {
+  const prefs = migrateLegacy({ overlay: { idleHobbies: false, sleepAfterMs: 60000 } });
+  assert.equal(prefs.version, 4);
+  assert.deepEqual(prefs.characters, defaultPrefs().characters);
   assert.equal(prefs.personality.idleHobbies, false);
   assert.equal(prefs.personality.sleepAfterMs, 60000);
   assert.equal(prefs.alerts.requests, false);
@@ -202,12 +193,12 @@ test('legacy wardrobe and overlay settings migrate into v3 preferences', () => {
 test('preferences saved under the old character id move to buffy', () => {
   const legacy = defaultPrefs();
   legacy.companion.characterId = 'nimbus';
-  legacy.characters.nimbus = { ...legacy.characters.buffy, favorites: ['builtin-primrose'] };
+  legacy.characters.nimbus = { ...legacy.characters.buffy, favorites: ['builtin-studio-day'] };
   delete legacy.characters.buffy;
 
   const normalized = normalizePrefs(legacy);
   assert.equal(normalized.companion.characterId, 'buffy');
-  assert.deepEqual(normalized.characters.buffy.favorites, ['builtin-primrose']);
+  assert.deepEqual(normalized.characters.buffy.favorites, ['builtin-studio-day']);
   assert.equal(normalized.characters.nimbus, undefined);
 });
 

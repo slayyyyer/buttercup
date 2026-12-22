@@ -1,0 +1,52 @@
+/* What each of her themes colors: the dark of her pill and her panels, the
+   accent on them, and the two ends of their buttons. The page she is on says
+   which theme it is, and so does the preview in settings. */
+:root,
+[data-theme="plum"] {
+  --panel: #372436;
+  --accent: #ee8fba;
+  --button: #f198bd;
+  --button-deep: #dc5f95;
+}
+
+[data-theme="rose"] {
+  --panel: #5c2540;
+  --accent: #ffb1cb;
+  --button: #ffd0df;
+  --button-deep: #ec8fb1;
+}
+
+[data-theme="lavender"] {
+  --panel: #3a2c5a;
+  --accent: #cbb6f2;
+  --button: #dccdf8;
+  --button-deep: #a98fd6;
+}
+
+[data-theme="mint"] {
+  --panel: #1c4338;
+  --accent: #9be0c1;
+  --button: #c3efdb;
+  --button-deep: #74c1a0;
+}
+
+[data-theme="sky"] {
+  --panel: #1c3c59;
+  --accent: #9dd0f5;
+  --button: #c5e4fb;
+  --button-deep: #73b2de;
+}
+
+[data-theme="butter"] {
+  --panel: #503613;
+  --accent: #f3cf7c;
+  --button: #fae6b0;
+  --button-deep: #dfb255;
+}
+
+[data-theme="midnight"] {
+  --panel: #171636;
+  --accent: #a9a1ea;
+  --button: #c6c0f7;
+  --button-deep: #8f86d8;
+}

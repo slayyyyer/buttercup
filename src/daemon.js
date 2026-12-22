@@ -351,7 +351,7 @@ export function createDaemon({ config = readConfig(), env = process.env } = {}) 
   }
 
   /**
-   * The Freebuff signal: edits keep Buffy working, then a quiet window ends
+   * The Freebuff signal: edits keep Buttercup working, then a quiet window ends
    * the turn. It never overrides an unanswered needs-you alert, and it only
    * settles a state that the watcher itself set.
    */

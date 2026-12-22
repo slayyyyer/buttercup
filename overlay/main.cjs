@@ -25,8 +25,7 @@ const HOME = process.env.BUFFY_HOME ? path.resolve(process.env.BUFFY_HOME) : pat
 const WINDOW_FILE = path.join(HOME, 'window.json');
 const CONFIG_FILE = path.join(HOME, 'config.json');
 const ONBOARDING_FILE = path.join(HOME, 'onboarding.json');
-const LEGACY_WARDROBE_FILE = path.join(HOME, 'wardrobe.json');
-const DOCS_URL = 'https://github.com/slayyyyer/buffy#install-and-run';
+const DOCS_URL = 'https://github.com/slayyyyer/buttercup#install-and-run';
 const SETTINGS_WIDTH = 1080;
 const SETTINGS_HEIGHT = 780;
 const EDGE_GAP = 24;
@@ -50,10 +49,7 @@ async function waitForScript(webContents, expression, timeoutMs = 4000) {
   return null;
 }
 
-const ART_READY = "(() => { const C = globalThis.BuffyCharacters; return Boolean(C && C.isReady()); })()";
-// The picker canvas stays blank until its images load, so it only reports a
-// rect once it has been painted.
-const THUMB_RECT = "(() => { const c = document.querySelector('[data-character-thumb=\"buffy\"]'); if (!c || c.width < 2) return null; const r = c.getBoundingClientRect(); return { x: Math.round(r.x), y: Math.round(r.y), width: Math.round(r.width), height: Math.round(r.height) }; })()";
+const ART_READY = "(() => { const C = globalThis.BuffyCharacters; return Boolean(C && C.isSettled()); })()";
 
 function readJson(file, fallback) {
   try {
@@ -93,8 +89,8 @@ const shotExit = process.argv.includes('--shot-exit');
 // the same size on every display.
 const shotFixture = process.argv.includes('--shot-fixture');
 if (shotFixture) app.commandLine.appendSwitch('force-device-scale-factor', '1');
-const settingsShotPath = argValue('--settings-shot') || argValue('--wardrobe-shot');
-const settingsShotExit = process.argv.includes('--settings-shot-exit') || process.argv.includes('--wardrobe-shot-exit');
+const settingsShotPath = argValue('--settings-shot');
+const settingsShotExit = process.argv.includes('--settings-shot-exit');
 const dev = process.argv.includes('--dev');
 const smokeTest = process.argv.includes('--smoke-test');
 const forceOnboarding = process.argv.includes('--onboarding');
@@ -167,18 +163,19 @@ async function loadSupportModules() {
     sourceModule('install.js'),
     sourceModule('config.js'),
   ]);
-  const legacyWardrobe = readJson(LEGACY_WARDROBE_FILE, null);
-  prefs = prefsApi.loadPrefs({
-    env: process.env,
-    legacyWardrobe,
-    legacyOverlay: CONFIG.overlay,
-  });
-  for (const character of LOOKS.CHARACTERS) {
-    if (!prefs.characters[character.id]) {
-      prefs.characters[character.id] = prefsApi.defaultCharacterPrefs(character.defaultLook);
-    }
-  }
+  prefs = fitToCatalog(prefsApi.loadPrefs({ env: process.env, legacyOverlay: CONFIG.overlay }));
   prefsApi.savePrefs(prefs);
+}
+
+// What is stored can name a companion, an outfit or a theme that is gone: she
+// is Buttercup then, in what she wears by default.
+function fitToCatalog(next) {
+  next.companion.characterId = LOOKS.getCharacter(next.companion.characterId).id;
+  for (const { id, defaultLook } of LOOKS.CHARACTERS) {
+    const stored = next.characters[id] || prefsApi.defaultCharacterPrefs(defaultLook);
+    next.characters[id] = { ...stored, look: LOOKS.normalizeLook(stored.look, id) };
+  }
+  return next;
 }
 
 function ensureCharacterPrefs(characterId) {
@@ -189,12 +186,7 @@ function ensureCharacterPrefs(characterId) {
 }
 
 function normalizeAndSavePrefs(next) {
-  prefs = prefsApi.normalizePrefs(next, { now: Date.now() });
-  for (const character of LOOKS.CHARACTERS) {
-    if (!prefs.characters[character.id]) {
-      prefs.characters[character.id] = prefsApi.defaultCharacterPrefs(character.defaultLook);
-    }
-  }
+  prefs = fitToCatalog(prefsApi.normalizePrefs(next, { now: Date.now() }));
   prefsApi.savePrefs(prefs);
   broadcastPrefs();
   refreshTrayMenu();
@@ -368,7 +360,7 @@ function applyDailyRotation() {
     recording: false,
     settingsOpen: Boolean(settingsWindow && !settingsWindow.isDestroyed()),
     cardsOpen: mode === 'cards',
-    isAvailable: () => true,
+    isAvailable: (look) => LOOKS.isLookAvailable(look, characterId),
   });
   if (!plan.rotate) return;
   const character = ensureCharacterPrefs(characterId);
@@ -726,7 +718,7 @@ function createWindow() {
     alwaysOnTop: true,
     hasShadow: false,
     show: false,
-    title: 'Buffy',
+    title: 'Buttercup',
     webPreferences: {
       preload: path.join(__dirname, 'preload.cjs'),
       contextIsolation: true,
@@ -811,19 +803,11 @@ function createWindow() {
     win.webContents.once('did-finish-load', () => {
       setTimeout(async () => {
         try {
-          if (shotMode === 'settings' || shotMode === 'settings-thumb') {
+          if (shotMode === 'settings') {
             await openSettings();
             // Wait past the connection toast so screenshots stay clean.
-            await sleep(shotMode === 'settings' ? 5200 : 1400);
-            const targetWindow = settingsWindow;
-            let rect;
-            if (shotMode === 'settings-thumb') {
-              // Crop to one picker canvas: the rest of the page is text, which
-              // shifts with fonts, while the thumbnail is pure character art.
-              rect = await waitForScript(targetWindow.webContents, THUMB_RECT, 5000);
-              if (!rect) throw new Error('the companion thumbnail is not in the settings window');
-            }
-            const image = await targetWindow.webContents.capturePage(rect);
+            await sleep(5200);
+            const image = await settingsWindow.webContents.capturePage();
             const target = path.resolve(shotPath);
             fs.mkdirSync(path.dirname(target), { recursive: true });
             fs.writeFileSync(target, image.toPNG());
@@ -901,7 +885,7 @@ function showOnboarding({ force = false } = {}) {
     minimizable: true,
     maximizable: false,
     show: false,
-    title: 'Welcome to Buffy',
+    title: 'Welcome to Buttercup',
     backgroundColor: '#fff8f4',
     autoHideMenuBar: true,
     webPreferences: {
@@ -938,7 +922,7 @@ async function openSettings(section = 'companion') {
     minHeight: 640,
     center: true,
     show: false,
-    title: 'Buffy settings',
+    title: 'Buttercup settings',
     backgroundColor: '#fbf4ee',
     autoHideMenuBar: true,
     webPreferences: {
@@ -997,7 +981,7 @@ function setLoginItem(enabled) {
         [
           '[Desktop Entry]',
           'Type=Application',
-          'Name=Buffy',
+          'Name=Buttercup',
           'Comment=A tiny companion for your coding agents',
           `Exec="${escaped}"`,
           'Terminal=false',
@@ -1015,7 +999,7 @@ function setLoginItem(enabled) {
 }
 
 function showUpdateMessage(options) {
-  return dialog.showMessageBox({ type: 'info', title: 'Buffy updates', ...options });
+  return dialog.showMessageBox({ type: 'info', title: 'Buttercup updates', ...options });
 }
 
 // Remember a declined version so the prompt does not return on every launch.
@@ -1070,7 +1054,7 @@ function initUpdater() {
   autoUpdater.on('update-not-available', () => {
     if (!manualUpdateCheck) return;
     manualUpdateCheck = false;
-    showUpdateMessage({ message: 'Buffy is up to date.', detail: `You are running ${app.getVersion()}.` });
+    showUpdateMessage({ message: 'Buttercup is up to date.', detail: `You are running ${app.getVersion()}.` });
   });
   autoUpdater.on('error', (error) => {
     const manual = manualUpdateCheck;
@@ -1093,9 +1077,9 @@ async function promptInstall() {
   updatePromptOpen = true;
   const result = await dialog.showMessageBox({
     type: 'info',
-    title: 'Buffy update ready',
-    message: `Buffy ${updateReady.version} is ready to install.`,
-    detail: `Restart Buffy to finish the update. Your companion, looks, and preferences stay put. You are running ${app.getVersion()}.`,
+    title: 'Buttercup update ready',
+    message: `Buttercup ${updateReady.version} is ready to install.`,
+    detail: `Restart Buttercup to finish the update. Your companion, looks, and preferences stay put. You are running ${app.getVersion()}.`,
     buttons: ['Restart and install', 'Later'],
     defaultId: 0,
     cancelId: 1,
@@ -1120,7 +1104,7 @@ async function checkForUpdates(manual = false) {
     if (manual) {
       await showUpdateMessage({
         message: 'Updates are available in installed builds.',
-        detail: 'Run Buffy from an installed release to receive updates.',
+        detail: 'Run Buttercup from an installed release to receive updates.',
       });
     }
     return { ok: false, error: 'Updates are available in installed builds.' };
@@ -1129,7 +1113,7 @@ async function checkForUpdates(manual = false) {
     if (manual) {
       await showUpdateMessage({
         message: 'Updates are available in the AppImage build.',
-        detail: 'Download the latest AppImage from the Buffy releases page.',
+        detail: 'Download the latest AppImage from the Buttercup releases page.',
       });
     }
     return { ok: false, error: 'Use the latest AppImage.' };
@@ -1193,7 +1177,7 @@ async function connectionStatus(agent = 'claude') {
       agent,
       name: meta.name,
       state: 'disabled',
-      detail: 'Claude Code has disableAllHooks enabled, so Buffy hooks will not run. Enable hooks in Claude Code first.',
+      detail: 'Claude Code has disableAllHooks enabled, so Buttercup hooks will not run. Enable hooks in Claude Code first.',
       settingsPath,
       launcher,
       lastHookAt: null,
@@ -1223,7 +1207,7 @@ async function connectionStatus(agent = 'claude') {
       agent,
       name: meta.name,
       state: 'not-installed',
-      detail: `Connect ${meta.name} so Buffy can follow its sessions.`,
+      detail: `Connect ${meta.name} so Buttercup can follow its sessions.`,
       settingsPath,
       launcher,
       lastHookAt,
@@ -1245,7 +1229,7 @@ async function connectionStatus(agent = 'claude') {
       agent,
       name: meta.name,
       state: 'installed',
-      detail: `Hooks are installed. No ${meta.name} event has reached Buffy yet; start a ${meta.name} session.`,
+      detail: `Hooks are installed. No ${meta.name} event has reached Buttercup yet; start a ${meta.name} session.`,
       settingsPath,
       launcher,
       lastHookAt,
@@ -1256,7 +1240,7 @@ async function connectionStatus(agent = 'claude') {
       agent,
       name: meta.name,
       state: 'installed',
-      detail: `A ${meta.name} hook ran, but the daemon never received the event. Repair the connection, or check that Buffy's daemon is running.`,
+      detail: `A ${meta.name} hook ran, but the daemon never received the event. Repair the connection, or check that Buttercup's daemon is running.`,
       settingsPath,
       launcher,
       lastHookAt,
@@ -1271,7 +1255,7 @@ async function connectionStatus(agent = 'claude') {
     state: ageMinutes <= 30 ? 'connected' : 'installed',
     detail:
       ageMinutes <= 30
-        ? `${meta.name} reached Buffy ${ageMinutes <= 0 ? 'just now' : `${ageMinutes}m ago`}.`
+        ? `${meta.name} reached Buttercup ${ageMinutes <= 0 ? 'just now' : `${ageMinutes}m ago`}.`
         : `Hooks are installed but no recent event was seen. Start ${meta.name} to test them.`,
     settingsPath,
     launcher,
@@ -1330,12 +1314,6 @@ async function settingsAction(type, payload = {}) {
         const marked = rotationApi.markManualLook(character, Date.now());
         return saveCharacter({ ...marked, look });
       }
-      case 'clothing': {
-        return saveCharacter({
-          ...character,
-          clothing: { ...character.clothing, ...(payload.clothing || {}) },
-        });
-      }
       case 'random': {
         const look = LOOKS.randomLook(characterId, character);
         return saveCharacter({ ...rotationApi.markManualLook(character, Date.now()), look });
@@ -1370,12 +1348,6 @@ async function settingsAction(type, payload = {}) {
       }
       case 'rotation': {
         return saveCharacter(rotationApi.setRotationEnabled(character, payload.enabled === true, Date.now()));
-      }
-      case 'character': {
-        const next = LOOKS.getCharacter(payload.characterId || prefs.companion.characterId);
-        prefs.companion.characterId = next.id;
-        ensureCharacterPrefs(next.id);
-        return applyPreferencesFromSettings({ prefs });
       }
       case 'companion': {
         if (typeof payload.name === 'string') prefs.companion.name = payload.name;
@@ -1537,7 +1509,7 @@ function menuTemplate(fromTray = false) {
   const items = [];
   if (fromTray) {
     items.push({
-      label: win && !win.isDestroyed() && win.isVisible() ? 'Hide Buffy' : 'Show Buffy',
+      label: win && !win.isDestroyed() && win.isVisible() ? 'Hide Buttercup' : 'Show Buttercup',
       click: toggleWindow,
     });
   }
@@ -1593,7 +1565,7 @@ function menuTemplate(fromTray = false) {
     },
     { type: 'separator' },
     { label: 'Setup guide…', click: () => showOnboarding({ force: true }) },
-    { label: 'Open Buffy folder', click: () => shell.openPath(HOME) },
+    { label: 'Open Buttercup folder', click: () => shell.openPath(HOME) },
   );
   if (app.isPackaged) {
     items.push({
@@ -1636,7 +1608,7 @@ function menuTemplate(fromTray = false) {
         }, 10 * 60 * 1000);
       },
     },
-    { label: 'Quit Buffy', click: () => app.quit() },
+    { label: 'Quit Buttercup', click: () => app.quit() },
   );
   return items;
 }
@@ -1656,7 +1628,7 @@ function createTray() {
     }
     image = image.resize({ width: process.platform === 'darwin' ? 18 : 16, height: process.platform === 'darwin' ? 18 : 16 });
     tray = new Tray(image);
-    tray.setToolTip('Buffy');
+    tray.setToolTip('Buttercup');
     tray.on('click', toggleWindow);
     refreshTrayMenu();
   } catch (error) {
@@ -1691,7 +1663,7 @@ async function runSmokeTest() {
       sleep(10_000),
     ]);
     const page = await win.webContents.executeJavaScript(
-      "({ stage: Boolean(document.querySelector('#stage')), pill: Boolean(document.querySelector('#pill')), composer: Boolean(document.querySelector('#composer')), cards: Boolean(document.querySelector('#cards')), api: Boolean(window.buffy), character: Boolean(window.BuffyCharacters), legacy: Boolean(window.BuffyCharacter), ready: document.readyState })",
+      "({ stage: Boolean(document.querySelector('#stage')), pill: Boolean(document.querySelector('#pill')), composer: Boolean(document.querySelector('#composer')), cards: Boolean(document.querySelector('#cards')), api: Boolean(window.buffy), character: Boolean(window.BuffyCharacters), ready: document.readyState })",
     );
     if (!page.stage || !page.pill || !page.composer || !page.cards || !page.api || !page.character || page.ready !== 'complete') {
       throw new Error(`renderer check failed: ${JSON.stringify(page)}`);
@@ -1756,7 +1728,7 @@ function daemonControlToken() {
 }
 
 // Permission decisions are opt-in and scoped to the live Claude request id.
-// The token keeps a browser origin from using Buffy's loopback port to answer.
+// The token keeps a browser origin from using Buttercup's loopback port to answer.
 ipcMain.handle('permission:decide', async (_event, payload) => {
   if (prefs?.permissions?.claudeDecisions !== true) {
     return { ok: false, error: 'Permission decisions are turned off in Settings.' };
@@ -1766,7 +1738,7 @@ ipcMain.handle('permission:decide', async (_event, payload) => {
   if (!id || !behavior) return { ok: false, error: 'A permission request id and allow/deny choice are required.' };
   const token = daemonControlToken();
   if (!token) {
-    return { ok: false, error: 'Restart Buffy’s local daemon before answering permission requests.' };
+    return { ok: false, error: 'Restart Buttercup’s local daemon before answering permission requests.' };
   }
   try {
     const result = await postJson('/permission/decision', { id, behavior }, 2500, {
@@ -1777,7 +1749,7 @@ ipcMain.handle('permission:decide', async (_event, payload) => {
     }
     return { ok: true, behavior: result.decision?.behavior || behavior, state: result.state };
   } catch (error) {
-    return { ok: false, error: error.message || 'Buffy’s local daemon did not answer.' };
+    return { ok: false, error: error.message || 'Buttercup’s local daemon did not answer.' };
   }
 });
 
@@ -2006,7 +1978,7 @@ if (!gotLock) {
       await loadSupportModules();
     } catch (error) {
       console.error(`buffy preferences: ${error.message}`);
-      dialog.showErrorBox('Buffy could not start', error.message);
+      dialog.showErrorBox('Buttercup could not start', error.message);
       app.exit(1);
       return;
     }

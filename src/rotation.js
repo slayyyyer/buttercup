@@ -89,10 +89,7 @@ export function planRotation({
   if (!looks.length) return { ...base, reason: 'no-looks' };
 
   const previous = character.look || {};
-  const previousId = looks.findIndex((entry) => {
-    const look = entry.look || {};
-    return ['outfit', 'bow', 'hat', 'glasses', 'wand'].every((key) => look[key] === previous[key]);
-  });
+  const previousId = looks.findIndex(({ look }) => look.outfit === previous.outfit && look.theme === previous.theme);
   const next = looks[(previousId + 1 + looks.length) % looks.length];
   return {
     rotate: true,
@@ -113,23 +110,4 @@ export function rotationAfterApply(characterPrefs, plan, now = Date.now()) {
       lastRotatedDay: localDay(now),
     },
   };
-}
-
-/** Favorites bias a surprise pick without excluding the rest of the catalog. */
-export function pickSurprise(catalog, characterId, characterPrefs, random = Math.random, isAvailable) {
-  const outfits = (catalog?.slots?.find((slot) => slot.id === 'outfit')?.items || []).filter(
-    (item) => (catalog?.characters?.find((character) => character.id === characterId)?.outfits || ['none']).includes(item.id),
-  );
-  const available = outfits.filter((item) => (typeof isAvailable === 'function' ? isAvailable({ outfit: item.id }) : true));
-  if (!available.length) return null;
-  const favorites = new Set(characterPrefs?.favorites || []);
-  const favoriteLooks = (catalog?.builtinPresets || []).filter(
-    (preset) => favorites.has(preset.id) && (!preset.characterId || preset.characterId === characterId),
-  );
-  if (favoriteLooks.length && random() < 0.45) {
-    const pick = favoriteLooks[Math.floor(random() * favoriteLooks.length)];
-    if (!isAvailable || isAvailable(pick.look)) return { ...pick.look, name: pick.name, id: pick.id };
-  }
-  const outfit = available[Math.floor(random() * available.length)];
-  return { outfit: outfit.id };
 }

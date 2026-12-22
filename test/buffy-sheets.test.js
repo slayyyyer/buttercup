@@ -9,41 +9,33 @@ import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 import electronPath from 'electron';
 
-import { loadClassic } from './helpers/classic.js';
-import { CROWN } from '../scripts/buffy-art/lib/geometry.mjs';
-import { SHEET_NAMES, sheetCells } from '../scripts/buffy-art/sheets.mjs';
+import { buffy, manifest } from './helpers/characters.js';
+import { SHEET_NAMES, iconCell, sheetCells } from '../scripts/buffy-art/sheets.mjs';
 
-const require = createRequire(import.meta.url);
-const catalog = require('../overlay/catalog.cjs');
+const catalog = createRequire(import.meta.url)('../overlay/catalog.cjs');
 const RUNNER = fileURLToPath(new URL('../scripts/buffy-art/sheet.cjs', import.meta.url));
 
-const { BUFFY_MANIFEST: manifest } = loadClassic(new URL('../overlay/characters/manifest.js', import.meta.url));
-const buffy = manifest.characters.find((c) => c.id === 'buffy');
+const OUTFITS = Object.keys(buffy.wardrobe);
+const cellsOf = (name, options) => sheetCells(name, { manifest, ...options });
+const labels = (cells) => cells.map(({ label }) => label);
 
-test('the poses sheet shows every Buffy pose', () => {
-  assert.deepEqual(
-    sheetCells('poses', { manifest }).map((c) => c.label).sort(),
-    [...buffy.supportedPoses].sort(),
-  );
+test('the poses sheet shows every pose in every outfit', () => {
+  const cells = cellsOf('poses');
+  assert.deepEqual(labels(cells), OUTFITS.flatMap((outfit) => buffy.supportedPoses.map((pose) => `${outfit} ${pose}`)));
+  for (const { label, options } of cells) assert.equal(label, `${options.look.outfit} ${options.poseOverride}`);
 });
 
-test('the outfits sheet shows every outfit', () => {
-  assert.deepEqual(sheetCells('outfits', { manifest }).map((c) => c.label), [...buffy.outfits]);
-});
-
-test('the outfits sheet can dress every outfit over one pose', () => {
+test('the outfits sheet shows every outfit, over one pose when asked', () => {
+  for (const { options } of cellsOf('outfits')) assert.deepEqual([options.state, options.poseOverride], ['idle', undefined]);
   // As the poses sheet draws waiting: working on an edit.
-  const cells = sheetCells('outfits', { manifest, pose: 'waiting' });
-  assert.deepEqual(cells.map((c) => c.label), [...buffy.outfits]);
-  for (const { label, options } of cells) {
-    assert.equal(options.look.outfit, label);
-    assert.deepEqual([options.state, options.category, options.poseOverride], ['working', 'editing', 'waiting'], label);
+  const waiting = cellsOf('outfits', { pose: 'waiting' });
+  assert.deepEqual(labels(waiting), OUTFITS);
+  for (const { label, options } of waiting) {
+    assert.deepEqual([options.look.outfit, options.state, options.category, options.poseOverride], [label, 'working', 'editing', 'waiting']);
   }
-  const [tea] = sheetCells('outfits', { manifest, pose: 'tea' });
-  assert.deepEqual([tea.options.state, tea.options.hobby, tea.options.poseOverride], ['idle', { id: 'tea' }, 'tea']);
-  // With no pose she stands idle.
-  for (const { options } of sheetCells('outfits', { manifest })) assert.deepEqual([options.state, options.poseOverride], ['idle', undefined]);
-  assert.throws(() => sheetCells('outfits', { manifest, pose: 'cartwheel' }), /cartwheel/);
+  const [{ options: tea }] = cellsOf('outfits', { pose: 'tea' });
+  assert.deepEqual([tea.state, tea.hobby, tea.poseOverride], ['idle', { id: 'tea' }, 'tea']);
+  assert.throws(() => cellsOf('outfits', { pose: 'cartwheel' }), /cartwheel/);
 });
 
 test('the sheet runner stops with a message when --pose has no pose after it', async (t) => {
@@ -69,69 +61,49 @@ test('the sheet runner stops with a message when --pose has no pose after it', a
   }
 });
 
-test('the accessories sheet shows every accessory', () => {
-  const expected = [];
-  for (const [slot, values] of Object.entries(buffy.accessories)) {
-    for (const value of values) if (value !== 'none') expected.push(`${slot}:${value}`);
-  }
-  assert.deepEqual(sheetCells('accessories', { manifest }).map((c) => c.label).sort(), expected.sort());
-});
-
-test('every sheet dresses Buffy in a look she can wear', () => {
+test('every sheet dresses her in a look she can wear, and shows every outfit where outfits differ', () => {
   for (const name of SHEET_NAMES) {
-    for (const cell of sheetCells(name, { manifest })) {
-      if (!cell.fallback) {
-        assert.equal(catalog.isLookAvailable(cell.options.look, 'buffy'), true, `${name}/${cell.label}`);
-      }
-    }
+    const cells = cellsOf(name, { expressions: { calm: {} } });
+    assert.ok(cells.length > 0, name);
+    for (const { label, options } of cells) assert.equal(catalog.isLookAvailable(options.look, 'buffy'), true, `${name}/${label}`);
+    const worn = new Set(cells.map(({ options }) => options.look.outfit));
+    assert.equal(worn.size, name === 'faces' ? 1 : OUTFITS.length, name);
   }
 });
 
-test('the faces sheet draws one cell per expression, and none when there are none', () => {
-  assert.deepEqual(sheetCells('faces', { manifest }), []);
-  const expressions = {
-    calm: { state: 'idle', pose: 'idle', blink: false, gaze: { x: 0, y: 0 } },
-    blinking: { state: 'idle', blink: true, gaze: { x: 1, y: 0 } },
-  };
-  const cells = sheetCells('faces', { manifest, expressions });
-  assert.deepEqual(cells.map((c) => c.label), ['calm', 'blinking']);
-  const blink = cells[1].options;
-  assert.equal(blink.reducedMotion, false);
-  assert.ok(blink.now % 4300 < 115);
-  assert.ok(blink.cursor.x > cells[1].width / 2);
-  assert.equal(cells[0].options.poseOverride, 'idle');
+test('the faces sheet draws one cell per expression, as her frames would ask for it', () => {
+  const cells = cellsOf('faces', {
+    expressions: {
+      calm: { state: 'idle', pose: 'idle', blink: false, gaze: { x: 0, y: 0 } },
+      blinking: { state: 'idle', blink: true, gaze: { x: 1, y: 0 } },
+    },
+  });
+  assert.deepEqual(labels(cells), ['calm', 'blinking']);
+  const [calm, blinking] = cells.map(({ options }) => options);
+  assert.equal(calm.poseOverride, 'idle');
+  // She blinks for the first moment of every 4.3 s, unless motion is reduced.
+  assert.equal(blinking.reducedMotion, false);
+  assert.ok(blinking.now % 4300 < 115);
+  assert.ok(blinking.cursor.x > buffy.face.x * (blinking.width / buffy.size.width), 'a cursor to the right of her face');
 });
 
-test('the faces and icon sheets frame a square on her head', () => {
-  // The head box, like the face box, is a centre and a size.
-  const head = buffy.headBox;
-  for (const name of ['faces']) {
-    const [{ options }] = sheetCells(name, { manifest, expressions: { calm: { state: 'idle' } } });
-    const { crop } = options;
-    assert.equal(crop.width, crop.height, name);
-    assert.deepEqual([crop.x + crop.width / 2, crop.y + crop.height / 2], [head.x, head.y], name);
-    assert.ok(crop.width >= head.width && crop.height >= head.height, name);
+test('the faces sheet and her icon are close-ups with her whole head in a square', () => {
+  const { x, y, width, height } = buffy.headBox;
+  const [face] = cellsOf('faces', { expressions: { calm: {} } });
+  const icon = iconCell(manifest);
+  assert.equal(icon.width, 512);
+  for (const cell of [face, icon]) {
+    assert.equal(cell.width, cell.height, cell.label);
+    // The cell shows this square of her drawings.
+    const scale = cell.options.width / buffy.size.width;
+    const [left, top, side] = [cell.view.x / scale, cell.view.y / scale, cell.width / scale];
+    assert.ok(left <= x - width / 2 && left + side >= x + width / 2, cell.label);
+    assert.ok(top <= y - height / 2 && top + side >= y + height / 2, cell.label);
+    assert.ok(Math.abs(left + side / 2 - x) < 1e-9, `${cell.label} has her in the middle`);
   }
 });
 
-test('the icon sheet frames her head with both headphone cups whole, a margin, and her tiara', () => {
-  const [{ options }] = sheetCells('icon', { manifest });
-  const { crop } = options;
-  assert.equal(crop.width, crop.height);
-  assert.equal(crop.x + crop.width / 2, buffy.headBox.x);
-  // The cups span x 19.4 to 492.6; the head box trims them, so the icon has its own crop.
-  assert.ok(crop.x <= 19.4 - 16 && crop.x + crop.width >= 492.6 + 16, 'both cups, with a margin');
-  assert.ok(crop.y <= CROWN.y - 40, 'her tiara');
-  assert.ok(crop.y >= 0 && crop.y + crop.height <= 640, 'inside the canvas');
-});
-
-test('the fallback sheet uses the fallback renderer, and the sizes and icon sheets have their frames', () => {
-  assert.ok(sheetCells('fallback', { manifest }).every((c) => c.fallback === true));
-  assert.deepEqual(
-    sheetCells('sizes', { manifest }).map((c) => [c.width, c.height]),
-    [[234, 300], [150, 64], [300, 300], [380, 650], [665, 1138]],
-  );
-  const icon = sheetCells('icon', { manifest });
-  assert.equal(icon.length, 1);
-  assert.deepEqual([icon[0].width, icon[0].height], [512, 512]);
+test('the sizes sheet draws her at the sizes of the compact, the normal and the largest window', () => {
+  const sizes = cellsOf('sizes').map(({ width, height, options }) => `${options.look.outfit} ${width}x${height}${options.compact ? ' compact' : ''}`);
+  assert.deepEqual(sizes, OUTFITS.flatMap((outfit) => [`${outfit} 234x300 compact`, `${outfit} 380x650`, `${outfit} 665x1138`]));
 });

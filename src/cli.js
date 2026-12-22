@@ -9,6 +9,7 @@ import { applyIdleDecay, levelFromXp, loadState } from './state.js';
 import * as client from './client.js';
 import { generateHatch } from './hatch.js';
 import { runAgentHook } from './hook.js';
+import { loadPrefs } from './prefs.js';
 import {
   CLAUDE_HOOKS,
   CURSOR_HOOKS,
@@ -35,7 +36,7 @@ Usage:
       --source claude|gemini|cursor|…  who sent it (shown in the bubble)
       --session <id>               stable identity for concurrent agents
       --cwd <dir>                  project folder the activity card can open
-  buffy hello                      say hi to buffy
+  buffy hello                      say hi to Buttercup
   buffy celebrate [message]        celebrate a verified test or build pass
   buffy dismiss <session>          clear one concurrent agent session
   buffy status [--json]            state, mood, XP, daemon health
@@ -114,11 +115,13 @@ function offlineSnapshot() {
   };
 }
 
+// She goes by the name in her settings, whatever her stored state calls her.
+const named = (snapshot) => ({ ...snapshot, companion: { ...snapshot.companion, name: loadPrefs().companion.name } });
+
 function printStatus(snapshot, config) {
-  const companion = snapshot.companion;
-  const sprite = companion?.sprite;
+  const { name, sprite } = snapshot.companion;
   const custom = sprite?.type === 'image' || sprite?.type === 'sheet';
-  print(`${companion?.name ?? 'buffy'} · ${custom ? 'custom sprite' : 'placeholder blob'} · Lv ${snapshot.level} · ${snapshot.xp} xp`);
+  print(`${name} · ${custom ? 'custom sprite' : 'the little painter'} · Lv ${snapshot.level} · ${snapshot.xp} xp`);
   const source = snapshot.current?.source;
   const since = snapshot.current?.since ? `, ${ago(Date.now() - snapshot.current.since)} ago` : '';
   print(`state   ${snapshot.current?.state ?? 'idle'}${source ? ` (${source}${since})` : ''}`);
@@ -149,7 +152,7 @@ async function statusCommand(flags, config) {
     /* genuinely offline; fall back to the persisted companion */
   }
   if (!snapshot) snapshot = offlineSnapshot();
-  const payload = { ...snapshot, daemonPort: config.port };
+  const payload = { ...named(snapshot), daemonPort: config.port };
   if (flags.json) {
     print(JSON.stringify(payload, null, 2));
     return 0;
@@ -196,7 +199,7 @@ async function eventCommand(rest, flags, config) {
 async function helloCommand(config) {
   try {
     await client.ensureDaemon({ port: config.port });
-    const snapshot = await client.sendHello(config.port);
+    const snapshot = named(await client.sendHello(config.port));
     print(`${snapshot.companion.name} seems pleased. (mood ${snapshot.mood}/100 · ${snapshot.xp} xp)`);
     return 0;
   } catch (error) {
@@ -209,7 +212,7 @@ async function celebrateCommand(rest, config) {
   const message = rest.join(' ').trim();
   try {
     await client.ensureDaemon({ port: config.port });
-    const snapshot = await client.sendCelebration(config.port, message);
+    const snapshot = named(await client.sendCelebration(config.port, message));
     print(`${snapshot.companion.name} celebrates${message ? `: ${message}` : '.'} (mood ${snapshot.mood}/100 · ${snapshot.xp} xp)`);
     return 0;
   } catch (error) {

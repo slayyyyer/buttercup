@@ -16,7 +16,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-const REPO = 'slayyyyer/buffy';
+const REPO = 'slayyyyer/buttercup';
 
 export function inspectCask(text, name = 'Casks/buffy.rb') {
   const problems = [];

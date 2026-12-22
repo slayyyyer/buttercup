@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 
 import { readConfig } from '../src/config.js';
 import { startDaemon } from '../src/daemon.js';
+import { defaultPrefs } from '../src/prefs.js';
 import { createState, saveState } from '../src/state.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -83,6 +84,25 @@ test('buffy celebrate records an explicit pass', async () => {
   assert.equal(snapshot.celebration.message, 'tests passed');
 });
 
+test('the command line calls her by the name in her settings', async () => {
+  const says = async (...args) => (await run(args)).stdout;
+  assert.match(await says('status'), /^Buttercup · the little painter · /);
+
+  const prefs = defaultPrefs();
+  prefs.companion.name = 'Rosie';
+  const file = path.join(home, 'preferences.json');
+  fs.writeFileSync(file, JSON.stringify(prefs));
+  try {
+    const [status, json, hello, celebrate] = await Promise.all([says('status'), says('status', '--json'), says('hello'), says('celebrate', 'tests passed')]);
+    assert.match(status, /^Rosie · the little painter · /);
+    assert.equal(JSON.parse(json).companion.name, 'Rosie');
+    assert.match(hello, /^Rosie seems pleased/);
+    assert.match(celebrate, /^Rosie celebrates: tests passed/);
+  } finally {
+    fs.rmSync(file);
+  }
+});
+
 test('unknown states exit with code 2', async () => {
   const bad = await run(['event', 'dancing']);
   assert.equal(bad.status, 2);
@@ -94,7 +114,7 @@ test('status falls back to persisted state when the daemon is down', async () =>
   const offlineEnv = { ...process.env, BUFFY_HOME: offlineHome };
   delete offlineEnv.BUFFY_PORT;
 
-  saveState(createState({ name: 'Offline Momo' }), offlineEnv);
+  saveState({ ...createState(), xp: 120 }, offlineEnv);
   fs.writeFileSync(path.join(offlineHome, 'config.json'), `${JSON.stringify({ port: 1 }, null, 2)}\n`);
 
   const result = await run(['status', '--json'], offlineEnv);
@@ -102,7 +122,8 @@ test('status falls back to persisted state when the daemon is down', async () =>
 
   const snapshot = JSON.parse(result.stdout);
   assert.equal(snapshot.online, false);
-  assert.equal(snapshot.companion.name, 'Offline Momo');
+  assert.equal(snapshot.xp, 120);
+  assert.equal(snapshot.companion.name, 'Buttercup');
   fs.rmSync(offlineHome, { recursive: true, force: true });
 });
 

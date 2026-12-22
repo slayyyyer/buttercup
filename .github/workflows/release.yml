@@ -157,6 +157,6 @@ jobs:
           if gh release view "$tag" >/dev/null 2>&1; then
             echo "Adding assets to existing release $tag"
           else
-            gh release create "$tag" --title "Buffy $tag" --generate-notes
+            gh release create "$tag" --title "Buttercup $tag" --generate-notes
           fi
           gh release upload "$tag" release-assets/* --clobber

@@ -21,9 +21,10 @@ export function randomSeed() {
   return Math.floor(Math.random() * 2 ** 31);
 }
 
-export function createState({ name = 'Momo', seed = randomSeed(), now = Date.now() } = {}) {
+// Nothing shows this name: she goes by the one in her settings (prefs.js).
+export function createState({ name = 'Buttercup', seed = randomSeed(), now = Date.now() } = {}) {
   const iso = new Date(now).toISOString();
-  const safeName = String(name).replace(/[\r\n\t]+/g, ' ').trim().slice(0, 32) || 'Momo';
+  const safeName = String(name).replace(/[\r\n\t]+/g, ' ').trim().slice(0, 32) || 'Buttercup';
   return {
     version: STATE_VERSION,
     companion: {
