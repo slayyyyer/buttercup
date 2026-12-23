@@ -1,0 +1,54 @@
+name: AppImage connections
+
+# An AppImage is in another place at every start. The tests cover her launchers
+# one piece at a time. This one connects the agents to a real AppImage, then
+# closes, updates and crashes it, and looks at what the hooks do.
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "build/**"
+      - "electron-builder.yml"
+      - "overlay/main.cjs"
+      - "scripts/check-appimage.js"
+      - "src/client.js"
+      - "src/connect-test.js"
+      - "src/hook.js"
+      - "src/install.js"
+      - "test/helpers/agents.js"
+      - ".github/workflows/appimage-connections.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: appimage-connections-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  linux:
+    name: Restart the AppImage
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install xvfb and FUSE 2
+        run: sudo apt-get update && sudo apt-get install -y xvfb libfuse2t64
+
+      - name: Build the AppImage
+        run: npm run dist:linux
+
+      - name: Check that agents find it again
+        run: xvfb-run --auto-servernum node scripts/check-appimage.js

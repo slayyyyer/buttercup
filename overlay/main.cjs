@@ -1282,12 +1282,13 @@ async function connectionStatus(agent = 'claude') {
       lastHookAt,
     };
   }
-  if (!fs.existsSync(launcher) && app.isPackaged) {
+  const missing = !fs.existsSync(launcher);
+  if (app.isPackaged && (missing || (process.platform === 'linux' && !installApi.startsThisCopy(agent, process.env)))) {
     return {
       agent,
       name: meta.name,
       state: 'repair',
-      detail: 'Hooks are installed, but the stable launcher is missing. Repair the connection.',
+      detail: `Hooks are installed, but the stable launcher ${missing ? 'is missing' : 'does not start this copy of Buttercup'}. Repair the connection.`,
       settingsPath,
       launcher,
       lastHookAt,
@@ -2064,6 +2065,8 @@ if (!gotLock) {
       await runSmokeTest();
       return;
     }
+    // An AppImage is somewhere else at every start, and the launchers have to know.
+    if (process.platform === 'linux' && app.isPackaged) installApi.refreshLaunchers({ env: process.env });
     createTray();
     initUpdater();
     takeOverFormerCopy().catch((error) => console.error(`buttercup: ${error.message}`));
