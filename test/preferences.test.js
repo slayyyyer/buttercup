@@ -36,6 +36,19 @@ test('capture exclusion defaults on and only an explicit false turns it off', ()
   assert.equal(normalizePrefs({ privacy: { hideFromCapture: false } }).privacy.hideFromCapture, false);
 });
 
+test('she floats over other windows unless you switch that off', () => {
+  assert.equal(defaultPrefs().desktop.floating, true);
+  // A settings file from before the switch has nothing about it.
+  const { desktop, ...before } = defaultPrefs();
+  assert.equal(normalizePrefs(before).desktop.floating, true);
+  assert.equal(normalizePrefs({ ...before, desktop: 'nope' }).desktop.floating, true);
+  assert.equal(normalizePrefs({ ...before, desktop: { floating: 'nope' } }).desktop.floating, true);
+
+  const off = normalizePrefs({ ...before, desktop: { floating: false } });
+  assert.equal(off.desktop.floating, false);
+  assert.equal(normalizePrefs(structuredClone(off)).desktop.floating, false, 'and so it is at the next start');
+});
+
 test('the switches survive a round trip with other preferences', () => {
   const prefs = normalizePrefs({
     connection: { freebuffWatcher: false, freebuffDatabase: false, claudeTranscript: true },

@@ -841,6 +841,62 @@ test('a copy that cannot update itself says in Settings how to get a new version
   }
 });
 
+// Main's answer to `save`: what it stored.
+const saved = (type, change) => ({ ok: true, ...(type === 'save' && { prefs: structuredClone(change.prefs) }) });
+
+test('whether she floats over other windows is a switch next to her size', async () => {
+  const { dom, document, asked } = bootSettings(settingsPayload(), { answer: saved });
+  try {
+    await waitFor(() => document.getElementById('companion-scale'), 'her size');
+    const floating = document.getElementById('floating');
+    assert.ok(floating, 'there is a switch');
+    assert.match(floating.closest('.toggle-row').textContent, /Float over other windows/);
+    assert.ok(floating.closest('.card').querySelector('#companion-scale'));
+    assert.equal(floating.checked, true, 'on, as she has always been');
+    assert.doesNotMatch(floating.closest('.card').textContent, /Wayland/);
+
+    floating.click();
+    await waitFor(() => asked.length, 'the change');
+    const [type, { prefs }] = asked[0];
+    assert.equal(type, 'save');
+    assert.equal(prefs.desktop.floating, false);
+  } finally {
+    dom.window.close();
+  }
+});
+
+test('a desktop that decides about it itself locks the switch, with the reason', async () => {
+  const { dom, document } = bootSettings({ ...settingsPayload(), floatingLocked: true });
+  try {
+    await waitFor(() => document.getElementById('floating'), 'the switch');
+    const floating = document.getElementById('floating');
+    assert.equal(floating.disabled, true);
+    assert.match(floating.closest('.card').textContent, /Wayland/);
+  } finally {
+    dom.window.close();
+  }
+});
+
+test('the switch follows her menu while the settings are open', async () => {
+  const payload = settingsPayload();
+  const { dom, document, asked, push } = bootSettings(payload, { answer: saved });
+  try {
+    await waitFor(() => document.getElementById('companion-scale'), 'her size');
+    push({ prefs: { ...structuredClone(payload.prefs), desktop: { floating: false } } });
+    assert.equal(document.getElementById('floating')?.checked, false);
+
+    // The next change saves everything the settings know, so they have to know this too.
+    const name = document.getElementById('companion-name');
+    name.value = 'Rosie';
+    name.dispatchEvent(new dom.window.Event('input', { bubbles: true }));
+    await waitFor(() => asked.length, 'the new name');
+    const { prefs } = asked[0][1];
+    assert.deepEqual([prefs.companion.name, prefs.desktop.floating], ['Rosie', false]);
+  } finally {
+    dom.window.close();
+  }
+});
+
 const pressed = (document, selector) => [...document.querySelectorAll(selector)].filter((button) => button.getAttribute('aria-pressed') === 'true').map((button) => button.dataset.value);
 
 test('her wardrobe shows her in each outfit, and offers every theme', async () => {

@@ -117,6 +117,14 @@ function placeNearCursor(cursor, size, displays, gap = 18) {
   return clampToDisplay({ ...candidate, width: size.width, height: size.height }, area);
 }
 
+/**
+ * Whether she belongs in front of the other windows now. With floating switched
+ * off that is only while an agent waits for you, and not during a snooze.
+ */
+function floatsNow({ floating, needsYou, snoozeUntil }, now = Date.now()) {
+  return floating || (needsYou && !(Date.parse(snoozeUntil) > now));
+}
+
 module.exports = {
   SIZES,
   SCALES,
@@ -130,4 +138,5 @@ module.exports = {
   cornerPosition,
   cornerOf,
   placeNearCursor,
+  floatsNow,
 };

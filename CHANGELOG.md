@@ -4,6 +4,19 @@ Release notes for every version, newest first. Up to 4.0.0 she was called Buffy.
 The current feature list, install steps, adapter setup and configuration live in
 [README.md](README.md).
 
+## Unreleased
+
+- **You choose whether she floats over your windows.** So far she always did, and
+  she still does until you switch off **Float over other windows**, in
+  **Settings → Companion & wardrobe** or in her menu. Then your windows can cover
+  her. When an agent needs you she comes to the front, while the window you are in
+  keeps the keyboard, and she steps back when you have answered. A click on her
+  tray icon brings her back at any time. Under Wayland on Linux only the desktop
+  itself can keep a window in front, so there the switch is locked.
+- **On Windows she no longer gets lost behind your windows.** When you started or
+  clicked her while something filled the screen, such as a video or a game, she
+  dropped behind everything else and stayed there. Now she stays in front.
+
 ## 6.2.0
 
 - **She has five more outfits.** Starry night has a swirly painted night sky over
