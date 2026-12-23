@@ -4,6 +4,18 @@ Release notes for every version, newest first. Up to 4.0.0 she was called Buffy.
 The current feature list, install steps, adapter setup and configuration live in
 [README.md](README.md).
 
+## 6.1.0
+
+- **She has four new outfits.** Midnight rose is a little black dress with lace
+  gloves, red cowboy boots, and a rose in her hair. Snow day is a sweater with
+  hearts and snowflakes, a tartan skirt, and a side braid. Garden day is green
+  overalls, a gingham shirt, and daisies around her bun. Roller rink is a rainbow
+  tee, flared jeans, roller skates, and a high ponytail. In each she paints
+  something else: a rose, a snowflake, a hummingbird, or a rainbow. Each has a
+  built-in look of its own, and **Settings** shows all six outfits side by side.
+- **Her hair stays off her brush arm.** In the Cherry dress it cut across her
+  wrist when she lifted her brush.
+
 ## 6.0.0
 
 - **Everything is called Buttercup now.** In 5.0.0 she had her new name on the

@@ -1,5 +1,5 @@
-// From her waist down: ripped black jeans or bare legs, socks, and chunky pink
-// trainers on stepped soles.
+// From her waist down: ripped black jeans, flares, tights or bare legs, socks,
+// and chunky pink trainers on stepped soles. Her other shoes are in shoes.mjs.
 import { felt } from '../lib/felt.mjs';
 import { lerp, rng, smooth } from '../lib/curves.mjs';
 import { define, fall, n, pt } from '../lib/svg.mjs';
@@ -11,6 +11,11 @@ define('shoeFelt', felt('shoeFelt', { blur: 5, lift: 3.4, shadow: '#a92a5c', rim
 define('sockFelt', felt('sockFelt', { blur: 4, lift: 3, shadow: '#b27f97', shadowAlpha: 0.4, shineAlpha: 0.4, rim: 0.2, seed: 9, lite: 0.04, dark: 0.03 }));
 define('denim', fall('denim', 420, 592, '0 .5 1', ['#5d5368', '#4a4156', '#3b3347']));
 define('shoe', fall('shoe', 580, 612, '0 1', ['#ffb7d0', '#f98bb3']));
+define('tightsFelt', felt('tightsFelt', { blur: 8, lift: 5, shadow: '#1d1226', shadowAlpha: 0.55, shine: '#d9c4ea', shineAlpha: 0.26, rim: 0.28, seed: 32, grain: 0.75, dark: 0.03, grainInk: [0.08, 0.05, 0.12] }));
+define('tights', fall('tights', 440, 570, '0 1', ['#6d5779', '#574463']));
+define('tightsRibs', '<pattern id="tightsRibs" patternUnits="userSpaceOnUse" width="5.4" height="6"><path d="M1 0 V6" stroke="#3f2f4a" stroke-width="1.1" opacity=".5"/><path d="M3.4 0 V6" stroke="#a48fb5" stroke-width=".9" opacity=".35"/></pattern>');
+define('blueFelt', felt('blueFelt', { blur: 8, lift: 5, shadow: '#1d3f73', shadowAlpha: 0.5, shine: '#eef7ff', shineAlpha: 0.4, rim: 0.26, seed: 36, grain: 0.75, dark: 0.03, grainInk: [0.12, 0.24, 0.44] }));
+define('blueDenim', fall('blueDenim', 400, 602, '0 .5 1', ['#8db9e6', '#76a5da', '#95c0ea']));
 
 // A tear in the denim, with its threads across it.
 function rip(x, y, w, h, seed) {
@@ -40,7 +45,24 @@ export const jeans = () => `<g filter="url(#denimFelt)"><path d="M196 420 L316 4
 ${rip(220, 494, 29, 8, 3)}${rip(217, 527, 28, 15, 5)}${rip(293, 488, 27, 13, 7)}${rip(295, 538, 28, 8, 9)}
 ${splat(238, 462, 3.6, '#ff6fa8', 1)}${splat(279, 516, 3.2, '#7fd3ff', 2)}${splat(211, 556, 2.8, '#ffd95e', 4)}${splat(302, 560, 3, '#c5a3ff', 6)}`;
 
-export const bareLegs = () => `<g filter="url(#skinFelt)"><path d="M206 440 L252 440 C253 496 245 530 237 568 L200 568 C196 536 198 490 206 440 Z M306 440 L260 440 C259 496 267 530 275 568 L312 568 C316 536 314 490 306 440 Z" fill="url(#skinBody)"/></g>
+// Light blue ones, wide at the hem, with a star sewn on each leg.
+const FLARES = 'M202 404 L310 404 C318 434 320 462 316 494 C317 534 331 566 341 597 Q305 607 267 599 C270 566 264 522 256 478 C248 522 242 566 245 599 Q207 607 171 597 C181 566 195 534 196 494 C192 462 194 434 202 404 Z';
+function star(x, y, r, turn, fill, edge) {
+  const points = Array.from({ length: 10 }, (_, k) => {
+    const [angle, far] = [(k * Math.PI) / 5 + turn, k % 2 ? r * 0.46 : r];
+    return `${n(x + far * Math.sin(angle))} ${n(y - far * Math.cos(angle))}`;
+  });
+  return `<path d="M${points.join(' L')} Z" fill="${fill}" stroke="${edge}" stroke-width="1.35" stroke-linejoin="round"/>`;
+}
+export const flares = () => `<g filter="url(#blueFelt)"><path d="${FLARES}" fill="url(#blueDenim)"/></g>
+<path d="M256 420 L256 478" stroke="#3a669f" stroke-width="2" opacity=".7"/><path d="M212 432 Q216 448 200 454 M300 432 Q296 448 312 454" fill="none" stroke="#3a669f" stroke-width="1.8" opacity=".6"/>
+<path d="M205 420 C197 460 201 492 201 500 C199 536 188 566 178 594 M307 420 C315 460 311 492 311 500 C313 536 324 566 334 594 M173 591 Q208 601 244.6 593 M339 591 Q304 601 267.4 593" fill="none" stroke="#f3c97a" stroke-width="1.5" stroke-dasharray="3 2.4" opacity=".9"/>
+${star(294, 548, 13, 0.2, '#ffd34f', '#c98a1e')}${star(217, 520, 9, -0.25, '#ff7fa8', '#b83a68')}
+<path d="M226 470 Q232 505 224 540 M283 474 Q279 508 284 526" fill="none" stroke="#4d7ab0" stroke-width="2.6" stroke-linecap="round" opacity=".4" filter="url(#soft1)"/>`;
+
+const LEGS = 'M206 440 L252 440 C253 496 245 530 237 568 L200 568 C196 536 198 490 206 440 Z M306 440 L260 440 C259 496 267 530 275 568 L312 568 C316 536 314 490 306 440 Z';
+export const tights = () => `<g filter="url(#tightsFelt)"><path d="${LEGS}" fill="url(#tights)"/></g><path d="${LEGS}" fill="url(#tightsRibs)"/>`;
+export const bareLegs = () => `<g filter="url(#skinFelt)"><path d="${LEGS}" fill="url(#skinBody)"/></g>
 <path d="M211 527 Q220 532 230 527 M282 527 Q292 532 301 527" fill="none" stroke="${SKIN.crease}" stroke-width="2.4" stroke-linecap="round" opacity=".5"/>`;
 
 // White ribbed socks, turned over at the top.

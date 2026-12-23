@@ -112,6 +112,18 @@ test("she wears an outfit's own eyeshadow, open or shut, and her everyday pink w
   }
 });
 
+test("she wears an outfit's own lip color in every expression, and her everyday one with the rest", () => {
+  const everyday = new Set(['#cf3f68', '#f0708f']);
+  const berry = ['#b3265f', '#dd5f95'];
+  for (const [name, options] of Object.entries(EXPRESSIONS)) {
+    const lips = painted(cells(options), everyday);
+    assert.equal(lips.length > 0, name !== 'offline', name);
+    const worn = cells({ ...options, lips: berry });
+    assert.equal(painted(worn, everyday).length, 0, name);
+    assert.deepEqual(painted(worn, new Set(berry)), lips, name);
+  }
+});
+
 // Her face on recorded canvases, and the vm it runs in.
 function recordedFace() {
   const made = [];
@@ -173,7 +185,9 @@ test('every frame draws the face cells() paints for it, whatever was drawn befor
   for (const [state, pose] of [['idle', 'idle'], ['working', null], ['thinking', null], ['needs-you', 'tapping'], ['working', 'waiting'], ['error', null], ['done', null]]) {
     for (const [gazeX, gazeY] of [[0, 0], [1, 0], [-0.5, 1], [0, -1]]) {
       for (const blink of [false, true]) {
-        for (const shadow of [null, ['#7cc4f2', '#bfe4fb']]) frames.push({ state, pose, gazeX, gazeY, blink, shadow });
+        for (const shadow of [null, ['#7cc4f2', '#bfe4fb']]) {
+          for (const lips of [null, ['#b3265f', '#dd5f95']]) frames.push({ state, pose, gazeX, gazeY, blink, shadow, lips });
+        }
       }
     }
   }

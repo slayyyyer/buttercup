@@ -65,9 +65,11 @@
     return loads.get(rel);
   }
 
-  // Load all she is drawn from in the outfit a look names.
-  async function preload(characterId, look) {
-    await Promise.all(assetList(getCharacter(characterId), look).map(load));
+  // Load all she is drawn from in the outfit a look names, or in one pose of it.
+  async function preload(characterId, look, pose = null) {
+    const character = getCharacter(characterId);
+    const files = pose ? filesFor(character, look, pose) : assetList(character, look);
+    await Promise.all(files.map(load));
   }
 
   // Whether something was asked for and all of it has loaded, or failed to.
@@ -713,6 +715,7 @@
       now,
       stateSince,
       shadow: drawingsFor(character, look).shadow,
+      lips: drawingsFor(character, look).lips,
     });
     over.forEach(drawLayer);
 
