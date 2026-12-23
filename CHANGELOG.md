@@ -4,7 +4,7 @@ Release notes for every version, newest first. Up to 4.0.0 she was called Buffy.
 The current feature list, install steps, adapter setup and configuration live in
 [README.md](README.md).
 
-## Unreleased
+## 6.0.0
 
 - **Everything is called Buttercup now.** In 5.0.0 she had her new name on the
   screen, but not behind it. Now the app, its installers and its folder have it
