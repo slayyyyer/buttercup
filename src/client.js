@@ -73,6 +73,9 @@ function portOpen(port) {
 export async function ensureDaemon({ port, env = process.env, waitMs = 6000 } = {}) {
   const existing = await health(port);
   if (existing && !(await FORMER.quitFormer(existing, env))) return existing;
+  // The launchers of an AppImage set this: a daemon would lose its program, but
+  // keep her port, as soon as she quits.
+  if (env.BUTTERCUP_NO_DAEMON) throw new Error(`Buttercup does not answer on port ${port}. Is the app open?`);
 
   const child = spawn(process.execPath, [DAEMON_SCRIPT], {
     detached: true,

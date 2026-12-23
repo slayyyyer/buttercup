@@ -86,9 +86,9 @@ jobs:
           APPLE_APP_SPECIFIC_PASSWORD: ${{ runner.os == 'macOS' && secrets.APPLE_APP_SPECIFIC_PASSWORD || '' }}
           APPLE_TEAM_ID: ${{ runner.os == 'macOS' && secrets.APPLE_TEAM_ID || '' }}
 
-      - name: Install xvfb
+      - name: Install xvfb and FUSE 2
         if: runner.os == 'Linux'
-        run: sudo apt-get update && sudo apt-get install -y xvfb
+        run: sudo apt-get update && sudo apt-get install -y xvfb libfuse2t64
 
       - name: Smoke test packaged app
         if: runner.os != 'Linux'
@@ -97,6 +97,10 @@ jobs:
       - name: Smoke test packaged app (Linux)
         if: runner.os == 'Linux'
         run: xvfb-run --auto-servernum npm run smoke:packaged
+
+      - name: Check that agents find the AppImage again
+        if: runner.os == 'Linux'
+        run: xvfb-run --auto-servernum node scripts/check-appimage.js
 
       - name: Upload installer artifacts
         uses: actions/upload-artifact@v4

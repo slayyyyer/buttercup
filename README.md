@@ -351,6 +351,10 @@ packaged Electron binary in Node mode and survives app updates. It also writes
 `~/.buttercup/bin/buttercup-cli.cmd` / `buttercup-cli` for the `/buttercup`
 command, so the slash command works without a checkout too.
 
+On Linux she writes her launchers again at every start, because an AppImage is
+mounted in a new place each time, and only while it is open. While she is
+closed there, a hook exits 0 at once and the event is not recorded.
+
 From a source checkout, the equivalent is:
 
 ```bash
@@ -706,6 +710,11 @@ npx electron . --smoke-test --no-sandbox
 npx electron . --shot artifacts/overlay.png --shot-mode hello --shot-exit
 npx electron . --shot artifacts/settings.png --shot-mode settings --shot-exit
 ```
+
+On Linux, `node scripts/check-appimage.js` connects the agents to the AppImage
+that `npm run dist:linux` built, in a temporary home. It closes, updates, and
+crashes her, and checks each time that the hooks reach her again and never fail.
+It needs FUSE 2 (`libfuse2t64` on Ubuntu).
 
 Her art is drawn by the scripts in `scripts/buttercup-art/`. Draw it again after
 changing them; the tests notice layers that are out of date:

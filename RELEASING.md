@@ -171,9 +171,10 @@ git push origin vX.Y.Z
   workflow's first job fails the release otherwise, before anything is built.
 - Pushing the tag runs **Build and publish release installers**. That workflow
   is the only thing that creates the GitHub release: it builds Windows, macOS
-  (x64 + arm64), and Linux, smoke-tests each packaged app, requires exactly four
-  installers, writes a `.sha256` next to each, and uploads them with the
-  `latest*.yml` update metadata.
+  (x64 + arm64), and Linux, smoke-tests each packaged app, checks that agents
+  find the AppImage again after a restart, requires exactly four installers,
+  writes a `.sha256` next to each, and uploads them with the `latest*.yml`
+  update metadata.
 - Nothing is published from a local build. The `dist:*` scripts all pass
   `--publish never`, and `dist/` is gitignored.
 
