@@ -37,7 +37,7 @@ test('no outfit she has had as a painter ever leaves her wardrobe, so every look
   const had = [
     ['studio', 'cherry-dress'], // 5.0.0
     ['midnight-rose', 'snow-day', 'garden-day', 'roller-rink'], // 6.1.0
-    ['starry-night', 'fairy-tale', 'mermaid', 'pajama-party', 'rock-show'],
+    ['starry-night', 'fairy-tale', 'mermaid', 'pajama-party', 'rock-show'], // 6.2.0
   ].flat();
   for (const outfit of had) assert.equal(catalog.isLookAvailable({ outfit, theme: 'plum' }, 'buttercup'), true, outfit);
 });

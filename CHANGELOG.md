@@ -4,7 +4,7 @@ Release notes for every version, newest first. Up to 4.0.0 she was called Buffy.
 The current feature list, install steps, adapter setup and configuration live in
 [README.md](README.md).
 
-## Unreleased
+## 6.2.0
 
 - **She has five more outfits.** Starry night has a swirly painted night sky over
   a tiny village on the skirt, gold boots, and two buns with stars. Fairy tale is
