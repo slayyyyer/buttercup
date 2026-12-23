@@ -9,7 +9,8 @@
  * head.svg is her face; the app draws her features on it. Each outfit brings
  * its own set, because her hair and her sleeves change with what she wears:
  *
- *   <outfit>/base.svg              her back hair, legs and shoes
+ *   <outfit>/base.svg              her wings, if any, her back hair, her legs and
+ *                                  her shoes
  *   <outfit>/poses/<pose>.svg      arms and props behind her clothes, if any
  *   <outfit>/body.svg              her neck and what she wears on top
  *   <outfit>/hair.svg              the gems by her eyes, her front hair, and
@@ -22,6 +23,7 @@
  *   paints, gems            what she paints, and the colors of those gems
  *   legs(), torso()         what she wears below and above her waist
  *   sleeve(arm, id)         and on an arm, wherever a pose puts it
+ *   wings()                 what she has on her back, if anything
  *   inHair(), glove         what is in her hair and on her hands, if anything
  *   bare                    whether her wrists are bare: her hands go over them,
  *                           and not under a cuff
@@ -34,6 +36,8 @@ import { doc } from './lib/svg.mjs';
 import { down, up } from './parts/hair.mjs';
 import { braid } from './parts/braid.mjs';
 import { ponytail } from './parts/ponytail.mjs';
+import { braids } from './parts/braids.mjs';
+import { buns } from './parts/buns.mjs';
 import { gems, head, onBody, onHead } from './parts/skin.mjs';
 import poses from './poses.mjs';
 import cherryDress from './outfits/cherry-dress.mjs';
@@ -42,6 +46,11 @@ import midnightRose from './outfits/midnight-rose.mjs';
 import snowDay from './outfits/snow-day.mjs';
 import gardenDay from './outfits/garden-day.mjs';
 import rollerRink from './outfits/roller-rink.mjs';
+import starryNight from './outfits/starry-night.mjs';
+import fairyTale from './outfits/fairy-tale.mjs';
+import mermaid from './outfits/mermaid.mjs';
+import pajamaParty from './outfits/pajama-party.mjs';
+import rockShow from './outfits/rock-show.mjs';
 
 const BUTTERCUP = path.resolve(import.meta.dirname, '..', '..', 'overlay', 'characters', 'buttercup');
 export const OUTFITS = {
@@ -51,8 +60,13 @@ export const OUTFITS = {
   'snow-day': snowDay,
   'garden-day': gardenDay,
   'roller-rink': rollerRink,
+  'starry-night': starryNight,
+  'fairy-tale': fairyTale,
+  mermaid,
+  'pajama-party': pajamaParty,
+  'rock-show': rockShow,
 };
-const HAIR = { up, down, braid, ponytail };
+const HAIR = { up, down, braid, ponytail, braids, buns };
 export const POSES = Object.keys(poses);
 
 // Every drawing the script owns, by its path under overlay/characters/buttercup/.
@@ -60,7 +74,7 @@ export function drawAll() {
   const all = new Map([['head.svg', head()]]);
   for (const [id, wear] of Object.entries(OUTFITS)) {
     const { back, behind, front } = HAIR[wear.hair](wear.styling);
-    all.set(`${id}/base.svg`, doc(`${onHead(back)}\n${wear.legs()}\n${behind ? onHead(behind) : ''}`));
+    all.set(`${id}/base.svg`, doc(`${wear.wings?.() ?? ''}${onHead(back)}\n${wear.legs()}\n${behind ? onHead(behind) : ''}`));
     all.set(`${id}/body.svg`, doc(onBody(wear.torso())));
     all.set(`${id}/hair.svg`, doc(onHead(`${gems(wear.gems)}${front}${wear.inHair?.() ?? ''}`)));
     for (const [name, pose] of Object.entries(poses)) {

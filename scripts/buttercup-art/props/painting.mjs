@@ -4,6 +4,11 @@ import { define, n, stops } from '../lib/svg.mjs';
 import { pixels } from '../lib/pixels.mjs';
 
 const PICTURES = {
+  comet: [['........Y...', '........Y...', '.......YLY..', '.....YYLWLYY', '......YLLLY.', '....bBYLYLY.', '...bBpYY.YY.', '..bBpP......', '.bBpP.......', 'bBpP........', 'BpP.........'], { Y: '#ffc93f', L: '#fff0a8', W: '#ffffff', b: '#8fc4ff', B: '#5a8fe8', p: '#c9a6f7', P: '#ff9fcf' }],
+  moon: [['...YYYY...', '..YYLL....', '.YYLL...S.', '.YLL...SSS', 'YYLL....S.', 'YYLL......', 'YYLL......', '.YYLL....Y', '.YYYLLLLY.', '..YYYYYY..', '...YYYY...'], { Y: '#ffc94a', L: '#fff0ad', S: '#b79bf0' }],
+  butterfly: [['.PP......PP.', 'PLLP.KK.PLLP', 'PLVLP..PLVLP', 'PLVVPKKPVVLP', '.PLLVKKVLLP.', '..PPLKKLPP..', '.BBCLKKLCBB.', '.BCCBKKBCCB.', '.BCB.KK.BCB.', '..B......B..'], { P: '#c77fe6', L: '#f3d4ff', V: '#ff9fd0', K: '#5a3a6e', B: '#6fb8f0', C: '#cdeaff' }],
+  whale: [['....w.w......', '...w.w.w.....', '.....w.......', '...BBBBB...B.', '..BLLBBBB.BBB', '.BLBBBBBBB.B.', '.BKBBBBBBBBD.', '.BBBBBBBBBD..', '.BPBBBBBBD...', '..WWWWWBD....', '...WWWWW.....'], { B: '#5fb0ee', L: '#a6d8fb', D: '#3f86cc', W: '#f1fbff', K: '#27375f', P: '#ff9fbf', w: '#8fd3f7' }],
+  cassette: [['.PPPPPPPPPPPPP.', 'PLLLLLLLLLLLLLP', 'PLWWWWWWWWWWWLP', 'PLWRWWWWWWWRWLP', 'PLWWWWWWWWWWWLP', 'PLKKKKKKKKKKKLP', 'PLKWWKYYYKWWKLP', 'PLKWWKYYYKWWKLP', 'PLKKKKKKKKKKKLP', 'PLLLLLLLLLLLLLP', 'PPDDDDDDDDDDDPP', '.PPDPPPPPPPDPP.'], { P: '#e83f8c', L: '#ff8cc0', W: '#fff7fb', R: '#ff4f98', K: '#3a2c48', Y: '#ffd34f', D: '#b92a69' }],
   rose: [['...RRRD..', '..RLLRRD.', '.RLRDDRRD', '.RRDLRDRD', '.RRRDDRDD', '..RRRRDD.', 'G..DDDD.G', 'GG..g..GG', '.GG.g.GG.', '...GgG...', '....g....'], { R: '#ff4f84', L: '#ffc2d2', D: '#c4265c', G: '#74c47a', g: '#4f9a5a' }],
   snowflake: [['....B....', '.B.LBL.B.', '..BLBLB..', '.LLBBBLL.', 'BBBBWBBBB', '.LLBBBLL.', '..BLBLB..', '.B.LBL.B.', '....B....'], { B: '#5aa7ea', L: '#b7dcfa', W: '#ffffff' }],
   hummingbird: [['.........VV....', '........VVv....', '.......VVvv....', '....TT.VVvv....', '...TKTTVVv.....', 'bbbTTTTTVv.....', '...RRLTTTT.....', '....RRLTTTt....', '.....WWLTTtt...', '.......WTTttt..', '.........t.ttt.', '..........t..tt'], { T: '#2fae98', L: '#8ee6cf', t: '#1c7a72', R: '#e8386a', W: '#fff4e6', K: '#2a1220', b: '#4b3a55', V: '#7f6bd6', v: '#c3b6f5' }],

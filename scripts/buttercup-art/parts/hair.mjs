@@ -1,6 +1,7 @@
 // Her strawberry-blonde hair, two ways: up in a big bun, and down in long waves
-// swept over from a side part, in the wind if there is any. ponytail.mjs and
-// braid.mjs have two more, made of the same things. All of them give
+// swept over from a side part, in the wind if there is any. ponytail.mjs,
+// braid.mjs, braids.mjs and buns.mjs have more, made of the same things. All of
+// them give
 //   back    behind all of her
 //   behind  behind her shoulder, but in front of `back`
 //   front   over her face and her clothes
@@ -117,9 +118,10 @@ function lock({ A, B }, from, to, phase, tip) {
   }));
 }
 
-// `wind` is how far the ends of her hair are blown out to her right. A drawing
-// has one `id` for each way it is down.
-export function down({ id = 'down', wind = 0, inks = GOLD } = {}) {
+// `wind` is how far the ends of her hair are blown out to her right, and
+// `topping` a knot of it on top of her head. A drawing has one `id` for each way
+// it is down.
+export function down({ id = 'down', wind = 0, inks = GOLD, topping = null } = {}) {
   // The edges of a lock that catches this `share` of the wind: out and a little
   // up, more and more towards its end.
   const blown = (edges, share) => edges.map((edge) => edge.map(([x, y]) => {
@@ -155,7 +157,7 @@ export function down({ id = 'down', wind = 0, inks = GOLD } = {}) {
   };
   const falls = [hang(256, 392, 34, 0.4, 201, 0.3), hang(214, 404, 30, 3.4, 203, 0.8), hang(298, 404, 30, 0.6, 205), hang(176, 416, 27, 3.8, 207, 1.07), hang(336, 416, 27, 0.9, 209), hang(142, 424, 24, 4.1, 211, 1.31), hang(370, 424, 24, 1.1, 213)];
   const trimmed = ([a, b]) => loop(a.slice(0, Math.round(a.length * 0.97)), b.slice(0, Math.round(b.length * 0.97)));
-  const rim = stepped([cap, ...falls.map(trimmed), ...locks.map(([edges]) => trimmed(edges))], { cell: 9, grow: 7.5, fill: 8 });
+  const rim = stepped([cap, ...falls.map(trimmed), ...locks.map(([edges]) => trimmed(edges)), ...(topping ? [topping.outline] : [])], { cell: 9, grow: 7.5, fill: 8 });
   define(`${id}Zone`, `<clipPath id="${id}Zone"><path d="${rim}"/></clipPath>`);
   define('aboveShoulder', '<clipPath id="aboveShoulder"><path d="M0 -100 H512 V268 H214 L190 284 H146 L112 214 H0 Z"/></clipPath>');
   const draw = ([[a, b], seed, ink]) => drawLock(a, b, { seed, fill: ink, zone: `${id}Zone`, ends: inks.ends });
@@ -164,7 +166,7 @@ export function down({ id = 'down', wind = 0, inks = GOLD } = {}) {
   return {
     back: `${rimArt(`${id}Rim`, rim, null, inks.rim)}
 <g filter="url(#hairFelt)"><path d="${smooth(thin(cap, 2), { closed: true })}" fill="url(#${inks.back})"/></g>
-${falls.map(([a, b, seed]) => `<g filter="url(#hairFelt)"><path d="${ribbon(thin(a, 2), thin(b, 2))}" fill="url(#${inks.back})"/>${strands(a, b, { count: 10, seed, inks: [HAIR.deep, dark[0]], width: [1.1, 3], opacity: [0.3, 0.6] })}${strands(a, b, { count: 6, seed: seed + 1, inks: [fill[3], fill[2]], width: [0.9, 2.2], opacity: [0.3, 0.65] })}</g>`).join('\n')}`,
+${falls.map(([a, b, seed]) => `<g filter="url(#hairFelt)"><path d="${ribbon(thin(a, 2), thin(b, 2))}" fill="url(#${inks.back})"/>${strands(a, b, { count: 10, seed, inks: [HAIR.deep, dark[0]], width: [1.1, 3], opacity: [0.3, 0.6] })}${strands(a, b, { count: 6, seed: seed + 1, inks: [fill[3], fill[2]], width: [0.9, 2.2], opacity: [0.3, 0.65] })}</g>`).join('\n')}${topping?.art ?? ''}`,
     // Her left curtain goes behind her shoulder, and what is above the shoulder
     // is drawn again in front of her face, but not where it would hide an arm
     // that she raises.
@@ -185,6 +187,27 @@ const wrap = (from, to, r, w) => {
   });
   return [edge(1), edge(-1)];
 };
+const WRAPS = [
+  [wrap(140, 400, 0.84, 0.36), 101, 'bunFill'],
+  [wrap(-35, 205, 0.8, 0.42), 103, 'bunFillB'],
+  [wrap(118, 372, 0.5, 0.36), 105, 'bunFill'],
+  [wrap(-25, 190, 0.42, 0.38), 107, 'bunFillB'],
+  [wrap(60, 330, 0.2, 0.26), 109, 'bunFill'],
+  [wrap(-80, 170, 0.12, 0.24), 111, 'bunFillB'],
+];
+const BUN_OUTLINE = Array.from({ length: 40 }, (_, i) => onBun((i / 40) * 360, 1));
+const bunArt = () => {
+  define('upZone', '<clipPath id="upZone"><path d="M60 -90 H452 V430 H60 Z"/></clipPath>');
+  return `<ellipse cx="${BUN.x}" cy="${BUN.y + 7}" rx="${BUN.rx - 1}" ry="${BUN.ry}" fill="${HAIR.shade}" opacity=".5" filter="url(#soft4)"/>
+<g filter="url(#hairFelt)"><ellipse cx="${BUN.x}" cy="${BUN.y}" rx="${BUN.rx}" ry="${BUN.ry}" fill="${dark[1]}"/></g>
+${WRAPS.map(([[a, b], seed, ink]) => drawLock(a, b, { seed, fill: ink, count: 12, shadow: 0.5, zone: 'upZone' })).join('\n')}`;
+};
+// A smaller one round another middle, `w` as wide and `h` as high, and turned:
+// its outline, for the rim of the hair it is on, and the bun itself.
+export const knot = ([x, y], [w, h], turn) => ({
+  outline: BUN_OUTLINE.map(([px, py]) => [x + (px - BUN.x) * w, y + (py - BUN.y) * h]),
+  art: `<g transform="translate(${x} ${y}) scale(${w} ${h}) rotate(${turn}) translate(${-BUN.x} ${-BUN.y})">${bunArt()}</g>`,
+});
 
 const BRUSHES = `${brush([176, 98], [350, -24], { paint: ['#ff7fb2', '#e23f7f'], handle: ['#ff9cc0', '#e8508a'], size: 1.05 })}
 ${brush([336, 98], [164, -26], { paint: ['#8fd8ff', '#3fa7e8'], handle: ['#c9a6f0', '#8f62d0'], size: 1.05 })}`;
@@ -196,15 +219,18 @@ export function up({ tucked = BRUSHES, strand = 26 } = {}) {
   // Combed up off her face: hairs run from her hairline to the foot of the bun.
   const hairline = dense([[172, 208], [173, 176], [184, 145], [208, 121], [236, 110], [256, 113], [276, 110], [304, 121], [328, 145], [339, 176], [340, 208]]);
   const crown = dense([[158, 208], [144, 160], [154, 108], [186, 66], [224, 48], [256, 44], [288, 48], [326, 66], [358, 108], [368, 160], [354, 208]]);
-  const wraps = [
-    [wrap(140, 400, 0.84, 0.36), 101, 'bunFill'],
-    [wrap(-35, 205, 0.8, 0.42), 103, 'bunFillB'],
-    [wrap(118, 372, 0.5, 0.36), 105, 'bunFill'],
-    [wrap(-25, 190, 0.42, 0.38), 107, 'bunFillB'],
-    [wrap(60, 330, 0.2, 0.26), 109, 'bunFill'],
-    [wrap(-80, 170, 0.12, 0.24), 111, 'bunFillB'],
-  ];
-  // The loose strands by her face, left and right.
+  const rim = stepped([[...crown, [330, 200], [182, 200]], BUN_OUTLINE], { cell: 9, grow: 7 });
+  return {
+    back: `${rimArt('upRim', rim)}${ears(stud)}`,
+    behind: '',
+    front: `${combed(hairline, crown, BUN.x, (u) => [BUN.x + (u - 0.5) * 92, 52])}
+${tucked}
+${bunArt()}
+${looseStrands(rim, strand)}`,
+  };
+}
+// The loose strands by her face, left and right, out of hair with this `rim`.
+export function looseStrands(rim, strand = 0) {
   const tail = (side, long) => {
     const line = [[186, 112], [165, 146], [157, 186], [162, 228], [149, 270], [156, 310 + long * 0.5], [143, 346 + long]];
     const half = [1.5, 6.5, 8, 8, 7.5, 6, 0.4];
@@ -212,20 +238,8 @@ export function up({ tucked = BRUSHES, strand = 26 } = {}) {
     return [edge(1), edge(-1)];
   };
   const tails = [[tail(-1, 0), 121], [tail(1, strand), 123]];
-  const round = Array.from({ length: 40 }, (_, i) => onBun((i / 40) * 360, 1));
-  const rim = stepped([[...crown, [330, 200], [182, 200]], round], { cell: 9, grow: 7 });
   const tailRim = stepped(tails.map(([[a, b]]) => loop(a.slice(8), b.slice(8))), { cell: 4.5, grow: 2.6, round: 1.4 });
-  define('upZone', '<clipPath id="upZone"><path d="M60 -90 H452 V430 H60 Z"/></clipPath>');
   define('tailFadeFill', '<linearGradient id="tailFadeFill" gradientUnits="userSpaceOnUse" x1="0" y1="118" x2="0" y2="182"><stop offset="0" stop-color="#000"/><stop offset="1" stop-color="#fff"/></linearGradient>');
   define('tailFade', '<mask id="tailFade" maskUnits="userSpaceOnUse" x="60" y="60" width="400" height="400"><rect x="60" y="60" width="400" height="400" fill="url(#tailFadeFill)"/></mask>');
-  return {
-    back: `${rimArt('upRim', rim)}${ears(stud)}`,
-    behind: '',
-    front: `${combed(hairline, crown, BUN.x, (u) => [BUN.x + (u - 0.5) * 92, 52])}
-${tucked}
-<ellipse cx="${BUN.x}" cy="${BUN.y + 7}" rx="${BUN.rx - 1}" ry="${BUN.ry}" fill="${HAIR.shade}" opacity=".5" filter="url(#soft4)"/>
-<g filter="url(#hairFelt)"><ellipse cx="${BUN.x}" cy="${BUN.y}" rx="${BUN.rx}" ry="${BUN.ry}" fill="${dark[1]}"/></g>
-${wraps.map(([[a, b], seed, ink]) => drawLock(a, b, { seed, fill: ink, count: 12, shadow: 0.5, zone: 'upZone' })).join('\n')}
-${rimArt('tailRim', tailRim, rim)}<g mask="url(#tailFade)">${tails.map(([[a, b], seed]) => drawLock(a, b, { seed, count: 10, shadow: 0 })).join('')}</g>`,
-  };
+  return `${rimArt('tailRim', tailRim, rim)}<g mask="url(#tailFade)">${tails.map(([[a, b], seed]) => drawLock(a, b, { seed, count: 10, shadow: 0 })).join('')}</g>`;
 }

@@ -74,6 +74,19 @@ export function roundPoly(pts, r) {
   return `${d}Z`;
 }
 
+// A star with its first tip up, or turned by `turn` (in radians). Between its
+// tips it is `inner` as wide.
+export function starPath(cx, cy, r, { turn = 0, inner = 0.46 } = {}) {
+  const points = Array.from({ length: 10 }, (_, k) => {
+    const [angle, far] = [(k * Math.PI) / 5 + turn, k % 2 ? r * inner : r];
+    return `${n(cx + far * Math.sin(angle))} ${n(cy - far * Math.cos(angle))}`;
+  });
+  return `M${points.join(' L')} Z`;
+}
+// The same with a line round it, in gold unless it is given.
+export const star = (cx, cy, r, { turn = 0, ink = '#ffd34f', edge = '#c98a1e', width = Math.max(0.8, r * 0.13) } = {}) =>
+  `<path d="${starPath(cx, cy, r, { turn })}" fill="${ink}" stroke="${edge}" stroke-width="${n(width)}" stroke-linejoin="round"/>`;
+
 export function heartPath(cx, cy, w, h) {
   const x = (u) => n(cx + u * w);
   const y = (v) => n(cy + v * h);

@@ -234,7 +234,7 @@
         dx: side * 10 * k,
         dy: -5 * k,
       }))),
-      clock: { x: cx - w * 0.62, y: cy - h * 0.42 },
+      clock: { x: cx - w * 0.69, y: cy - h * 0.42 },
       // The wave heart floats up from the hand she waves with.
       heart: { x: cx + w * 0.78, y: cy + h * 0.02 },
       // Sparkles that circle her head when a turn is done.

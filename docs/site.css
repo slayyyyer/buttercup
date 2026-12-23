@@ -6,7 +6,7 @@
 
 @font-face {
   font-family: "Buttercup";
-  src: url("art/buttercup.woff?v=wardrobe") format("woff");
+  src: url("art/buttercup.woff?v=wings") format("woff");
   font-display: swap;
 }
 
@@ -308,11 +308,16 @@ pre:focus-visible {
 }
 
 [data-outfit="studio"],
-[data-outfit="garden-day"] { --head: 11%; }
+[data-outfit="garden-day"],
+[data-outfit="pajama-party"] { --head: 11%; }
 [data-outfit="cherry-dress"],
 [data-outfit="midnight-rose"],
-[data-outfit="snow-day"] { --head: 20%; }
+[data-outfit="snow-day"],
+[data-outfit="fairy-tale"],
+[data-outfit="mermaid"],
+[data-outfit="rock-show"] { --head: 20%; }
 [data-outfit="roller-rink"] { --head: 8%; }
+[data-outfit="starry-night"] { --head: 14%; }
 
 /* No thin line of night where two sections meet between two pixels. */
 section + section {
@@ -523,13 +528,13 @@ h1 span {
 
 .hill-near {
   bottom: -40px;
-  background-image: url("art/hill-near.webp?v=wardrobe");
+  background-image: url("art/hill-near.webp?v=wings");
 }
 
 .hill-far {
   bottom: 70px;
   height: 232px;
-  background-image: url("art/hill-far.webp?v=wardrobe");
+  background-image: url("art/hill-far.webp?v=wings");
   background-position-x: calc(50% + 240px);
   background-size: 1600px 232px;
 }
@@ -636,9 +641,9 @@ h1 span {
   --low: 8px;
   height: 480px;
   background:
-    url("art/hill-near.webp?v=wardrobe") 58% 100% / 1200px 201px repeat-x,
-    url("art/hill-far.webp?v=wardrobe") 20% calc(100% - 96px) / 1200px 174px repeat-x,
-    url("art/cloud-big.webp?v=wardrobe") 88% 84px / 220px no-repeat,
+    url("art/hill-near.webp?v=wings") 58% 100% / 1200px 201px repeat-x,
+    url("art/hill-far.webp?v=wings") 20% calc(100% - 96px) / 1200px 174px repeat-x,
+    url("art/cloud-big.webp?v=wings") 88% 84px / 220px no-repeat,
     linear-gradient(#a9d9f6, #e4f4fc 70%);
   grid-column: span 7;
 }
@@ -679,7 +684,7 @@ h1 span {
   --low: 6px;
   --at: 46%;
   background:
-    url("art/hill-near.webp?v=wardrobe") 12% 100% / 900px 151px repeat-x,
+    url("art/hill-near.webp?v=wings") 12% 100% / 900px 151px repeat-x,
     linear-gradient(#bfe2f7, #eaf6fc 70%);
   grid-column: span 4;
 }
@@ -692,8 +697,8 @@ h1 span {
   --low: 6px;
   height: 420px;
   background:
-    url("art/hill-night.webp?v=wardrobe") 50% 100% / 1200px 201px repeat-x,
-    url("art/moon.webp?v=wardrobe") 16% 60px / 140px no-repeat,
+    url("art/hill-night.webp?v=wings") 50% 100% / 1200px 201px repeat-x,
+    url("art/moon.webp?v=wings") 16% 60px / 140px no-repeat,
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='260' fill='%23fff3cf' shape-rendering='crispEdges'%3E%3Cpath d='M30 40h4v4h-4zM120 90h4v4h-4zM210 30h4v4h-4zM300 110h4v4h-4zM380 50h4v4h-4zM70 160h4v4h-4zM250 180h4v4h-4zM340 220h4v4h-4zM160 230h4v4h-4z'/%3E%3C/svg%3E"),
     linear-gradient(#2f2547, #5a4a86);
   grid-column: 1 / -1;
@@ -737,7 +742,7 @@ h1 span {
 .frame {
   --wood: linear-gradient(#c98f55 0 0) 50%;
   border: var(--thick) solid;
-  border-image: url("art/frame.webp?v=wardrobe") 80 / var(--thick);
+  border-image: url("art/frame.webp?v=wings") 80 / var(--thick);
   background:
     var(--behind) padding-box,
     var(--wood) / 100% calc(100% - var(--thick) * 0.8) no-repeat border-box,
@@ -784,18 +789,22 @@ figcaption strong {
   background: color-mix(in srgb, var(--button) 52%, var(--canvas));
 }
 
+/* Her eleven outfits, and her palette after the last one: together they fill rows
+   of four, and of three. */
 .closet {
   display: grid;
-  align-items: center;
-  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
-  gap: 56px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px;
   margin-top: 40px;
 }
 
 .outfits {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 20px;
+  display: contents;
+}
+
+.colors {
+  align-self: center;
+  container-type: inline-size;
 }
 
 .outfit {
@@ -847,7 +856,7 @@ figcaption strong {
   position: relative;
   max-width: 560px;
   margin: 0 auto;
-  background: url("art/palette.webp?v=wardrobe") center / 100% 100% no-repeat;
+  background: url("art/palette.webp?v=wings") center / 100% 100% no-repeat;
   aspect-ratio: 600 / 540;
 }
 
@@ -897,6 +906,11 @@ figcaption strong {
   margin-top: 16px;
   font-size: 17px;
   text-align: center;
+}
+
+/* As wide as her palette at most. */
+.mixed .pill {
+  font-size: min(15px, 5.7cqi);
 }
 
 .looks {
@@ -1060,7 +1074,7 @@ dt {
   z-index: -1;
   grid-column: 1 / -1;
   margin: -40px calc(var(--side) * -1) 0;
-  background: url("art/hill-night.webp?v=wardrobe") repeat-x calc(50% - 60px) 0 / 1600px 268px;
+  background: url("art/hill-night.webp?v=wings") repeat-x calc(50% - 60px) 0 / 1600px 268px;
 }
 
 .foot {
@@ -1106,7 +1120,6 @@ dt {
   .p-tapping { --at: 50%; }
   .p-tapping .sfx { right: 18%; }
   .wall { gap: 28px; }
-  .closet { grid-template-columns: minmax(0, 1fr); gap: 100px; }
   .night { grid-template-columns: minmax(0, 1fr) 320px; gap: 0 32px; }
   .stars::after { width: 344px; }
 }
@@ -1125,7 +1138,7 @@ dt {
     bottom: 0;
     height: 388px;
     background-color: transparent;
-    background-image: url("art/hill-near.webp?v=wardrobe"), linear-gradient(var(--grass) 0 0);
+    background-image: url("art/hill-near.webp?v=wings"), linear-gradient(var(--grass) 0 0);
     background-position: calc(50% - 190px) 0, 0 100%;
     background-size: 1600px 268px, 100% 124px;
   }
@@ -1141,6 +1154,7 @@ dt {
   .p-tapping,
   .p-sleepy { grid-column: 1 / -1; }
 
+  .closet { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .wall,
   .looks,
   .agents,
@@ -1204,10 +1218,19 @@ dt {
   .hung + .hung { margin-top: 20px; }
   figcaption { margin-top: 18px; }
   .agents { margin-top: 64px; }
-  .outfits { grid-template-columns: minmax(0, 1fr); gap: 16px; }
-  .outfit { flex-direction: row; align-items: center; gap: 8px; padding: 12px; }
-  .outfit img { width: 42%; }
-  .closet { gap: 72px; }
+  .closet { display: block; }
+  /* Outfits to swipe through, from one edge of the screen to the other. */
+  .outfits {
+    display: flex;
+    overflow-x: auto;
+    gap: 16px;
+    margin: 0 calc(var(--side) * -1);
+    padding: 8px var(--side) 16px;
+    scroll-padding: 0 var(--side);
+    scroll-snap-type: x proximity;
+  }
+  .outfit { flex: 0 0 min(62vw, 250px); scroll-snap-align: start; }
+  .colors { margin-top: 56px; }
   .looks { margin-top: 64px; }
   dl > div { grid-template-columns: minmax(0, 1fr); gap: 4px; }
   .systems { grid-template-columns: minmax(0, 1fr); }

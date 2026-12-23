@@ -113,6 +113,20 @@ test('the wardrobe on the website is the one in the app', () => {
   for (const { id, label } of inApp('theme')) assert.match(page, new RegExp(`data-theme="${id}"[^>]*aria-label="${label}"`));
 });
 
+test('the website and the README count her outfits and her colors right', () => {
+  const words = ['none', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty'];
+  const right = { outfits: Object.keys(buttercup.wardrobe).length, colors: buttercup.themes.length, themes: buttercup.themes.length };
+  for (const file of ['docs/index.html', 'README.md']) {
+    const counts = [...text(file).matchAll(/\b(\w+) (outfits|colors|themes)\b/g)].filter(([, word]) => words.includes(word.toLowerCase()));
+    assert.ok(counts.some(([, , kind]) => kind === 'outfits'), file);
+    for (const [phrase, word, kind] of counts) assert.equal(words.indexOf(word.toLowerCase()), right[kind], `${file} says “${phrase}”`);
+  }
+});
+
+test('the website knows how high her hair stands in every outfit, so her pill floats right above it', () => {
+  for (const outfit of Object.keys(buttercup.wardrobe)) assert.match(styles, new RegExp(`\\[data-outfit="${outfit}"\\][^{}]*\\{ --head: \\d+%; \\}`), outfit);
+});
+
 test('every picture in the README is there', () => {
   const pictures = tagsOf(text('README.md'), 'img');
   assert.ok(pictures.length > 0);
