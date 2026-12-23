@@ -134,7 +134,7 @@ export function iconCell(manifest) {
 const SITE_POSES = ['idle', 'wave', 'thinking', 'reading', 'typingLeft', 'typingRight', 'tapping', 'flustered', 'squish', 'happy', 'celebrate', 'tea', 'gardening', 'sleepy'];
 
 // Her pictures on the website, each with its file in docs/. Every one is drawn
-// in both outfits, because a visitor can change what she wears.
+// in all of her outfits, because a visitor can change what she wears.
 export function siteCells(manifest) {
   const buttercup = manifest.characters.find((c) => c.id === 'buttercup');
   // As the app shows them: one request waiting, and all of the confetti.

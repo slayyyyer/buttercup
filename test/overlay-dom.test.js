@@ -738,11 +738,13 @@ function settingsPayload(edit = () => {}) {
 /**
  * Boot the settings window with its scripts, serving `payload`. It asks main
  * for changes through `answer(type, change)`, which says what comes back, and
- * `asked` lists them. `drawn` lists the frames it draws of her, and `opened` the
- * links it opens. `push(state)` is a change that main tells it about.
+ * `asked` lists them. `loaded` lists what it loads of her, `drawn` the frames it
+ * draws, and `opened` the links it opens. `push(state)` is a change that main
+ * tells it about.
  */
 function bootSettings(payload, { answer = () => ({ ok: true }), confirm = () => true } = {}) {
   const asked = [];
+  const loaded = [];
   const drawn = [];
   const opened = [];
   let push;
@@ -771,9 +773,11 @@ function bootSettings(payload, { answer = () => ({ ok: true }), confirm = () => 
     return draw(ctx, options);
   };
   // jsdom never loads her images, so loading is stubbed as done.
-  ButtercupCharacters.preload = async () => ({ ready: true });
+  ButtercupCharacters.preload = async (_id, look, pose) => {
+    loaded.push(`${look.outfit} ${pose ?? 'in every pose'}`);
+  };
   run(dom.window, scripts.at(-1));
-  return { dom, document: dom.window.document, asked, drawn, opened, push };
+  return { dom, document: dom.window.document, asked, loaded, drawn, opened, push };
 }
 
 test('the settings window boots every pane, including the trimmed Connection one', async () => {
@@ -840,7 +844,7 @@ test('a copy that cannot update itself says in Settings how to get a new version
 const pressed = (document, selector) => [...document.querySelectorAll(selector)].filter((button) => button.getAttribute('aria-pressed') === 'true').map((button) => button.dataset.value);
 
 test('her wardrobe shows her in each outfit, and offers every theme', async () => {
-  const { dom, document, drawn } = bootSettings(settingsPayload((prefs) => {
+  const { dom, document, loaded, drawn } = bootSettings(settingsPayload((prefs) => {
     prefs.characters.buttercup.look = { outfit: 'cherry-dress', theme: 'mint' };
   }));
   try {
@@ -856,6 +860,9 @@ test('her wardrobe shows her in each outfit, and offers every theme', async () =
     const pictures = () => drawn.filter((options) => options.reducedMotion).map(({ look }) => `${look.outfit} ${look.theme}`);
     await waitFor(() => pictures().length === offered('outfit').length, 'a picture for each');
     assert.deepEqual(pictures(), offered('outfit').map((outfit) => `${outfit} mint`));
+    const standing = offered('outfit').map((outfit) => `${outfit} idle`);
+    await waitFor(() => loaded.length > standing.length, 'the rest of what she wears');
+    assert.deepEqual(loaded, [...standing, 'cherry-dress in every pose'], 'the pictures come first, then what the preview needs for a click on a pose');
   } finally {
     dom.window.close();
   }

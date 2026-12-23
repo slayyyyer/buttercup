@@ -592,21 +592,23 @@
     }));
   }
 
-  // Her in each outfit, standing still.
-  function renderOutfitThumbs() {
-    for (const canvas of panel.querySelectorAll('[data-outfit-thumb]')) {
+  // Her in each outfit, standing still. Then the rest of what she wears, so the
+  // preview has every pose at hand.
+  async function renderOutfitThumbs() {
+    if (!prefs) return;
+    await Promise.all([...panel.querySelectorAll('[data-outfit-thumb]')].map(async (canvas) => {
       const look = { ...currentLook(), outfit: canvas.dataset.outfitThumb };
-      ButtercupCharacters.preload(characterId, look).then(() => {
-        if (!canvas.isConnected) return;
-        const { width, height } = canvas.getBoundingClientRect();
-        const dpr = window.devicePixelRatio || 1;
-        canvas.width = Math.round(width * dpr);
-        canvas.height = Math.round(height * dpr);
-        const ctx = canvas.getContext('2d');
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        ButtercupCharacters.draw(ctx, { characterId, look, now: 1000, width, height, baseY: height - 4, reducedMotion: true });
-      });
-    }
+      await ButtercupCharacters.preload(characterId, look, 'idle');
+      if (!canvas.isConnected) return;
+      const { width, height } = canvas.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ButtercupCharacters.draw(ctx, { characterId, look, now: 1000, width, height, baseY: height - 4, reducedMotion: true });
+    }));
+    await ButtercupCharacters.preload(characterId, currentLook());
   }
 
   function render() {

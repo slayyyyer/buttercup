@@ -5,7 +5,7 @@
   const page = document.documentElement;
   const $ = (id) => document.getElementById(id);
   const all = (selector) => [...document.querySelectorAll(selector)];
-  const VERSION = '?v=painter';
+  const VERSION = '?v=wardrobe';
 
   // What her pill and her bubble say in the app, and what she does meanwhile.
   const MOODS = {

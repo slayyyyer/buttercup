@@ -28,7 +28,8 @@
     N: '#2c4a6d', D: '#3f668f', B: '#6f9cc6', L: '#a9d0ec', l: '#d6edfa', P: '#1a1530', H: '#ffffff',
     // Eyeshadow, unless what she wears brings its own.
     S: '#f38fb0', s: '#f9b9cb',
-    // Her lips, and the inside of her mouth.
+    // Her lips, unless what she wears brings its own color, and the inside of
+    // her mouth.
     R: '#cf3f68', p: '#f0708f', m: '#7a1f3c', t: '#ff8fb8', T: '#ffffff',
     // Brows, nose, cheeks.
     O: '#b06a45', o: '#c98a62', n: '#eda18c', C: '#f58cab', c: '#ff6f9f',
@@ -303,18 +304,18 @@
 
   // All that one frame's picture depends on. `key` is the same for two frames
   // exactly when their pictures are.
-  function picture({ state = 'idle', pose = null, blink = false, gaze = { x: 0, y: 0 }, hobby = null, now = 0, stateSince = 0, shadow = null } = {}) {
+  function picture({ state = 'idle', pose = null, blink = false, gaze = { x: 0, y: 0 }, hobby = null, now = 0, stateSince = 0, shadow = null, lips = null } = {}) {
     const parts = features({ state, pose, blink, hobby, now, stateSince });
     const follows = FOLLOWS_GAZE.has(parts.eyes);
     const gx = follows ? steps(gaze?.x, -2, 2) : 0;
     const gy = follows ? steps(gaze?.y, -2, 1) : 0;
-    const key = `${parts.eyes}|${gx},${gy}|${parts.brows}|${parts.mouth}|${parts.cheeks}|${shadow || ''}`;
-    return { parts, gx, gy, shadow, key };
+    const key = `${parts.eyes}|${gx},${gy}|${parts.brows}|${parts.mouth}|${parts.cheeks}|${shadow || ''}|${lips || ''}`;
+    return { parts, gx, gy, shadow, lips, key };
   }
 
-  function paint({ parts, gx, gy, shadow }) {
+  function paint({ parts, gx, gy, shadow, lips }) {
     const face = blank();
-    const inks = shadow ? { ...INKS, S: shadow[0], s: shadow[1] } : INKS;
+    const inks = { ...INKS, ...(shadow && { S: shadow[0], s: shadow[1] }), ...(lips && { R: lips[0], p: lips[1] }) };
     EYES[parts.eyes](face, inks, { gx, gy });
     const [brow, lift] = BROWS[parts.brows];
     stamp(face, brow, BROW.left, BROW.top + lift, inks, { both: true });

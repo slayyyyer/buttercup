@@ -29,6 +29,10 @@ const SLOTS = [
     items: [
       { id: 'studio', label: 'Studio day', hint: 'A tie-dye sweater, ripped jeans, and two brushes in her bun.' },
       { id: 'cherry-dress', label: 'Cherry dress', hint: 'A cherry-print dress, a pink cardigan, and her hair down.' },
+      { id: 'midnight-rose', label: 'Midnight rose', hint: 'A little black dress, lace gloves, red boots, and a rose in her hair.' },
+      { id: 'snow-day', label: 'Snow day', hint: 'A sweater with hearts and snowflakes, a tartan skirt, and a side braid.' },
+      { id: 'garden-day', label: 'Garden day', hint: 'Green overalls, a gingham shirt, and daisies around her bun.' },
+      { id: 'roller-rink', label: 'Roller rink', hint: 'A rainbow tee, flared jeans, roller skates, and a high ponytail.' },
     ],
   },
   {
@@ -64,6 +68,34 @@ const BUILTIN_PRESETS = [
     name: 'Cherry picking',
     description: 'Her good dress, for painting outdoors.',
     look: { outfit: 'cherry-dress', theme: 'rose' },
+  },
+  {
+    id: 'builtin-night-out',
+    characterId: 'buttercup',
+    name: 'Night out',
+    description: 'Her red boots, and a rose to paint by moonlight.',
+    look: { outfit: 'midnight-rose', theme: 'midnight' },
+  },
+  {
+    id: 'builtin-first-snow',
+    characterId: 'buttercup',
+    name: 'First snow',
+    description: 'Her warmest sweater, and snowflakes to paint.',
+    look: { outfit: 'snow-day', theme: 'sky' },
+  },
+  {
+    id: 'builtin-green-thumb',
+    characterId: 'buttercup',
+    name: 'Green thumb',
+    description: 'Daisies in her hair, and her boots in the flower bed.',
+    look: { outfit: 'garden-day', theme: 'mint' },
+  },
+  {
+    id: 'builtin-rainbow-laps',
+    characterId: 'buttercup',
+    name: 'Rainbow laps',
+    description: 'Eight pink wheels and a good song.',
+    look: { outfit: 'roller-rink', theme: 'butter' },
   },
 ];
 

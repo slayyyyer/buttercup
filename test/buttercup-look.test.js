@@ -96,16 +96,18 @@ test('a surprise is always another outfit, in any theme, and now and then a favo
     looks: [saved('best', { outfit: 'cherry-dress', theme: 'midnight' }), saved('same', { outfit: 'studio', theme: 'sky' })],
     favorites: ['best', 'same'],
   });
+  const outfits = new Set();
   const themes = new Set();
   let favorites = 0;
   let seed = 7;
   const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   for (let i = 0; i < 400; i += 1) {
     const look = catalog.randomLook('buttercup', character, random);
-    assert.equal(look.outfit, 'cherry-dress');
+    outfits.add(look.outfit);
     themes.add(look.theme);
-    if (look.theme === 'midnight') favorites += 1;
+    if (look.outfit === 'cherry-dress' && look.theme === 'midnight') favorites += 1;
   }
+  assert.deepEqual([...outfits].sort(), Object.keys(buttercup.wardrobe).filter((outfit) => outfit !== 'studio').sort());
   assert.deepEqual([...themes].sort(), [...buttercup.themes].sort());
   assert.ok(favorites > 150 && favorites < 260, `her favorite came up ${favorites} times in 400`);
 });
@@ -115,8 +117,11 @@ test('daily rotation goes through every look she can wear, and over the ones fro
     looks: [saved('Ball', OLD_LOOK), saved('Picnic', { outfit: 'cherry-dress', theme: 'mint' }), saved('Rest', { outfit: 'studio', theme: 'sky' }, { includeInRotation: false })],
     rotation: { enabled: true, enabledOn: '2026-01-01' },
   });
+  // She starts in the first of them, so the second comes first.
+  const [first, ...rest] = [...catalog.CATALOG.builtinPresets.map(({ name }) => name), 'Picnic'];
+  const round = [...rest, first];
   const worn = [];
-  for (let day = 2; day <= 7; day += 1) {
+  for (let day = 2; day < 2 + 2 * round.length; day += 1) {
     const now = new Date(2026, 0, day, 9).getTime();
     const plan = planRotation({
       prefs: { characters: { buttercup: character } },
@@ -129,5 +134,5 @@ test('daily rotation goes through every look she can wear, and over the ones fro
     // What main.cjs does: store the look, then mark the day.
     character = rotationAfterApply({ ...character, look: catalog.normalizeLook(plan.look, 'buttercup') }, plan, now);
   }
-  assert.deepEqual(worn, ['Cherry picking', 'Picnic', 'Studio day', 'Cherry picking', 'Picnic', 'Studio day']);
+  assert.deepEqual(worn, [...round, ...round]);
 });

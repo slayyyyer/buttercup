@@ -15,8 +15,9 @@
 
   // What she is drawn from in one outfit. Her hair and her sleeves change with
   // what she wears, so each outfit has a set of its own. `shadow` is the
-  // eyeshadow she wears with it, dark and light, if not her everyday pink.
-  function drawings(outfit, shadow = null) {
+  // eyeshadow she wears with it, and `lips` the color of her lips, each dark
+  // and light, if not her everyday pink.
+  function drawings(outfit, shadow = null, lips = null) {
     const files = (poses, suffix = '') => Object.fromEntries(poses.map((pose) => [pose, `buttercup/${outfit}/poses/${pose}${suffix}.svg`]));
     const poses = files(BEHIND);
     const posesFront = files(POSES, '-front');
@@ -28,6 +29,7 @@
       poses: { ...poses, stretch: poses.celebrate },
       posesFront: { ...posesFront, stretch: posesFront.celebrate },
       shadow,
+      lips,
     };
   }
 
@@ -46,6 +48,10 @@
         wardrobe: {
           studio: drawings('studio', ['#7cc4f2', '#bfe4fb']),
           'cherry-dress': drawings('cherry-dress'),
+          'midnight-rose': drawings('midnight-rose', ['#cf5fd6', '#f3b2f2'], ['#b3265f', '#dd5f95']),
+          'snow-day': drawings('snow-day', ['#8fb4ee', '#d5e4ff']),
+          'garden-day': drawings('garden-day', ['#8ccf97', '#d6f2cf']),
+          'roller-rink': drawings('roller-rink', ['#41c7bd', '#b5f1e8'], ['#d8433f', '#ff8a7a']),
         },
         // Where overlay/pixel-face.js paints her features.
         face: { x: 276, y: 280.6, width: 166.7, height: 115.4 },

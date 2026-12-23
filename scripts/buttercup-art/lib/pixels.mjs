@@ -23,9 +23,36 @@ const near = (x, y, poly, grow) => {
   return false;
 };
 
+// The groups of free cells in a grid that touch each other, and that taken
+// cells close in on every side.
+function gaps(taken, [x0, x1], [y0, y1]) {
+  const seen = new Set();
+  const found = [];
+  for (let j = y0; j <= y1; j += 1) {
+    for (let i = x0; i <= x1; i += 1) {
+      const gap = [];
+      let closed = true;
+      const queue = [[i, j]];
+      while (queue.length) {
+        const [a, b] = queue.pop();
+        const key = `${a},${b}`;
+        if (a < x0 || a > x1 || b < y0 || b > y1) closed = false;
+        else if (!taken.has(key) && !seen.has(key)) {
+          seen.add(key);
+          gap.push(key);
+          queue.push([a + 1, b], [a - 1, b], [a, b + 1], [a, b - 1]);
+        }
+      }
+      if (closed && gap.length) found.push(gap);
+    }
+  }
+  return found;
+}
+
 // The stepped outline of some shapes: every grid cell whose middle is in one,
-// or within `grow` of it, traced round.
-export function stepped(shapes, { cell = 9, grow = 0, round = 1.2, ox = 0, oy = 0 } = {}) {
+// or within `grow` of it, traced round. A gap inside it of no more than `fill`
+// cells is closed.
+export function stepped(shapes, { cell = 9, grow = 0, round = 1.2, ox = 0, oy = 0, fill = 0 } = {}) {
   const xs = shapes.flat().map((p) => p[0]);
   const ys = shapes.flat().map((p) => p[1]);
   const span = (values, o) => [Math.floor((Math.min(...values) - grow - o) / cell) - 1, Math.ceil((Math.max(...values) + grow - o) / cell) + 1];
@@ -37,6 +64,7 @@ export function stepped(shapes, { cell = 9, grow = 0, round = 1.2, ox = 0, oy = 
       if (shapes.some((poly) => near(ox + (i + 0.5) * cell, oy + (j + 0.5) * cell, poly, grow))) on.add(`${i},${j}`);
     }
   }
+  for (const gap of fill ? gaps(on, [x0, x1], [y0, y1]) : []) if (gap.length <= fill) gap.forEach((key) => on.add(key));
   const has = (i, j) => on.has(`${i},${j}`);
   const edges = new Map();
   const add = (a, b) => edges.set(a.join(), [...(edges.get(a.join()) ?? []), b]);

@@ -7,6 +7,7 @@ import { recordingContext } from './helpers/recording-context.js';
 
 const STUDIO = { outfit: 'studio', theme: 'plum' };
 const CHERRY = { outfit: 'cherry-dress', theme: 'rose' };
+const MIDNIGHT = { outfit: 'midnight-rose', theme: 'midnight' };
 const OUTFITS = Object.keys(buttercup.wardrobe);
 // Every pose she can be drawn in: a stretch borrows the celebration's arms.
 const POSES = Object.keys(buttercup.wardrobe.studio.posesFront);
@@ -69,6 +70,15 @@ test('until all she is drawn from has loaded she is three dots, and each drawing
   assert.ok(layersDrawn(paint(characters, { look: CHERRY })).includes('cherry-dress/body'));
 });
 
+test('one pose of an outfit can be loaded alone, and is all it takes to draw her in it', async () => {
+  const { characters, requested } = loadCharacters();
+  await characters.preload('buttercup', CHERRY, 'idle');
+  const idle = ['cherry-dress/base', 'cherry-dress/poses/idle', 'cherry-dress/body', 'head', 'cherry-dress/hair', 'cherry-dress/poses/idle-front'];
+  assert.deepEqual(requested, idle.map((file) => `characters/buttercup/${file}.svg`));
+  assert.deepEqual(layersDrawn(paint(characters, { look: CHERRY, poseOverride: 'idle' })).filter((layer) => layer !== 'face'), idle);
+  assert.equal(requested.length, idle.length, 'nothing more is asked for');
+});
+
 test('a drawing that cannot be loaded is named in the log, and leaves her as dots', async () => {
   const { characters, warnings } = await ready(STUDIO, { failing: new Set(['characters/buttercup/studio/hair.svg']) });
   assert.equal(characters.isSettled(), true, 'nothing is left to wait for');
@@ -91,14 +101,16 @@ test('she fills the width of the window, and compact leaves room above her for i
 });
 
 // ---------------------------------------------------------------- her face
-test('her face is painted where the manifest puts it, in the eyeshadow of what she wears', async () => {
+test('her face is painted where the manifest puts it, in the eyeshadow and lip color of what she wears', async () => {
   const scale = FRAME.height / buttercup.size.height;
-  for (const [look, shadow] of [[STUDIO, buttercup.wardrobe.studio.shadow], [CHERRY, null]]) {
+  const { studio, 'midnight-rose': midnight } = buttercup.wardrobe;
+  for (const [look, shadow, lips] of [[STUDIO, studio.shadow, null], [CHERRY, null, null], [MIDNIGHT, midnight?.shadow, midnight?.lips]]) {
     const { characters } = await ready(look);
     const face = faceDrawn(paint(characters, { look }));
     const { x, y, width, height } = buttercup.face;
     assert.deepEqual([face.x, face.y, face.width, face.height], [x * scale, y * scale, width * scale, height * scale]);
     assert.equal(face.shadow, shadow, look.outfit);
+    assert.equal(face.lips, lips, look.outfit);
   }
 });
 

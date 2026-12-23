@@ -76,7 +76,7 @@ test('its links lead somewhere: to a place on the page, or to a file of the vers
   for (const link of downloads) assert.deepEqual([...new Set(link.match(/\d+\.\d+\.\d+/g))], [version], link);
 });
 
-test('the website has every picture npm run art:site draws, at the size it draws it, in both outfits', () => {
+test('the website has every picture npm run art:site draws, at the size it draws it, in every outfit', () => {
   const cells = siteCells(manifest);
   for (const { file, width, height, crop, options } of cells) {
     assert.deepEqual(sizeOf(read(`docs/${file}`)), crop ? [crop.width, crop.height] : [width, height], file);

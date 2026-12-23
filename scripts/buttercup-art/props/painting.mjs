@@ -4,6 +4,10 @@ import { define, n, stops } from '../lib/svg.mjs';
 import { pixels } from '../lib/pixels.mjs';
 
 const PICTURES = {
+  rose: [['...RRRD..', '..RLLRRD.', '.RLRDDRRD', '.RRDLRDRD', '.RRRDDRDD', '..RRRRDD.', 'G..DDDD.G', 'GG..g..GG', '.GG.g.GG.', '...GgG...', '....g....'], { R: '#ff4f84', L: '#ffc2d2', D: '#c4265c', G: '#74c47a', g: '#4f9a5a' }],
+  snowflake: [['....B....', '.B.LBL.B.', '..BLBLB..', '.LLBBBLL.', 'BBBBWBBBB', '.LLBBBLL.', '..BLBLB..', '.B.LBL.B.', '....B....'], { B: '#5aa7ea', L: '#b7dcfa', W: '#ffffff' }],
+  hummingbird: [['.........VV....', '........VVv....', '.......VVvv....', '....TT.VVvv....', '...TKTTVVv.....', 'bbbTTTTTVv.....', '...RRLTTTT.....', '....RRLTTTt....', '.....WWLTTtt...', '.......WTTttt..', '.........t.ttt.', '..........t..tt'], { T: '#2fae98', L: '#8ee6cf', t: '#1c7a72', R: '#e8386a', W: '#fff4e6', K: '#2a1220', b: '#4b3a55', V: '#7f6bd6', v: '#c3b6f5' }],
+  rainbow: [['...RRRRR...', '.RROOOOORR.', '.ROOYYYOOR.', 'ROOYGGGYOOR', 'ROYGBBBGYOR', 'ROYGB.BGYOR', 'WWWGB.BGWWW', 'wWWW...WWWw'], { R: '#ff5f86', O: '#ff9a5c', Y: '#ffd34f', G: '#6fd6a4', B: '#5fbdf2', W: '#ffffff', w: '#e3ecfa' }],
   heart: [['.PPP.PPP.', 'PLLPPPPPD', 'PLPPPPPPD', 'PPPPPPPPD', '.PPPPPPD.', '..PPPPD..', '...PPD...', '....D....'], { P: '#ff5f9e', L: '#ffd0e2', D: '#d93d7d' }],
   flower: [['...PPD...', '...PLD...', 'PPDPPDPPD', 'PLPYYYPLD', 'PPPYOYPPD', '.PPYYYPD.', '.PPDDPPD.', 'PLPD.PLPD', 'PPD..PPD.'], { P: '#ff7f9c', L: '#ffd3dc', D: '#e04a72', Y: '#ffd95e', O: '#f0a93a' }],
 };

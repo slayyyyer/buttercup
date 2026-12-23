@@ -22,6 +22,15 @@ The current feature list, install steps, adapter setup and configuration live in
   her instructions or hooks, and in a checkout, connect your agents again. In
   your own scripts, change `buffy` to `buttercup` and `BUFFY_` to `BUTTERCUP_`.
   [The README](README.md#coming-from-50-or-earlier) has the commands.
+- **She has four new outfits.** Midnight rose is a little black dress with lace
+  gloves, red cowboy boots, and a rose in her hair. Snow day is a sweater with
+  hearts and snowflakes, a tartan skirt, and a side braid. Garden day is green
+  overalls, a gingham shirt, and daisies around her bun. Roller rink is a rainbow
+  tee, flared jeans, roller skates, and a high ponytail. In each she paints
+  something else: a rose, a snowflake, a hummingbird, or a rainbow. Each has a
+  built-in look of its own, and **Settings** shows all six outfits side by side.
+- **Her hair stays off her brush arm.** In the Cherry dress it cut across her
+  wrist when she lifted her brush.
 - **On a Mac she tells you when a new version is out.** macOS lets only signed
   apps update themselves, and her builds are not signed, so an update could never
   install there, and she did not say so. Now she mentions each new version once,
