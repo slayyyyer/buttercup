@@ -4,6 +4,16 @@ Release notes for every version, newest first. Up to 4.0.0 she was called Buffy.
 The current feature list, install steps, adapter setup and configuration live in
 [README.md](README.md).
 
+## Unreleased
+
+- **On Linux your agents still find her after a restart.** Once you had closed
+  her, nothing from Claude Code, Gemini CLI, or Cursor reached her any more, and
+  `/buttercup` failed, while **Settings → Connection** still said "connected".
+  An AppImage is in a new place each time you open it, and the hooks kept looking
+  in the old one. Now she tells them where she is at every start, so connections
+  that are already broken repair themselves. While she is closed, the hooks do
+  nothing, and your agent does not have to wait for them.
+
 ## 6.1.0
 
 - **She has four new outfits.** Midnight rose is a little black dress with lace

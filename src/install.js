@@ -103,33 +103,113 @@ function packagedHookEntry() {
 }
 
 /**
- * A stable launcher survives app updates and works when no system Node is
- * installed. It runs the packaged Electron binary in Node mode, then the CLI
- * hook command. The path never changes between versions.
+ * Whether she runs from an AppImage. That is mounted in another place at every
+ * start, and only for as long as she is open.
  */
-function writeLauncher(file, { entry, exe, args = '' }) {
-  const rest = args ? ` ${args}` : '';
-  let text;
-  if (process.platform === 'win32') {
-    text = [
+function runsFromAppImage(env) {
+  if (!env.APPIMAGE || !env.APPDIR) return false;
+  try {
+    // An AppImage that started her, Cursor for one, leaves its own names here.
+    return !path.relative(fs.realpathSync(env.APPDIR), process.execPath).startsWith('..');
+  } catch {
+    return false;
+  }
+}
+
+/** The copy that is running. Only an AppImage needs to be open to be started. */
+function thisCopy(env) {
+  return {
+    exe: process.execPath,
+    entry: packagedHookEntry(),
+    pid: runsFromAppImage(env) ? process.pid : null,
+  };
+}
+
+const shQuote = (value) => `'${String(value).replaceAll("'", "'\\''")}'`;
+
+/** What an agent reads from a hook with nothing to say, as hook.js writes it. */
+const QUIET = {
+  claude: ["answer=''"],
+  gemini: ["answer='{}'"],
+  cursor: [
+    'case "$1" in',
+    `  beforeSubmitPrompt) answer='{"continue":true}' ;;`,
+    "  *) answer='{}' ;;",
+    'esac',
+  ],
+};
+
+/**
+ * A launcher is what an agent calls, or the `/buttercup` command if there is no
+ * `agent`. It runs the packaged Electron binary in Node mode, so it works when no
+ * system Node is installed. Its own path never changes between versions.
+ *
+ * With a `pid` she runs from an AppImage. Then her program is gone as soon as that
+ * process is, and the launcher has to answer for her: an agent waits for its hooks,
+ * and must not see one fail.
+ */
+export function launcherText({ agent = null, exe, entry, pid = null, platform = process.platform }) {
+  const args = agent ? ` hook ${agent}` : '';
+  if (platform === 'win32') {
+    return [
       '@echo off',
       'rem buttercup-hook-managed',
       'set "ELECTRON_RUN_AS_NODE=1"',
-      `"${exe}" "${entry}"${rest} %*`,
+      `"${exe}" "${entry}"${args} %*`,
       '',
     ].join('\r\n');
-  } else {
-    text = [
+  }
+  if (!pid) {
+    return [
       '#!/bin/sh',
       '# buttercup-hook-managed',
-      `ELECTRON_RUN_AS_NODE=1 exec "${exe}" "${entry}"${rest} "$@"`,
+      `ELECTRON_RUN_AS_NODE=1 exec "${exe}" "${entry}"${args} "$@"`,
       '',
     ].join('\n');
   }
+  const start = `"$program" ${shQuote(entry)}${args} "$@"`;
+  return [
+    '#!/bin/sh',
+    '# buttercup-hook-managed',
+    '# She runs from an AppImage, so her program is only there while she is open.',
+    '# She writes this file again at every start.',
+    `program=${shQuote(exe)}`,
+    'export ELECTRON_RUN_AS_NODE=1 BUTTERCUP_NO_DAEMON=1',
+    ...(agent ? QUIET[agent] : []),
+    '# Once she is gone, anybody can put another program in that place.',
+    `if [ /proc/${pid}/exe -ef "$program" ]; then`,
+    ...(agent
+      ? [
+          '  # If she quits right now, this ends in a crash. Dumping it would take seconds.',
+          '  ulimit -c 0',
+          `  hers=$(${start}) && answer=$hers`,
+          'else',
+          '  # Read what the agent sends, as her hook would, so that it can finish.',
+          '  [ -t 0 ] || timeout 1 cat >/dev/null 2>&1',
+          'fi',
+          `[ -z "$answer" ] || printf '%s\\n' "$answer"`,
+          'exit 0',
+        ]
+      : [
+          `  exec ${start}`,
+          'fi',
+          "echo 'Buttercup is not open. Open the app, then try again.' >&2",
+          'exit 1',
+        ]),
+    '',
+  ].join('\n');
+}
+
+function writeLauncher(file, agent, env) {
+  const text = launcherText({ agent, ...thisCopy(env) });
   try {
-    fs.mkdirSync(path.dirname(file), { recursive: true });
-    fs.writeFileSync(file, text, { mode: 0o755 });
-    if (process.platform !== 'win32') fs.chmodSync(file, 0o755);
+    if (process.platform === 'win32') {
+      fs.mkdirSync(path.dirname(file), { recursive: true });
+      fs.writeFileSync(file, text);
+    } else {
+      // An agent may be starting it right now, so it is replaced in one go.
+      writeAtomic(file, text, 0o755);
+    }
     return file;
   } catch {
     return null;
@@ -138,20 +218,32 @@ function writeLauncher(file, { entry, exe, args = '' }) {
 
 export function ensureLauncher({ env = process.env, packaged = false, agent = 'claude' } = {}) {
   if (!packaged) return null;
-  return writeLauncher(agentLauncherPath(agent, env), {
-    entry: packagedHookEntry(),
-    exe: process.execPath,
-    args: `hook ${agent}`,
-  });
+  return writeLauncher(agentLauncherPath(agent, env), agent, env);
 }
 
 /** The packaged `/buttercup` command uses the same stable Node-mode launcher. */
 export function ensureCommandLauncher({ env = process.env, packaged = false } = {}) {
   if (!packaged) return null;
-  return writeLauncher(commandLauncherPath(env), {
-    entry: packagedHookEntry(),
-    exe: process.execPath,
-  });
+  return writeLauncher(commandLauncherPath(env), null, env);
+}
+
+const launcherFile = (agent, env) => (agent ? agentLauncherPath(agent, env) : commandLauncherPath(env));
+
+/** Whether a launcher starts the copy that is running, and not one that is gone. */
+export function startsThisCopy(agent, env = process.env) {
+  try {
+    return fs.readFileSync(launcherFile(agent, env), 'utf8') === launcherText({ agent, ...thisCopy(env) });
+  } catch {
+    return false;
+  }
+}
+
+/** Make the launchers that are there start the copy that is running. */
+export function refreshLaunchers({ env = process.env } = {}) {
+  for (const agent of ['claude', 'gemini', 'cursor', null]) {
+    const file = launcherFile(agent, env);
+    if (fs.existsSync(file) && !startsThisCopy(agent, env)) writeLauncher(file, agent, env);
+  }
 }
 
 export function hookCommand(
@@ -746,10 +838,10 @@ export function reconnectAgents({ env = process.env } = {}) {
   const folder = FORMER.formerHome(env);
   if (!folder) return [];
   const suffix = process.platform === 'win32' ? '.cmd' : '';
-  const launchers = { hook: 'hook claude', 'hook-gemini': 'hook gemini', 'hook-cursor': 'hook cursor', cli: '' };
-  for (const [name, args] of Object.entries(launchers)) {
+  const launchers = { hook: 'claude', 'hook-gemini': 'gemini', 'hook-cursor': 'cursor', cli: null };
+  for (const [name, agent] of Object.entries(launchers)) {
     const file = path.join(folder, 'bin', `${FORMER.ID}-${name}${suffix}`);
-    if (fs.existsSync(file)) writeLauncher(file, { entry: packagedHookEntry(), exe: process.execPath, args });
+    if (fs.existsSync(file)) writeLauncher(file, agent, env);
   }
 
   const left = [];
