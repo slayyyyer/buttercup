@@ -5,11 +5,11 @@
 cask "buttercup" do
   arch arm: "arm64", intel: "x64"
 
-  version "5.0.0"
-  sha256 arm:   "84ea8299228c14f19e0b6534aa153fcd647d3bbf662baa232834819d845c74d4",
-         intel: "16c7c06001cfbcc2d875afd892cfeee9e7763c3f357b35435bf3fc2510d38375"
+  version "6.0.0"
+  sha256 arm:   "f2d979b0294a78cb93f0eef8c730b2baa0bfc5623e1b0500d06ac95afc1e899f",
+         intel: "d28ed64bef92aa683ea75e6944a06784c9ec5ea0ee9a96dfd200ffca0152baf5"
 
-  url "https://github.com/slayyyyer/buttercup/releases/download/v#{version}/Buffy-#{version}-mac-#{arch}.dmg"
+  url "https://github.com/slayyyyer/buttercup/releases/download/v#{version}/Buttercup-#{version}-mac-#{arch}.dmg"
   name "Buttercup"
   desc "Desktop companion for Claude Code, Gemini CLI, Cursor, and Freebuff"
   homepage "https://github.com/slayyyyer/buttercup"
@@ -19,7 +19,7 @@ cask "buttercup" do
   # they are signed, not before. Electron 45 requires macOS 13.
   depends_on macos: :ventura
 
-  app "Buffy.app"
+  app "Buttercup.app"
 
   # Up to 5.0.0 her files were called buffy.
   zap trash: [
