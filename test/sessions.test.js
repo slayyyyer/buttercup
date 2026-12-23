@@ -7,14 +7,14 @@ import path from 'node:path';
 import { readConfig } from '../src/config.js';
 import { startDaemon } from '../src/daemon.js';
 
-const home = fs.mkdtempSync(path.join(os.tmpdir(), 'buffy-sessions-'));
+const home = fs.mkdtempSync(path.join(os.tmpdir(), 'buttercup-sessions-'));
 const env = {
   ...process.env,
-  BUFFY_HOME: home,
-  BUFFY_FREEBUFF_HOME: `${home}/no-freebuff`,
+  BUTTERCUP_HOME: home,
+  BUTTERCUP_FREEBUFF_HOME: `${home}/no-freebuff`,
   CLAUDE_CONFIG_DIR: `${home}/no-claude`,
 };
-delete env.BUFFY_PORT;
+delete env.BUTTERCUP_PORT;
 
 const baseConfig = readConfig(env);
 const config = {
@@ -34,7 +34,7 @@ async function get(pathname) {
 
 async function postTo(pathname, body, session) {
   const headers = { 'content-type': 'application/json' };
-  if (session) headers['x-buffy-session'] = session;
+  if (session) headers['x-buttercup-session'] = session;
   const res = await fetch(base + pathname, {
     method: 'POST',
     headers,

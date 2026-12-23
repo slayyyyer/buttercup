@@ -2,11 +2,12 @@ import { spawn } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { STATES, VERSION, buffyDir, readConfig } from './config.js';
+import { STATES, VERSION, buttercupDir, readConfig } from './config.js';
 import { startDaemon } from './daemon.js';
 import { normalizeState } from './machine.js';
 import { applyIdleDecay, levelFromXp, loadState } from './state.js';
 import * as client from './client.js';
+import FORMER from './former-name.cjs';
 import { generateHatch } from './hatch.js';
 import { runAgentHook } from './hook.js';
 import { loadPrefs } from './prefs.js';
@@ -27,30 +28,30 @@ import {
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '..');
 
-const HELP = `buffy ${VERSION} — a small companion for your coding agents
+const HELP = `buttercup ${VERSION} — a small companion for your coding agents
 
 Usage:
-  buffy daemon                     run the daemon in the foreground
-  buffy event <state> [options]    send a state change
-      --msg "text"                 speech bubble text
-      --source claude|gemini|cursor|…  who sent it (shown in the bubble)
-      --session <id>               stable identity for concurrent agents
-      --cwd <dir>                  project folder the activity card can open
-  buffy hello                      say hi to Buttercup
-  buffy celebrate [message]        celebrate a verified test or build pass
-  buffy dismiss <session>          clear one concurrent agent session
-  buffy status [--json]            state, mood, XP, daemon health
-  buffy overlay [--dev] [--onboarding] show the always-on-top companion window
-  buffy hatch "<prompt>"           generate a custom sprite with OpenAI Images
-  buffy install claude [--global]  wire Claude Code hooks + /buffy command
-  buffy install gemini [--global]  wire Gemini CLI lifecycle hooks
-  buffy install cursor [--global]  wire Cursor lifecycle hooks
-  buffy install freebuff           add best-effort event instructions to AGENTS.md
-  buffy uninstall claude [--global] remove Claude hooks + /buffy command
-  buffy uninstall gemini [--global] remove Gemini CLI hooks
-  buffy uninstall cursor [--global] remove Cursor hooks
-  buffy uninstall freebuff         remove them from AGENTS.md
-  buffy help | buffy version
+  buttercup daemon                          run the daemon in the foreground
+  buttercup event <state> [options]         send a state change
+      --msg "text"                          speech bubble text
+      --source claude|gemini|cursor|…       who sent it (shown in the bubble)
+      --session <id>                        stable identity for concurrent agents
+      --cwd <dir>                           project folder the activity card can open
+  buttercup hello                           say hi to Buttercup
+  buttercup celebrate [message]             celebrate a verified test or build pass
+  buttercup dismiss <session>               clear one concurrent agent session
+  buttercup status [--json]                 state, mood, XP, daemon health
+  buttercup overlay [--dev] [--onboarding]  show the always-on-top companion window
+  buttercup hatch "<prompt>"                generate a custom sprite with OpenAI Images
+  buttercup install claude [--global]       wire Claude Code hooks + /buttercup command
+  buttercup install gemini [--global]       wire Gemini CLI lifecycle hooks
+  buttercup install cursor [--global]       wire Cursor lifecycle hooks
+  buttercup install freebuff                add best-effort event instructions to AGENTS.md
+  buttercup uninstall claude [--global]     remove Claude hooks + /buttercup command
+  buttercup uninstall gemini [--global]     remove Gemini CLI hooks
+  buttercup uninstall cursor [--global]     remove Cursor hooks
+  buttercup uninstall freebuff              remove them from AGENTS.md
+  buttercup help | buttercup version
 
 States: ${STATES.join(', ')}
 Overlay: drag to move, click to say hi, right-click for the menu.
@@ -135,7 +136,7 @@ function printStatus(snapshot, config) {
   print(
     snapshot.online
       ? `daemon  online at 127.0.0.1:${config.port}${snapshot.pid ? ` (pid ${snapshot.pid})` : ''}`
-      : `daemon  offline — run \`buffy overlay\` or \`buffy daemon\``,
+      : `daemon  offline — run \`buttercup overlay\` or \`buttercup daemon\``,
   );
   if (snapshot.watch?.enabled) {
     print(`watch   ${snapshot.watch.directory} (quiet ${snapshot.watch.quietMs}ms, git ${snapshot.watch.git ? 'on' : 'off'})`);
@@ -164,19 +165,19 @@ async function statusCommand(flags, config) {
 async function eventCommand(rest, flags, config) {
   const raw = rest.join(' ').trim();
   if (!raw) {
-    fail(`buffy: event needs a state. States: ${STATES.join(', ')}`);
+    fail(`buttercup: event needs a state. States: ${STATES.join(', ')}`);
     return 2;
   }
   let state;
   try {
     state = normalizeState(raw);
   } catch (error) {
-    fail(`buffy: ${error.message}`);
+    fail(`buttercup: ${error.message}`);
     return 2;
   }
   const message = typeof flags.msg === 'string' ? flags.msg : null;
-  const source = (typeof flags.source === 'string' ? flags.source : process.env.BUFFY_SOURCE || 'cli').slice(0, 40);
-  const sessionId = (typeof flags.session === 'string' ? flags.session : process.env.BUFFY_SESSION || '')
+  const source = (typeof flags.source === 'string' ? flags.source : process.env.BUTTERCUP_SOURCE || 'cli').slice(0, 40);
+  const sessionId = (typeof flags.session === 'string' ? flags.session : process.env.BUTTERCUP_SESSION || '')
     .trim()
     .slice(0, 96);
   const cwd = (typeof flags.cwd === 'string' ? flags.cwd : process.cwd()).slice(0, 512);
@@ -190,7 +191,7 @@ async function eventCommand(rest, flags, config) {
       ...(cwd ? { cwd } : {}),
     });
   } catch (error) {
-    fail(`buffy: ${error.message}`);
+    fail(`buttercup: ${error.message}`);
     return 1;
   }
   return 0;
@@ -203,7 +204,7 @@ async function helloCommand(config) {
     print(`${snapshot.companion.name} seems pleased. (mood ${snapshot.mood}/100 · ${snapshot.xp} xp)`);
     return 0;
   } catch (error) {
-    fail(`buffy: ${error.message}`);
+    fail(`buttercup: ${error.message}`);
     return 1;
   }
 }
@@ -216,7 +217,7 @@ async function celebrateCommand(rest, config) {
     print(`${snapshot.companion.name} celebrates${message ? `: ${message}` : '.'} (mood ${snapshot.mood}/100 · ${snapshot.xp} xp)`);
     return 0;
   } catch (error) {
-    fail(`buffy: ${error.message}`);
+    fail(`buttercup: ${error.message}`);
     return 1;
   }
 }
@@ -224,7 +225,7 @@ async function celebrateCommand(rest, config) {
 async function dismissCommand(rest, config) {
   const sessionId = rest.join(' ').trim();
   if (!sessionId) {
-    fail('buffy: dismiss needs a session id. Run `buffy status --json` to list active sessions.');
+    fail('buttercup: dismiss needs a session id. Run `buttercup status --json` to list active sessions.');
     return 2;
   }
   try {
@@ -234,7 +235,7 @@ async function dismissCommand(rest, config) {
     print(`Dismissed ${sessionId}. ${active ? `${active} session${active === 1 ? '' : 's'} still active.` : 'All sessions are clear.'}`);
     return 0;
   } catch (error) {
-    fail(`buffy: ${error.message}`);
+    fail(`buttercup: ${error.message}`);
     return 1;
   }
 }
@@ -243,7 +244,7 @@ async function overlayCommand(flags, config) {
   try {
     await client.ensureDaemon({ port: config.port });
   } catch (error) {
-    fail(`buffy: ${error.message}`);
+    fail(`buttercup: ${error.message}`);
     return 1;
   }
 
@@ -251,7 +252,7 @@ async function overlayCommand(flags, config) {
   try {
     ({ default: electronPath } = await import('electron'));
   } catch {
-    fail('buffy: Electron is not installed. Run `npm install` in this project first.');
+    fail('buttercup: Electron is not installed. Run `npm install` in this project first.');
     return 1;
   }
 
@@ -265,17 +266,17 @@ async function overlayCommand(flags, config) {
     detached: true,
     stdio: 'ignore',
     cwd: ROOT,
-    env: { ...process.env, BUFFY_PORT: String(config.port) },
+    env: { ...process.env, BUTTERCUP_PORT: String(config.port) },
   });
   child.unref();
-  print('buffy overlay starting… (drag to move, click to wave, right-click for menu)');
+  print('buttercup overlay starting… (drag to move, click to wave, right-click for menu)');
   return 0;
 }
 
 async function daemonCommand(config) {
   const daemon = await startDaemon({ config });
-  print(`buffy daemon listening on http://127.0.0.1:${daemon.port}`);
-  print(`state: ${path.join(buffyDir(), 'state.json')}`);
+  print(`buttercup daemon listening on http://127.0.0.1:${daemon.port}`);
+  print(`state: ${path.join(buttercupDir(), 'state.json')}`);
   for (const signal of ['SIGINT', 'SIGTERM']) {
     process.on(signal, () => {
       daemon.close().finally(() => process.exit(0));
@@ -287,7 +288,7 @@ async function daemonCommand(config) {
 
 async function hatchCommand(prompt, config) {
   if (!prompt) {
-    fail('buffy: hatch needs a prompt. Try: buffy hatch "a tiny green dragon"');
+    fail('buttercup: hatch needs a prompt. Try: buttercup hatch "a tiny green dragon"');
     return 2;
   }
 
@@ -304,17 +305,17 @@ async function hatchCommand(prompt, config) {
       }
     }
     print(`Hatched! ${file}`);
-    print(online ? 'The overlay has the new sprite.' : 'Run `buffy overlay` to meet the new sprite.');
+    print(online ? 'The overlay has the new sprite.' : 'Run `buttercup overlay` to meet the new sprite.');
     return 0;
   } catch (error) {
     if (error.code === 'MISSING_API_KEY') {
-      fail('buffy: hatch needs OPENAI_API_KEY.');
+      fail('buttercup: hatch needs OPENAI_API_KEY.');
       fail('  PowerShell:  $env:OPENAI_API_KEY = "sk-..."');
       fail('  bash:        export OPENAI_API_KEY="sk-..."');
       fail('Then run the same hatch command again.');
       return 2;
     }
-    fail(`buffy: ${error.message}`);
+    fail(`buttercup: ${error.message}`);
     return 1;
   }
 }
@@ -328,24 +329,24 @@ const HOOK_AGENTS = {
 function installCommand(agent, flags) {
   if (agent === 'freebuff') {
     if (flags.global) {
-      fail('buffy: Freebuff reads AGENTS.md from the project root; --global is not supported.');
+      fail('buttercup: Freebuff reads AGENTS.md from the project root; --global is not supported.');
       return 2;
     }
     try {
       const result = installFreebuff();
-      print('buffy installed for Freebuff (project scope)');
+      print('buttercup installed for Freebuff (project scope)');
       print(`  instructions ${result.agentsPath}`);
       if (result.backups.length) print(`  backups      ${result.backups.join(', ')}`);
       print('The watcher is the dependable signal; AGENTS.md events are best-effort.');
       return 0;
     } catch (error) {
-      fail(`buffy: ${error.message}`);
+      fail(`buttercup: ${error.message}`);
       return 1;
     }
   }
   const selected = HOOK_AGENTS[agent];
   if (!selected) {
-    fail('buffy: install supports "claude", "gemini", "cursor", or "freebuff".');
+    fail('buttercup: install supports "claude", "gemini", "cursor", or "freebuff".');
     return 2;
   }
   try {
@@ -354,7 +355,7 @@ function installCommand(agent, flags) {
       print(`No changes for ${selected.label}: ${result.notes[0]}`);
       return 0;
     }
-    print(`buffy installed for ${selected.label} (${result.scope} scope)`);
+    print(`buttercup installed for ${selected.label} (${result.scope} scope)`);
     print(`  hooks    ${selected.hooks.map((hook) => hook.event).join(', ')}`);
     print(`  settings ${result.settingsPath}`);
     if (result.commandPath) print(`  command  ${result.commandPath}`);
@@ -363,12 +364,12 @@ function installCommand(agent, flags) {
     for (const note of result.notes) print(`  note     ${note}`);
     print(
       agent === 'claude'
-        ? 'Start the overlay with `buffy overlay`, then use /buffy in Claude Code.'
-        : `Start the overlay with \`buffy overlay\`, then open ${selected.label}.`,
+        ? 'Start the overlay with `buttercup overlay`, then use /buttercup in Claude Code.'
+        : `Start the overlay with \`buttercup overlay\`, then open ${selected.label}.`,
     );
     return 0;
   } catch (error) {
-    fail(`buffy: ${error.message}`);
+    fail(`buttercup: ${error.message}`);
     return 1;
   }
 }
@@ -376,21 +377,21 @@ function installCommand(agent, flags) {
 function uninstallCommand(agent, flags) {
   if (agent === 'freebuff') {
     if (flags.global) {
-      fail('buffy: Freebuff reads AGENTS.md from the project root; --global is not supported.');
+      fail('buttercup: Freebuff reads AGENTS.md from the project root; --global is not supported.');
       return 2;
     }
     try {
       const result = uninstallFreebuff();
       if (!result.removed) {
-        print('AGENTS.md has no buffy block.');
+        print('AGENTS.md has no buttercup block.');
       } else {
-        print('buffy removed from Freebuff (project scope)');
+        print('buttercup removed from Freebuff (project scope)');
         print(`  instructions ${result.removedFile ? 'file removed' : 'block removed'}`);
       }
       for (const note of result.notes) print(`  note  ${note}`);
       return 0;
     } catch (error) {
-      fail(`buffy: ${error.message}`);
+      fail(`buttercup: ${error.message}`);
       return 1;
     }
   }
@@ -402,18 +403,18 @@ function uninstallCommand(agent, flags) {
       if (!result.removedHooks) {
         print(`Nothing to remove for ${agent === 'gemini' ? 'Gemini CLI' : 'Cursor'} (${result.scope} scope).`);
       } else {
-        print(`buffy removed from ${agent === 'gemini' ? 'Gemini CLI' : 'Cursor'} (${result.scope} scope)`);
+        print(`buttercup removed from ${agent === 'gemini' ? 'Gemini CLI' : 'Cursor'} (${result.scope} scope)`);
         print(`  hooks removed  ${result.removedHooks}`);
       }
       for (const note of result.notes) print(`  note  ${note}`);
       return 0;
     } catch (error) {
-      fail(`buffy: ${error.message}`);
+      fail(`buttercup: ${error.message}`);
       return 1;
     }
   }
   if (agent !== 'claude') {
-    fail('buffy: uninstall supports "claude", "gemini", "cursor", or "freebuff".');
+    fail('buttercup: uninstall supports "claude", "gemini", "cursor", or "freebuff".');
     return 2;
   }
   try {
@@ -421,19 +422,20 @@ function uninstallCommand(agent, flags) {
     if (!result.removedHooks && !result.removedCommand) {
       print(`Nothing to remove for Claude Code (${result.scope} scope).`);
     } else {
-      print(`buffy removed from Claude Code (${result.scope} scope)`);
+      print(`buttercup removed from Claude Code (${result.scope} scope)`);
       print(`  hooks removed  ${result.removedHooks}`);
       print(`  command        ${result.removedCommand ? 'removed' : 'left in place'}`);
     }
     for (const note of result.notes) print(`  note  ${note}`);
     return 0;
   } catch (error) {
-    fail(`buffy: ${error.message}`);
+    fail(`buttercup: ${error.message}`);
     return 1;
   }
 }
 
 export async function main(argv = process.argv.slice(2)) {
+  FORMER.moveHome();
   const { args, flags } = parseArgs(argv);
   const config = readConfig();
   const command = args[0] || 'help';
@@ -480,7 +482,7 @@ export async function main(argv = process.argv.slice(2)) {
       print(VERSION);
       return 0;
     default:
-      fail(`buffy: unknown command "${command}"`);
+      fail(`buttercup: unknown command "${command}"`);
       print(HELP);
       return 2;
   }

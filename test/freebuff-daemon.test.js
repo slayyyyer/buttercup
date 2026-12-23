@@ -58,7 +58,7 @@ async function waitFor(check, timeoutMs = 4000) {
 }
 
 sqliteTest('the daemon reports a running freebuff turn and keeps following it', async () => {
-  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'buffy-fb-daemon-'));
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'buttercup-fb-daemon-'));
   const freebuffHome = path.join(home, 'freebuff');
   fs.mkdirSync(freebuffHome, { recursive: true });
   const { db } = createProjectDatabase(freebuffHome, 'proj-a', [
@@ -67,11 +67,11 @@ sqliteTest('the daemon reports a running freebuff turn and keeps following it', 
 
   const env = {
     ...process.env,
-    BUFFY_HOME: home,
-    BUFFY_FREEBUFF_HOME: freebuffHome,
+    BUTTERCUP_HOME: home,
+    BUTTERCUP_FREEBUFF_HOME: freebuffHome,
     CLAUDE_CONFIG_DIR: path.join(home, 'no-claude'),
   };
-  delete env.BUFFY_PORT;
+  delete env.BUTTERCUP_PORT;
 
   const base = readConfig(env);
   const daemon = await startDaemon({
@@ -123,7 +123,7 @@ sqliteTest('the daemon reports a running freebuff turn and keeps following it', 
 });
 
 sqliteTest('an explicit AGENTS.md event wins over the database reader', async () => {
-  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'buffy-fb-daemon-'));
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'buttercup-fb-daemon-'));
   const freebuffHome = path.join(home, 'freebuff');
   fs.mkdirSync(freebuffHome, { recursive: true });
   const { db } = createProjectDatabase(freebuffHome, 'proj-a', [
@@ -132,11 +132,11 @@ sqliteTest('an explicit AGENTS.md event wins over the database reader', async ()
 
   const env = {
     ...process.env,
-    BUFFY_HOME: home,
-    BUFFY_FREEBUFF_HOME: freebuffHome,
+    BUTTERCUP_HOME: home,
+    BUTTERCUP_FREEBUFF_HOME: freebuffHome,
     CLAUDE_CONFIG_DIR: path.join(home, 'no-claude'),
   };
-  delete env.BUFFY_PORT;
+  delete env.BUTTERCUP_PORT;
 
   const base = readConfig(env);
   const daemon = await startDaemon({

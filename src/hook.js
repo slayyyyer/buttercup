@@ -1,7 +1,7 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 
-import { buffyFile, ensureBuffyDir, readConfig } from './config.js';
+import { buttercupFile, ensureButtercupDir, readConfig } from './config.js';
 import { ensureDaemon, postEvent, sendCelebration } from './client.js';
 import { explicitSuccess } from './celebrate.js';
 import { mapAgentHook, mapClaudeHook, mapClaudeEvent } from './events.js';
@@ -59,7 +59,7 @@ export function readHookInput({ timeoutMs = 1500 } = {}) {
 
 export function recordHookSeen(agent, event, payload, env, { delivered = false } = {}) {
   try {
-    ensureBuffyDir(env);
+    ensureButtercupDir(env);
     const record = {
       agent,
       at: new Date().toISOString(),
@@ -73,9 +73,9 @@ export function recordHookSeen(agent, event, payload, env, { delivered = false }
       ),
     };
     const text = `${JSON.stringify(record, null, 2)}\n`;
-    fs.writeFileSync(buffyFile(`hook-last-${agent}.json`, env), text);
+    fs.writeFileSync(buttercupFile(`hook-last-${agent}.json`, env), text);
     // Keep the original Claude health file readable by older builds.
-    if (agent === 'claude') fs.writeFileSync(buffyFile('hook-last.json', env), text);
+    if (agent === 'claude') fs.writeFileSync(buttercupFile('hook-last.json', env), text);
   } catch {
     /* health reporting must never break the hook */
   }
@@ -201,7 +201,7 @@ export async function runAgentHook(agentName, eventName, { env = process.env } =
       if (success) await sendCelebration(config.port, success.message);
     }
   } catch (error) {
-    process.stderr.write(`buffy hook: ${error.message}\n`);
+    process.stderr.write(`buttercup hook: ${error.message}\n`);
   }
   recordHookSeen(agent, event, payload, env, { delivered });
   writeHookOutput(agent, event);

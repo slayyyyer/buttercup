@@ -1,4 +1,4 @@
-# Buffy v1.1.0 — Wardrobe and Idle Life
+# Buttercup v1.1.0 — Wardrobe and Idle Life
 
 > **Status:** proposed · 2026-11-06
 > **Baseline:** v1.0.1 (`2cd1681`)
@@ -6,24 +6,24 @@
 
 ## Why
 
-Buffy already reacts well to agents, but she has only one look and one thing to do when nothing is happening. v1.1.0 makes her feel like a companion rather than a status indicator: a wardrobe with real choices, saved looks, and a small idle life of reading, coffee, and stretching.
+Buttercup already reacts well to agents, but she has only one look and one thing to do when nothing is happening. v1.1.0 makes her feel like a companion rather than a status indicator: a wardrobe with real choices, saved looks, and a small idle life of reading, coffee, and stretching.
 
 Success looks like this: any look is two clicks away in a visual wardrobe, the overlay updates instantly, old wardrobe choices survive the upgrade, and a quiet desk gets a pet who reads a book or sips coffee without ever getting in the way of `needs-you`.
 
 ## What exists today
 
-- `overlay/main.cjs` stores four values in `~/.buffy/wardrobe.json` — `bow`, `hat`, `wand`, `theme` — and exposes them through tray radio menus. It sends them to the renderer over IPC.
+- `overlay/main.cjs` stores four values in `~/.buttercup/wardrobe.json` — `bow`, `hat`, `wand`, `theme` — and exposes them through tray radio menus. It sends them to the renderer over IPC.
 - `overlay/renderer.js` is a 1,752-line classic script. It draws the entire character procedurally on a 300×330 transparent canvas. Themes swap a palette object; the rest of the art is hard-coded draw calls.
 - Idle is breathing and blinking. After 30 seconds without activity she enters `sleepy`, and she wakes on hover or click. There is no activity scheduler and no props.
 - A hatched PNG (`sprite.type === 'image'`) replaces the whole body. The renderer skips every procedural layer, including accessories.
 - `src/config.js` owns `config.json` defaults and exposes `writeConfig`. The overlay main process currently reads only `port` from the file.
-- Tests are Node-only (`node --test`). The packaged smoke test checks `#stage`, `#sessions`, `window.buffy`, and `document.readyState`; there is no DOM test harness.
+- Tests are Node-only (`node --test`). The packaged smoke test checks `#stage`, `#sessions`, `window.buttercup`, and `document.readyState`; there is no DOM test harness.
 
 ## Goals
 
 - A wardrobe window with a live preview, browsable categories, mix-and-match outfits and accessories, and saved looks.
 - More visual range: five outfits, five bow choices, four hats, four glasses, three wand styles, and six themes. Each accessory list includes a "none" option.
-- Idle hobbies: reading, drinking coffee, and stretching. They play only when Buffy is idle, are interruptible, and are purely cosmetic.
+- Idle hobbies: reading, drinking coffee, and stretching. They play only when Buttercup is idle, are interruptible, and are purely cosmetic.
 - Existing v1 wardrobe files migrate without losing choices.
 - The overlay, wardrobe window, and docs all agree on one character and one catalog.
 - A clean v1.1.0 release with installers, updater metadata, and updated README/site/screenshots.
@@ -43,7 +43,7 @@ Success looks like this: any look is two clicks away in a visual wardrobe, the o
 - A wardrobe that requires editing JSON to use.
 - Losing a v1 bow, hat, wand, or theme during migration.
 - Two sources of truth for the palette or catalog between the main process and the two pages.
-- A wardrobe window that draws a different Buffy than the overlay.
+- A wardrobe window that draws a different Buttercup than the overlay.
 - Shipping a window that does not fit a 1280×720 desktop.
 
 ## Constraints
@@ -80,7 +80,7 @@ A color wheel, pattern picker, per-layer control, and import/export.
 
 ### 1. Wardrobe model and catalog
 
-`~/.buffy/wardrobe.json` moves to version 2:
+`~/.buttercup/wardrobe.json` moves to version 2:
 
 ```json
 {
@@ -136,11 +136,11 @@ Normalization is the safety boundary: unknown slots, old values, malformed prese
 
 ### 2. Wardrobe window
 
-A standard framed `BrowserWindow`, 760×660, resizable down to 640×560, centered, with the title "Buffy's wardrobe". It uses the onboarding visual language: warm cream background, pink/lilac gradients, rounded cards, and the same system font stack. It loads `overlay/wardrobe.html`, `wardrobe.css`, `wardrobe.js`, and `wardrobe-preload.cjs`.
+A standard framed `BrowserWindow`, 760×660, resizable down to 640×560, centered, with the title "Buttercup's wardrobe". It uses the onboarding visual language: warm cream background, pink/lilac gradients, rounded cards, and the same system font stack. It loads `overlay/wardrobe.html`, `wardrobe.css`, `wardrobe.js`, and `wardrobe-preload.cjs`.
 
 ```
 ┌──────────────────────────────────────────────────────────────────┐
-│  Buffy's wardrobe                                   [Surprise me]│
+│  Buttercup's wardrobe                                   [Surprise me]│
 │  Dress her up. She keeps the look.                               │
 ├────────────────────────┬─────────────────────────────────────────┤
 │                        │ [Looks] [Outfit] [Accessories] [Theme]  │
@@ -162,7 +162,7 @@ A standard framed `BrowserWindow`, 760×660, resizable down to 640×560, centere
 - **Accessories** has four labelled rows: Bow, Hat, Glasses, Wand.
 - **Theme** shows six color swatches.
 - Chips use swatches and labels rather than per-item thumbnails; the live preview is the feedback. `aria-pressed` marks the current item. Arrow keys move within a group, Enter/Space selects.
-- The preview is a 300×340 canvas running the same `BuffyCharacter.draw` as the overlay, in a slow idle bob. The Idle/Reading/Coffee/Stretch chips force a preview pose without changing the overlay. The caption below names the current outfit and theme.
+- The preview is a 300×340 canvas running the same `ButtercupCharacter.draw` as the overlay, in a slow idle bob. The Idle/Reading/Coffee/Stretch chips force a preview pose without changing the overlay. The caption below names the current outfit and theme.
 - The window closes with its title bar or Escape.
 - When the current sprite is a hatched image, a banner says the sprite replaces the built-in character and that outfits/hobbies are previews only. The preview still shows the built-in character so the wardrobe is not a dead end.
 - All changes are applied immediately to the overlay and saved automatically. A failed save shows a short inline message; the change still applies for the session.
@@ -171,7 +171,7 @@ The tray and context menu replace the four old wardrobe submenus with **Wardrobe
 
 ### 3. Rendering architecture
 
-The character art moves out of `renderer.js` into `overlay/character.js`, a classic script exposing `window.BuffyCharacter`:
+The character art moves out of `renderer.js` into `overlay/character.js`, a classic script exposing `window.ButtercupCharacter`:
 
 - `draw(ctx, { now, state, look, width, height, customImage, cursor, hobby, hobbyStartedAt })` draws the shadow, body, wardrobe, props, and ambient effects. The overlay's drag trail stays in `renderer.js`.
 - `paletteFor(theme)` returns the hue and accent values the overlay uses for thinking dots and the keyboard.
@@ -200,7 +200,7 @@ If `customImage` is present, `draw` paints the image and skips every procedural 
 
 ### 4. Idle life
 
-A new classic script, `overlay/hobbies.js`, exposes `window.BuffyHobbies` with a pure scheduler:
+A new classic script, `overlay/hobbies.js`, exposes `window.ButtercupHobbies` with a pure scheduler:
 
 - `createHobbyScheduler({ random, idleHobbies, sleepAfterMs, firstDelayMs, gapMs })`
 - `update(now, { hovered, busy })` returns the active hobby or `null`.
@@ -264,7 +264,7 @@ The tray/context menu adds **Idle hobbies** as a checkbox. There is no UI for `s
 - Bump `package.json` and `package-lock.json` to `1.1.0`. `src/config.js` already derives `VERSION` from `package.json`.
 - Update `README.md`: status, wardrobe window, presets, hobbies, sleep timing, `overlay` config, `wardrobe.json` shape, and the custom-sprite limitation.
 - Update `docs/index.html`: v1.1.0 download links, wardrobe card, idle-life card, and new screenshots.
-- Update `overlay/onboarding.html` to say "Buffy 1.1" and mention the wardrobe window.
+- Update `overlay/onboarding.html` to say "Buttercup 1.1" and mention the wardrobe window.
 - Capture new screenshots of the wardrobe window, reading, and coffee. Keep them in `docs/shots/`.
 - Run `npm test`, `npm run dist:win`, and `npm run smoke:packaged` locally. Tag `v1.1.0` and let the release workflow build macOS and Linux.
 - Verify the published release has all four installers, checksums, and `latest*.yml` with `version: 1.1.0`.

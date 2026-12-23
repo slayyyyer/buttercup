@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import path from 'node:path';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
@@ -57,28 +58,25 @@ test('she is called Buttercup, and a name you gave her yourself is kept', () => 
 test('settings saved before she was renamed are all kept', () => {
   const saved = defaultPrefs();
   saved.version = 3;
-  saved.companion = { ...saved.companion, name: 'Buffy', pronouns: 'they/them' };
+  saved.companion = { ...saved.companion, characterId: 'buffy', name: 'Buffy', pronouns: 'they/them' };
   saved.alerts.sounds = true;
   saved.personality.sleepAfterMs = 60000;
   saved.shortcuts.summon = 'Alt+Space';
-  saved.characters.buffy.look = { outfit: 'cherry-dress', theme: 'mint' };
-  saved.characters.buffy.favorites = ['builtin-cherry-picking'];
+  const hers = { ...saved.characters.buttercup, look: { outfit: 'cherry-dress', theme: 'mint' }, favorites: ['builtin-cherry-picking'] };
+  saved.characters = { buffy: hers };
 
   const prefs = normalizePrefs(structuredClone(saved));
-  assert.equal(prefs.version, 4);
-  assert.deepEqual(prefs, { ...saved, version: 4, companion: { ...saved.companion, name: 'Buttercup' } });
+  const companion = { ...saved.companion, characterId: 'buttercup', name: 'Buttercup' };
+  assert.deepEqual(prefs, { ...saved, version: 4, companion, characters: { buttercup: hers } });
   assert.deepEqual(normalizePrefs(structuredClone(prefs)), prefs, 'and the next start changes nothing');
 });
 
-test('every text the app shows calls her Buttercup', () => {
-  // Code names, the `buffy` command, its folder and the installed program keep
-  // the old one: agents that are already connected, and updates, rely on them.
-  const read = (folder) =>
-    fs.readdirSync(new URL(`../${folder}/`, import.meta.url), { recursive: true })
-      .filter((name) => /\.(c?js|html)$/.test(name))
-      .flatMap((name) =>
-        fs.readFileSync(new URL(`../${folder}/${name}`, import.meta.url), 'utf8').split(/\r?\n/)
-          .filter((line) => /\bBuffy\b/.test(line)).map((line) => line.trim()));
-  // All but the name the settings of 4.0.0 are recognized by.
-  assert.deepEqual([...read('overlay'), ...read('src')], ["const FORMER_NAME = 'Buffy';"]);
+test('only the code that takes over an old copy still knows her old name', () => {
+  const files = ['bin', 'overlay', 'scripts', 'src'].flatMap((folder) =>
+    fs.readdirSync(new URL(`../${folder}/`, import.meta.url), { recursive: true, withFileTypes: true })
+      .filter((entry) => entry.isFile())
+      .map((entry) => path.join(entry.parentPath, entry.name)));
+  assert.ok(files.length > 50);
+  const former = files.filter((file) => /buffy/i.test(path.basename(file) + fs.readFileSync(file, 'latin1')));
+  assert.deepEqual(former.map((file) => path.basename(file)), ['former-name.cjs']);
 });

@@ -4,9 +4,9 @@ import assert from 'node:assert/strict';
 import { createState, normalizeState } from '../src/state.js';
 
 test('new state stores the identity under companion', () => {
-  const state = createState({ name: 'Buffy', seed: 7, now: 0 });
+  const state = createState({ name: 'Buttercup', seed: 7, now: 0 });
   assert.equal(state.version, 2);
-  assert.equal(state.companion.name, 'Buffy');
+  assert.equal(state.companion.name, 'Buttercup');
   assert.equal(state.companion.seed, 7);
   assert.equal('pet' in state, false);
 });

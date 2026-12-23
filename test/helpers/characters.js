@@ -6,12 +6,12 @@ import { recordingContext } from './recording-context.js';
 
 const read = (name) => fs.readFileSync(new URL(`../../overlay/${name}`, import.meta.url), 'utf8');
 
-export const { BUFFY_MANIFEST: manifest } = loadClassic(new URL('../../overlay/characters/manifest.js', import.meta.url));
-export const [buffy] = manifest.characters;
+export const { BUTTERCUP_MANIFEST: manifest } = loadClassic(new URL('../../overlay/characters/manifest.js', import.meta.url));
+export const [buttercup] = manifest.characters;
 
 // What the overlay hands draw() for its window at window scale 1, full and compact.
-export const FULL = { characterId: 'buffy', width: 380, height: 650, baseY: 606 };
-export const COMPACT = { characterId: 'buffy', width: 234, height: 300, baseY: 276, compact: true };
+export const FULL = { characterId: 'buttercup', width: 380, height: 650, baseY: 606 };
+export const COMPACT = { characterId: 'buttercup', width: 234, height: 300, baseY: 276, compact: true };
 // Where her frame is in that full window, and its size.
 export const FRAME = { x: 0, y: 131, width: 380, height: 475 };
 
@@ -41,8 +41,8 @@ export function loadCharacters({ failing = new Set(), filled = () => undefined, 
   const sandbox = {
     console: { ...console, warn: (...args) => warnings.push(args.join(' ')) },
     Image: FakeImage,
-    BUFFY_MANIFEST: manifest,
-    BuffyPixelFace: { draw: (ctx, options) => ctx.face(options) },
+    BUTTERCUP_MANIFEST: manifest,
+    ButtercupPixelFace: { draw: (ctx, options) => ctx.face(options) },
     setTimeout,
     ...globals,
   };
@@ -63,11 +63,11 @@ export function loadCharacters({ failing = new Set(), filled = () => undefined, 
   if (cache) {
     vm.runInContext(read('layer-cache.js'), context);
     // Keep hold of the cache her renderer makes, so a test can count it.
-    const { createLayerCache } = context.BuffyLayerCache;
-    context.BuffyLayerCache.createLayerCache = (options) => (layers = createLayerCache(options));
+    const { createLayerCache } = context.ButtercupLayerCache;
+    context.ButtercupLayerCache.createLayerCache = (options) => (layers = createLayerCache(options));
   }
   vm.runInContext(read('character-system.js'), context);
-  return { characters: context.BuffyCharacters, requested, warnings, created, layers };
+  return { characters: context.ButtercupCharacters, requested, warnings, created, layers };
 }
 
 // Draws one frame of her, and gives back what it asked of the canvas.
@@ -80,7 +80,7 @@ export function paint(characters, options = {}, { scale = 1 } = {}) {
 // The file a layer shows. A cached one is a canvas cut from the canvas the
 // file was drawn on.
 const fileOf = (picture) => (picture.calls ? fileOf(picture.calls.find(({ name }) => name === 'drawImage').args[0]) : picture.src);
-export const layerName = (picture) => fileOf(picture).replace(/^characters\/buffy\/|\.svg$/g, '');
+export const layerName = (picture) => fileOf(picture).replace(/^characters\/buttercup\/|\.svg$/g, '');
 
 // The layers a frame drew, by name and in order, her face among them.
 export function layersDrawn(calls) {

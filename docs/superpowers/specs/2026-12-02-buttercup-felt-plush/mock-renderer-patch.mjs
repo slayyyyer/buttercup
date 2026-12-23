@@ -1,4 +1,4 @@
-// REFERENCE ONLY, kept with docs/superpowers/specs/2026-12-02-buffy-felt-plush-design.md.
+// REFERENCE ONLY, kept with docs/superpowers/specs/2026-12-02-buttercup-felt-plush-design.md.
 // How the mock changed the renderer: the new face box, the tiara, idle arms under the
 // outfit, and drawPixelFace (the pixel-art face). Applied to a copy, never to overlay/.
 // It was written for a throwaway copy of the app during brainstorming. Nothing
@@ -48,8 +48,8 @@ function patcher(text) {
     'face: { x: 256, y: 341, width: 252, height: 126 },\n        pixelFace: { cols: 56, rows: 28 },',
   );
   p.swap(
-    "sunhat: 'buffy/accessories/hat-sunhat.svg',",
-    "sunhat: 'buffy/accessories/hat-sunhat.svg',\n      tiara: 'buffy/accessories/hat-tiara.svg',",
+    "sunhat: 'buttercup/accessories/hat-sunhat.svg',",
+    "sunhat: 'buttercup/accessories/hat-sunhat.svg',\n      tiara: 'buttercup/accessories/hat-tiara.svg',",
   );
   p.swap("hat: ['none', 'beret', 'party', 'sunhat'],", "hat: ['none', 'beret', 'party', 'sunhat', 'tiara'],");
   fs.writeFileSync(live, p.code);

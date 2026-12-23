@@ -109,8 +109,8 @@ async function connect(target) {
   return socket;
 }
 
-const home = fs.mkdtempSync(path.join(os.tmpdir(), 'buffy-precedence-home-'));
-const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'buffy-precedence-profile-'));
+const home = fs.mkdtempSync(path.join(os.tmpdir(), 'buttercup-precedence-home-'));
+const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'buttercup-precedence-profile-'));
 const port = await freePort();
 let cdp = await freePort();
 // Two sequential probes can hand back the same ephemeral port.
@@ -139,7 +139,7 @@ const child = spawn(
   ],
   {
     cwd: ROOT,
-    env: { ...process.env, BUFFY_HOME: home, BUFFY_PORT: String(port) },
+    env: { ...process.env, BUTTERCUP_HOME: home, BUTTERCUP_PORT: String(port) },
     stdio: ['ignore', 'pipe', 'pipe'],
   },
 );
@@ -188,7 +188,7 @@ try {
   async function openConnectionPanel(attempt) {
     const overlay = await findTarget('overlay/index.html', 'the overlay window');
     const overlaySocket = await connect(overlay);
-    const opened = await evaluate(overlaySocket, "window.buffy.openSettings('connection')", 10 + attempt);
+    const opened = await evaluate(overlaySocket, "window.buttercup.openSettings('connection')", 10 + attempt);
     if (opened !== true) console.log(`     openSettings returned ${JSON.stringify(opened)}`);
     overlaySocket.close();
   }

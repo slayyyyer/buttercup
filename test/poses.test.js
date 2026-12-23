@@ -1,12 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import { buffy, loadCharacters } from './helpers/characters.js';
+import { buttercup, loadCharacters } from './helpers/characters.js';
 import { loadClassic } from './helpers/classic.js';
 
 const { poseFor } = loadCharacters().characters;
-const { HOBBIES } = loadClassic(new URL('../overlay/hobbies.js', import.meta.url)).BuffyHobbies;
-const { WEIGHTS } = loadClassic(new URL('../overlay/pose-smoother.js', import.meta.url)).BuffyPoses;
+const { HOBBIES } = loadClassic(new URL('../overlay/hobbies.js', import.meta.url)).ButtercupHobbies;
+const { WEIGHTS } = loadClassic(new URL('../overlay/pose-smoother.js', import.meta.url)).ButtercupPoses;
 
 test('what an agent does decides her pose', () => {
   for (const [options, pose] of [
@@ -52,9 +52,9 @@ test('every pose she can take is drawn in every outfit, and ranked against the o
       for (const hobby of [null, ...HOBBIES]) for (const flag of flags) taken.add(poseFor({ state, category, hobby, ...flag }));
     }
   }
-  for (const [outfit, { posesFront }] of Object.entries(buffy.wardrobe)) {
+  for (const [outfit, { posesFront }] of Object.entries(buttercup.wardrobe)) {
     for (const pose of taken) assert.ok(posesFront[pose], `${pose} has no drawing in ${outfit}`);
-    assert.deepEqual([...buffy.supportedPoses, 'stretch'].sort(), Object.keys(posesFront).sort(), outfit);
+    assert.deepEqual([...buttercup.supportedPoses, 'stretch'].sort(), Object.keys(posesFront).sort(), outfit);
   }
   assert.deepEqual([...taken].sort(), Object.keys(WEIGHTS).sort());
 });

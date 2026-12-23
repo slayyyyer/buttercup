@@ -1,4 +1,4 @@
-# Buffy felt-plush — build ledger
+# Buttercup felt-plush — build ledger
 
 ## Performance
 
@@ -198,7 +198,7 @@ After the final review's fixes, cached, scale 1.75:
 - Themes on the blue princess dress: each theme gives the dress its own colour (sky light blue, mint green, butter yellow, rose pink, lavender purple, midnight deep navy). Plum keeps the blue as drawn, and other outfits keep today's tints.
 - Wave: add felt-style motion lines beside her waving mitten, and move the wave heart off her pink rim so it shows.
 - Touch-ups: make the thinking and needs-you faces read differently from idle, brighten the working face's >_ prompt, and keep confetti off her screen.
-- Accessories (decided the same day): Buffy's bows, beret, party hat, sun hat, glasses and wands are not redrawn. They are hidden for her, and she keeps the tiara.
+- Accessories (decided the same day): Buttercup's bows, beret, party hat, sun hat, glasses and wands are not redrawn. They are hidden for her, and she keeps the tiara.
 
 ### Checkpoint 2: signed off 2026-12-06
 

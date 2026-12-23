@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 
-import { buffyFile, ensureBuffyDir } from './config.js';
+import { buttercupFile, ensureButtercupDir } from './config.js';
 import { paletteFromSeed } from './palette.js';
 
 export const STATE_VERSION = 2;
@@ -73,21 +73,21 @@ export function normalizeState(raw) {
 
 export function loadState(env = process.env) {
   try {
-    return normalizeState(JSON.parse(fs.readFileSync(buffyFile('state.json', env), 'utf8')));
+    return normalizeState(JSON.parse(fs.readFileSync(buttercupFile('state.json', env), 'utf8')));
   } catch {
     return null;
   }
 }
 
 export function saveState(state, env = process.env) {
-  ensureBuffyDir(env);
-  const file = buffyFile('state.json', env);
+  ensureButtercupDir(env);
+  const file = buttercupFile('state.json', env);
   const tmp = `${file}.${process.pid}.${Math.random().toString(36).slice(2, 8)}.tmp`;
   fs.writeFileSync(tmp, `${JSON.stringify(state, null, 2)}\n`);
   fs.renameSync(tmp, file);
 }
 
-/** Being ignored makes a buffy a little quieter. */
+/** Being ignored makes her a little quieter. */
 export function applyIdleDecay(state, now = Date.now()) {
   const last = Date.parse(state.lastSeen || '') || now;
   const hours = Math.max(0, (now - last) / 3_600_000);

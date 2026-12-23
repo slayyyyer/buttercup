@@ -1,22 +1,22 @@
-// REFERENCE ONLY, kept with docs/superpowers/specs/2026-12-02-buffy-felt-plush-design.md.
+// REFERENCE ONLY, kept with docs/superpowers/specs/2026-12-02-buttercup-felt-plush-design.md.
 // The script that drew the approved mock: base (body, boots, head), idle arms, the blue
 // princess dress and the tiara. Its felt() filter and head-building code are the approved recipe.
 // It was written for a throwaway copy of the app during brainstorming. Nothing
 // in the app or the tests runs it, and the real art script replaces it.
 
-// Plush-robot Buffy, after the user's reference image: a felt pixel-cloud head
+// Plush-robot Buttercup, after the user's reference image: a felt pixel-cloud head
 // with a dark pixel screen, glossy headphones, a gold heart tiara, a blue satin
 // princess dress, mitten arms and stepped-sole boots.
 //
 // Shapes are authored in the reference image's own pixel space (its centre
-// line is x=282, feet at y=410) and mapped onto Buffy's 512x640 canvas with
+// line is x=282, feet at y=410) and mapped onto Buttercup's 512x640 canvas with
 // one transform. The screen is authored in canvas units on the face's pixel
 // grid (4.5 units a cell), so its stepped corners line up with the face.
 import fs from 'node:fs';
 import path from 'node:path';
 
 const HERE = path.dirname(new URL(import.meta.url).pathname).replace(/^\/([A-Za-z]:)/, '$1');
-const DEST = path.join(HERE, 'mock', 'overlay', 'characters', 'buffy');
+const DEST = path.join(HERE, 'mock', 'overlay', 'characters', 'buttercup');
 const KEEP = path.join(HERE, 'plush');
 const REF = 'matrix(1.3 0 0 1.3 -110.6 53)';
 const C = 282;

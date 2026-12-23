@@ -71,9 +71,9 @@ class Updater extends EventEmitter {
  */
 export async function startInstalled({ home, platform, signed, env = {}, latest = RUNNING }) {
   // The modules in src/ read the real environment, so that names the folder too.
-  process.env.BUFFY_HOME = home;
+  process.env.BUTTERCUP_HOME = home;
 
-  const execPath = platform === 'darwin' ? '/Applications/Buffy.app/Contents/MacOS/Buffy' : '/opt/buffy/buffy';
+  const execPath = platform === 'darwin' ? '/Applications/Buttercup.app/Contents/MacOS/Buttercup' : '/opt/buttercup/buttercup';
   const updater = new Updater(latest);
   const handlers = new Map();
   const timers = [];
@@ -183,7 +183,7 @@ export async function startInstalled({ home, platform, signed, env = {}, latest 
       platform,
       execPath,
       argv: [execPath],
-      env: { BUFFY_HOME: home, ...env },
+      env: { BUTTERCUP_HOME: home, ...env },
       pid: process.pid,
       resourcesPath: path.join(home, 'resources'),
     },

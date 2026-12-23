@@ -5,7 +5,8 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { buffyDir, buffyFile, ensureBuffyDir, readConfig, VERSION, STATES } from './config.js';
+import { buttercupDir, buttercupFile, ensureButtercupDir, readConfig, VERSION, STATES } from './config.js';
+import FORMER from './former-name.cjs';
 import { createFreebuffAdapter, FREEBUFF_SESSION_ID, freebuffProjectsRoot } from './freebuff.js';
 import { createMachine, normalizeState } from './machine.js';
 import { applyIdleDecay, createState, levelFromXp, loadState, saveState, clamp } from './state.js';
@@ -68,7 +69,7 @@ function readJsonBody(req, callback) {
  * one another. The source travels with the event for the bubble.
  */
 export function createDaemon({ config = readConfig(), env = process.env } = {}) {
-  ensureBuffyDir(env);
+  ensureButtercupDir(env);
   const store = loadState(env) || createState({});
   applyIdleDecay(store, Date.now());
   store.counters.sessions += 1;
@@ -213,7 +214,7 @@ export function createDaemon({ config = readConfig(), env = process.env } = {}) 
 
   function controlAuthorized(req) {
     if (req.headers.origin) return false;
-    const supplied = req.headers['x-buffy-control'];
+    const supplied = req.headers['x-buttercup-control'];
     if (typeof supplied !== 'string' || supplied.length !== controlToken.length) return false;
     try {
       return crypto.timingSafeEqual(Buffer.from(supplied), Buffer.from(controlToken));
@@ -325,7 +326,7 @@ export function createDaemon({ config = readConfig(), env = process.env } = {}) 
   }
 
   function spriteRoot() {
-    return path.join(buffyDir(env), 'sprites');
+    return path.join(buttercupDir(env), 'sprites');
   }
 
   function validSprite(candidate) {
@@ -509,7 +510,7 @@ export function createDaemon({ config = readConfig(), env = process.env } = {}) 
       res.writeHead(204, {
         'access-control-allow-origin': '*',
         'access-control-allow-methods': 'GET, POST, OPTIONS',
-        'access-control-allow-headers': 'content-type, x-buffy-source, x-buffy-session',
+        'access-control-allow-headers': 'content-type, x-buttercup-source, x-buttercup-session',
         'access-control-max-age': '600',
       });
       res.end();
@@ -519,7 +520,7 @@ export function createDaemon({ config = readConfig(), env = process.env } = {}) 
     if (req.method === 'GET' && url.pathname === '/health') {
       return sendJson(res, 200, {
         ok: true,
-        service: 'buffy',
+        service: 'buttercup',
         version: VERSION,
         pid: process.pid,
         port: server.address()?.port ?? null,
@@ -624,7 +625,7 @@ export function createDaemon({ config = readConfig(), env = process.env } = {}) 
       readJsonBody(req, (err, body) => {
         if (err) return sendJson(res, err.status || 400, { ok: false, error: err.message });
         try {
-          const headerSession = req.headers['x-buffy-session'];
+          const headerSession = req.headers['x-buttercup-session'];
           const sessionId =
             body.sessionId ??
             body.session ??
@@ -632,7 +633,7 @@ export function createDaemon({ config = readConfig(), env = process.env } = {}) 
           const current = dispatch({
             ...body,
             sessionId,
-            source: body.source || req.headers['x-buffy-source'],
+            source: body.source || req.headers['x-buttercup-source'],
           });
           if (body.decision && waitForDecision(body.decision, current, res)) return;
           sendJson(res, 200, { ok: true, current, state: snapshot() });
@@ -722,8 +723,8 @@ export function createDaemon({ config = readConfig(), env = process.env } = {}) 
     clients.clear();
     await new Promise((resolve) => server.close(resolve));
     try {
-      const runtime = JSON.parse(fs.readFileSync(buffyFile('runtime.json', env), 'utf8'));
-      if (runtime.pid === process.pid) fs.rmSync(buffyFile('runtime.json', env), { force: true });
+      const runtime = JSON.parse(fs.readFileSync(buttercupFile('runtime.json', env), 'utf8'));
+      if (runtime.pid === process.pid) fs.rmSync(buttercupFile('runtime.json', env), { force: true });
     } catch {
       /* nothing to clean up */
     }
@@ -746,7 +747,7 @@ export function createDaemon({ config = readConfig(), env = process.env } = {}) 
 }
 
 export async function startDaemon({ config = readConfig(), env = process.env, port = config.port, quiet = false } = {}) {
-  ensureBuffyDir(env);
+  ensureButtercupDir(env);
   const daemon = createDaemon({ config, env });
   const actualPort = await daemon.listen(port);
   const runtime = {
@@ -756,7 +757,7 @@ export async function startDaemon({ config = readConfig(), env = process.env, po
     version: VERSION,
     controlToken: daemon.controlToken,
   };
-  const runtimeFile = buffyFile('runtime.json', env);
+  const runtimeFile = buttercupFile('runtime.json', env);
   fs.writeFileSync(runtimeFile, `${JSON.stringify(runtime, null, 2)}\n`);
   try {
     fs.chmodSync(runtimeFile, 0o600);
@@ -764,25 +765,26 @@ export async function startDaemon({ config = readConfig(), env = process.env, po
     /* Windows and some filesystems do not expose POSIX modes */
   }
   if (!quiet) {
-    process.stderr.write(`buffy daemon: http://127.0.0.1:${actualPort} (state: ${buffyFile('state.json', env)})\n`);
+    process.stderr.write(`buttercup daemon: http://127.0.0.1:${actualPort} (state: ${buttercupFile('state.json', env)})\n`);
   }
   return { ...daemon, port: actualPort };
 }
 
 const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 if (isMain) {
+  FORMER.moveHome();
   const config = readConfig();
-  startDaemon({ config, quiet: Boolean(process.env.BUFFY_QUIET) })
+  startDaemon({ config, quiet: Boolean(process.env.BUTTERCUP_QUIET) })
     .then(({ port, close }) => {
       const shutdown = () => {
         close().finally(() => process.exit(0));
       };
       process.on('SIGINT', shutdown);
       process.on('SIGTERM', shutdown);
-      process.stdout.write(`buffy daemon listening on 127.0.0.1:${port}\n`);
+      process.stdout.write(`buttercup daemon listening on 127.0.0.1:${port}\n`);
     })
     .catch((error) => {
-      process.stderr.write(`buffy daemon: ${error.message}\n`);
+      process.stderr.write(`buttercup daemon: ${error.message}\n`);
       process.exit(error.code === 'EADDRINUSE' ? 0 : 1);
     });
 }

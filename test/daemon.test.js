@@ -7,14 +7,14 @@ import path from 'node:path';
 import { readConfig } from '../src/config.js';
 import { startDaemon } from '../src/daemon.js';
 
-const home = fs.mkdtempSync(path.join(os.tmpdir(), 'buffy-daemon-'));
+const home = fs.mkdtempSync(path.join(os.tmpdir(), 'buttercup-daemon-'));
 const env = {
   ...process.env,
-  BUFFY_HOME: home,
-  BUFFY_FREEBUFF_HOME: `${home}/no-freebuff`,
+  BUTTERCUP_HOME: home,
+  BUTTERCUP_FREEBUFF_HOME: `${home}/no-freebuff`,
   CLAUDE_CONFIG_DIR: `${home}/no-claude`,
 };
-delete env.BUFFY_PORT;
+delete env.BUTTERCUP_PORT;
 
 const baseConfig = readConfig(env);
 const config = { ...baseConfig, port: 0, doneHoldMs: 180, watch: { ...baseConfig.watch, enabled: false } };
@@ -45,7 +45,7 @@ test('health and initial state', async () => {
   const health = await get('/health');
   assert.equal(health.status, 200);
   assert.equal(health.body.ok, true);
-  assert.equal(health.body.service, 'buffy');
+  assert.equal(health.body.service, 'buttercup');
 
   const state = await get('/state');
   assert.equal(state.status, 200);

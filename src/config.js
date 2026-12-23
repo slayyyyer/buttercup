@@ -11,16 +11,16 @@ export const DEFAULT_SESSION_TTL_MS = 30 * 60 * 1000;
 /** The six states the companion can be in. Everything else is mapped onto these. */
 export const STATES = ['idle', 'thinking', 'working', 'needs-you', 'done', 'error'];
 
-export function buffyDir(env = process.env) {
-  return env.BUFFY_HOME ? path.resolve(env.BUFFY_HOME) : path.join(os.homedir(), '.buffy');
+export function buttercupDir(env = process.env) {
+  return env.BUTTERCUP_HOME ? path.resolve(env.BUTTERCUP_HOME) : path.join(os.homedir(), '.buttercup');
 }
 
-export function buffyFile(name, env = process.env) {
-  return path.join(buffyDir(env), name);
+export function buttercupFile(name, env = process.env) {
+  return path.join(buttercupDir(env), name);
 }
 
-export function ensureBuffyDir(env = process.env) {
-  const dir = buffyDir(env);
+export function ensureButtercupDir(env = process.env) {
+  const dir = buttercupDir(env);
   fs.mkdirSync(dir, { recursive: true });
   return dir;
 }
@@ -71,8 +71,8 @@ const BUILTIN = {
       'target',
       'coverage',
       'artifacts',
-      '.buffy',
-      '*.buffy-backup-*',
+      '.buttercup',
+      '*.buttercup-backup-*',
     ],
   },
   hatch: {
@@ -91,10 +91,10 @@ function clampNumber(value, fallback, min, max) {
 }
 
 export function readConfig(env = process.env) {
-  ensureBuffyDir(env);
+  ensureButtercupDir(env);
   let raw = {};
   try {
-    raw = JSON.parse(fs.readFileSync(buffyFile('config.json', env), 'utf8'));
+    raw = JSON.parse(fs.readFileSync(buttercupFile('config.json', env), 'utf8'));
   } catch {
     /* missing or malformed config falls back to defaults */
   }
@@ -109,7 +109,7 @@ export function readConfig(env = process.env) {
   return {
     ...BUILTIN,
     ...raw,
-    port: clampNumber(env.BUFFY_PORT ?? raw.port, BUILTIN.port, 0, 65535),
+    port: clampNumber(env.BUTTERCUP_PORT ?? raw.port, BUILTIN.port, 0, 65535),
     doneHoldMs: clampNumber(raw.doneHoldMs, BUILTIN.doneHoldMs, 250, 120_000),
     sessionTtlMs: clampNumber(raw.sessionTtlMs, BUILTIN.sessionTtlMs, 60_000, 86_400_000),
     livenessMs: clampNumber(raw.livenessMs, BUILTIN.livenessMs, 5_000, 1_800_000),
@@ -201,12 +201,12 @@ export function configSourceLocks(base = {}) {
   };
 }
 
-/** Merge a patch into ~/.buffy/config.json, preserving unknown keys. */
+/** Merge a patch into ~/.buttercup/config.json, preserving unknown keys. */
 export function writeConfig(patch, env = process.env) {
   const current = readConfig(env);
   let raw = {};
   try {
-    raw = JSON.parse(fs.readFileSync(buffyFile('config.json', env), 'utf8'));
+    raw = JSON.parse(fs.readFileSync(buttercupFile('config.json', env), 'utf8'));
   } catch {
     /* start from an empty file */
   }
@@ -218,7 +218,7 @@ export function writeConfig(patch, env = process.env) {
     freebuff: { ...current.freebuff, ...(patch.freebuff || {}) },
     claudeTranscript: { ...current.claudeTranscript, ...(patch.claudeTranscript || {}) },
   };
-  ensureBuffyDir(env);
-  fs.writeFileSync(buffyFile('config.json', env), `${JSON.stringify(next, null, 2)}\n`);
+  ensureButtercupDir(env);
+  fs.writeFileSync(buttercupFile('config.json', env), `${JSON.stringify(next, null, 2)}\n`);
   return next;
 }

@@ -76,5 +76,5 @@
     return { push, reset, current: () => current };
   }
 
-  globalThis.BuffyPoses = { createPoseSmoother, weightFor, WEIGHTS };
+  globalThis.ButtercupPoses = { createPoseSmoother, weightFor, WEIGHTS };
 })();

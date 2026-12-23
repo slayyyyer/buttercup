@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { loadClassic } from './helpers/classic.js';
 import { recordingContext } from './helpers/recording-context.js';
 
-const { createLayerCache } = loadClassic(new URL('../overlay/layer-cache.js', import.meta.url)).BuffyLayerCache;
+const { createLayerCache } = loadClassic(new URL('../overlay/layer-cache.js', import.meta.url)).ButtercupLayerCache;
 
 // A cache on a clock the test moves, and the canvases it made: two a layer,
 // the whole layer and the part of it that is kept.

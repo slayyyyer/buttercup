@@ -6,6 +6,6 @@ main()
     process.exitCode = code ?? 0;
   })
   .catch((error) => {
-    process.stderr.write(`buffy: ${error?.stack || error?.message || error}\n`);
+    process.stderr.write(`buttercup: ${error?.stack || error?.message || error}\n`);
     process.exitCode = 1;
   });

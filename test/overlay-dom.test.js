@@ -5,7 +5,7 @@ import { createRequire } from 'node:module';
 import { JSDOM } from 'jsdom';
 
 import { defaultPrefs, normalizePrefs } from '../src/prefs.js';
-import { buffy } from './helpers/characters.js';
+import { buttercup } from './helpers/characters.js';
 
 const require = createRequire(import.meta.url);
 const catalog = require('../overlay/catalog.cjs');
@@ -117,7 +117,7 @@ function bootOverlay({ prepare, before, query } = {}) {
     return () => handlers.delete(name);
   };
   const dom = boot('index.html', (window) => {
-    window.buffy = overlayApi(listen);
+    window.buttercup = overlayApi(listen);
     prepare?.(window);
   }, query);
   const scripts = scriptsOf('index.html');
@@ -229,11 +229,11 @@ test('the overlay draws the default look before preferences arrive', async () =>
   const { dom } = bootOverlay({
     // Preferences never arrive: no prefs event, and hello never answers.
     prepare: (window) => {
-      window.buffy.hello = () => new Promise(() => {});
+      window.buttercup.hello = () => new Promise(() => {});
     },
     before: (window) => {
-      const draw = window.BuffyCharacters.draw;
-      window.BuffyCharacters.draw = (ctx, options) => {
+      const draw = window.ButtercupCharacters.draw;
+      window.ButtercupCharacters.draw = (ctx, options) => {
         drawn.push(options);
         return draw(ctx, options);
       };
@@ -241,8 +241,8 @@ test('the overlay draws the default look before preferences arrive', async () =>
   });
   try {
     await waitFor(() => drawn.length > 0, 'the first frame');
-    assert.equal(drawn[0].characterId, 'buffy');
-    assert.deepEqual({ ...drawn[0].look }, { ...buffy.defaultLook });
+    assert.equal(drawn[0].characterId, 'buttercup');
+    assert.deepEqual({ ...drawn[0].look }, { ...buttercup.defaultLook });
   } finally {
     dom.window.close();
   }
@@ -258,7 +258,7 @@ const TOP_ROW = { plum: 222, rose: 149, mint: 148, midnight: 233 };
 // Return greetings are off, so she is idle (and her pill is laid out) at once.
 function prefsEvent(theme = 'plum', edit = () => {}) {
   const prefs = normalizePrefs(defaultPrefs(), { now: Date.now() });
-  prefs.characters.buffy.look = { outfit: LOOKS[theme], theme };
+  prefs.characters.buttercup.look = { outfit: LOOKS[theme], theme };
   prefs.personality.returnGreetings = false;
   edit(prefs);
   return { prefs, mode: 'full', scale: 1 };
@@ -266,7 +266,7 @@ function prefsEvent(theme = 'plum', edit = () => {}) {
 
 /**
  * An overlay whose warm-ups the test watches. With `hold`, each call to
- * BuffyCharacters.warm waits in `warms` until the test settles it; without,
+ * ButtercupCharacters.warm waits in `warms` until the test settles it; without,
  * it resolves at once. `events` lists the frames drawn and the warm-ups asked
  * for, in order; `aging` the calls that pause, resume or trim her bitmaps; and
  * timers of 30 s or more wait in `longTimers` for the test to run them. The
@@ -309,24 +309,24 @@ function bootWarmingOverlay({ hold = true } = {}) {
       };
     },
     before: (window) => {
-      const { BuffyCharacters } = window;
-      const draw = BuffyCharacters.draw;
-      BuffyCharacters.draw = (ctx, options) => {
+      const { ButtercupCharacters } = window;
+      const draw = ButtercupCharacters.draw;
+      ButtercupCharacters.draw = (ctx, options) => {
         seen.lastDrawn = options.look.theme;
         seen.frames += 1;
         events.push({ kind: 'draw', options });
         return draw(ctx, options);
       };
       // jsdom never loads her images, so loading is stubbed as done.
-      BuffyCharacters.preload = async () => ({ ready: true });
-      BuffyCharacters.warm = (_ctx, options, how = {}) => {
+      ButtercupCharacters.preload = async () => ({ ready: true });
+      ButtercupCharacters.warm = (_ctx, options, how = {}) => {
         events.push({ kind: 'warm', options, how });
         if (!hold) return Promise.resolve();
         return new Promise((resolve, reject) => warms.push({ resolve, reject }));
       };
-      BuffyCharacters.pauseAging = () => aging.push({ kind: 'pause' });
-      BuffyCharacters.resumeAging = () => aging.push({ kind: 'resume' });
-      BuffyCharacters.trim = (_ctx, frames) => aging.push({ kind: 'trim', frames });
+      ButtercupCharacters.pauseAging = () => aging.push({ kind: 'pause' });
+      ButtercupCharacters.resumeAging = () => aging.push({ kind: 'resume' });
+      ButtercupCharacters.trim = (_ctx, frames) => aging.push({ kind: 'trim', frames });
     },
   });
   const afterFrames = async (count) => {
@@ -340,9 +340,9 @@ test('a frozen shot shows her as her preferences have her, even when they arrive
   const drawn = [];
   const { dom, handlers } = bootOverlay({
     query: '?shot=frozen',
-    before: ({ BuffyCharacters }) => {
-      const { draw } = BuffyCharacters;
-      BuffyCharacters.draw = (ctx, options) => {
+    before: ({ ButtercupCharacters }) => {
+      const { draw } = ButtercupCharacters;
+      ButtercupCharacters.draw = (ctx, options) => {
         drawn.push(options.poseOverride);
         return draw(ctx, options);
       };
@@ -519,7 +519,7 @@ test('while she types, every pose a state change would show at once is warmed', 
     // Typing is drawn without the smoother's pose: frames pick the hand.
     await waitFor(() => events.filter((event) => event.kind === 'draw' && event.options.state === 'working').length > 30, 'her typing');
 
-    const { poseFor } = dom.window.BuffyCharacters;
+    const { poseFor } = dom.window.ButtercupCharacters;
     const exits = new Set([
       poseFor({ state: 'idle' }),
       poseFor({ state: 'done' }),
@@ -750,7 +750,7 @@ function bootSettings(payload, { answer = () => ({ ok: true }), confirm = () => 
     window.confirm = confirm;
     // jsdom lays out nothing: give the preview a size, or it draws no frame.
     Object.defineProperties(window.HTMLCanvasElement.prototype, { clientWidth: { value: 240 }, clientHeight: { value: 300 } });
-    window.buffySettings = {
+    window.buttercupSettings = {
       get: async () => payload,
       action: async (type, change) => {
         asked.push([type, structuredClone(change)]);
@@ -764,14 +764,14 @@ function bootSettings(payload, { answer = () => ({ ok: true }), confirm = () => 
   });
   const scripts = scriptsOf('settings.html');
   run(dom.window, ...scripts.slice(0, -1));
-  const { BuffyCharacters } = dom.window;
-  const { draw } = BuffyCharacters;
-  BuffyCharacters.draw = (ctx, options) => {
+  const { ButtercupCharacters } = dom.window;
+  const { draw } = ButtercupCharacters;
+  ButtercupCharacters.draw = (ctx, options) => {
     drawn.push(options);
     return draw(ctx, options);
   };
   // jsdom never loads her images, so loading is stubbed as done.
-  BuffyCharacters.preload = async () => ({ ready: true });
+  ButtercupCharacters.preload = async () => ({ ready: true });
   run(dom.window, scripts.at(-1));
   return { dom, document: dom.window.document, asked, drawn, opened, push };
 }
@@ -809,7 +809,7 @@ test('the settings window boots every pane, including the trimmed Connection one
 
 test('a copy that cannot update itself says in Settings how to get a new version', async () => {
   const payload = settingsPayload();
-  const byHand = { command: 'brew upgrade --cask buffy', page: 'https://example.com/releases' };
+  const byHand = { command: 'brew upgrade --cask buttercup', page: 'https://example.com/releases' };
   payload.update = { ...payload.update, newer: null, byHand };
   const { dom, document, asked, opened, push } = bootSettings(payload, { answer: () => ({ ok: true, newer: '5.1.0' }) });
   try {
@@ -841,13 +841,13 @@ const pressed = (document, selector) => [...document.querySelectorAll(selector)]
 
 test('her wardrobe shows her in each outfit, and offers every theme', async () => {
   const { dom, document, drawn } = bootSettings(settingsPayload((prefs) => {
-    prefs.characters.buffy.look = { outfit: 'cherry-dress', theme: 'mint' };
+    prefs.characters.buttercup.look = { outfit: 'cherry-dress', theme: 'mint' };
   }));
   try {
     await waitFor(() => document.querySelector('.outfit'), 'the outfits');
     const offered = (slot) => [...document.querySelectorAll(`[data-slot="${slot}"]`)].map((button) => button.dataset.value);
-    assert.deepEqual(offered('outfit'), Object.keys(buffy.wardrobe));
-    assert.deepEqual(offered('theme'), [...buffy.themes]);
+    assert.deepEqual(offered('outfit'), Object.keys(buttercup.wardrobe));
+    assert.deepEqual(offered('theme'), [...buttercup.themes]);
     assert.deepEqual(new Set([...document.querySelectorAll('[data-slot]')].map((button) => button.dataset.slot)), new Set(catalog.SLOT_IDS), 'and nothing else to wear');
     assert.deepEqual(pressed(document, '[data-slot]'), ['cherry-dress', 'mint'], 'what she wears is pressed');
 
@@ -867,7 +867,7 @@ test('choosing an outfit or a theme changes that, and keeps the other', async ()
     // As main answers: the preferences with the look stored.
     answer: (_type, { look }) => {
       const prefs = structuredClone(payload.prefs);
-      prefs.characters.buffy.look = look;
+      prefs.characters.buttercup.look = look;
       return { ok: true, prefs };
     },
   });
@@ -878,8 +878,8 @@ test('choosing an outfit or a theme changes that, and keeps the other', async ()
     document.querySelector('[data-value="midnight"]').click();
     await waitFor(() => pressed(document, '.chip')[0] === 'midnight', 'the midnight theme pressed');
     assert.deepEqual(asked, [
-      ['look', { characterId: 'buffy', look: { outfit: 'cherry-dress', theme: 'plum' } }],
-      ['look', { characterId: 'buffy', look: { outfit: 'cherry-dress', theme: 'midnight' } }],
+      ['look', { characterId: 'buttercup', look: { outfit: 'cherry-dress', theme: 'plum' } }],
+      ['look', { characterId: 'buttercup', look: { outfit: 'cherry-dress', theme: 'midnight' } }],
     ]);
     assert.match(document.getElementById('preview-look').textContent, /Cherry dress.*Midnight/i);
     assert.equal(document.getElementById('preview-frame').dataset.theme, 'midnight', 'the preview shows her in that color');
@@ -893,7 +893,7 @@ test('a look saved in her old wardrobe is listed last, and all you can do with i
   const answers = [false, true];
   const { dom, document, asked } = bootSettings(
     settingsPayload((prefs) => {
-      prefs.characters.buffy.looks = [look('Ball', 'blue-princess'), look('Picnic', 'cherry-dress')];
+      prefs.characters.buttercup.looks = [look('Ball', 'blue-princess'), look('Picnic', 'cherry-dress')];
     }),
     { confirm: () => answers.shift() },
   );
@@ -911,7 +911,7 @@ test('a look saved in her old wardrobe is listed last, and all you can do with i
     remove.click();
     assert.deepEqual(asked, [], 'it asks you first');
     remove.click();
-    assert.deepEqual(asked, [['delete-look', { characterId: 'buffy', id: 'Ball' }]]);
+    assert.deepEqual(asked, [['delete-look', { characterId: 'buttercup', id: 'Ball' }]]);
   } finally {
     dom.window.close();
   }
@@ -923,8 +923,8 @@ test('the preview has a button for every pose, and shows the one you press', asy
     await waitFor(() => document.querySelector('.outfit'), 'the outfits');
     const buttons = [...document.querySelectorAll('[data-pose]')].filter((button) => !button.hidden);
     // Painting goes on by itself, from one hand position to the other.
-    assert.deepEqual(buttons.map((button) => button.dataset.pose).sort(), [...buffy.supportedPoses].filter((pose) => pose !== 'typingRight').sort());
-    const { poseFor } = dom.window.BuffyCharacters;
+    assert.deepEqual(buttons.map((button) => button.dataset.pose).sort(), [...buttercup.supportedPoses].filter((pose) => pose !== 'typingRight').sort());
+    const { poseFor } = dom.window.ButtercupCharacters;
     for (const button of buttons) {
       button.click();
       const { pose } = button.dataset;

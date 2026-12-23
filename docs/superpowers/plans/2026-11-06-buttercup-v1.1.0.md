@@ -1,14 +1,14 @@
-# Buffy v1.1.0 Implementation Plan
+# Buttercup v1.1.0 Implementation Plan
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Ship Buffy 1.1.0 with a visual wardrobe, saved looks, more outfits and accessories, and interruptible idle hobbies.
+**Goal:** Ship Buttercup 1.1.0 with a visual wardrobe, saved looks, more outfits and accessories, and interruptible idle hobbies.
 
 **Architecture:** Extract the procedural character art into a shared classic script used by both the overlay and a new wardrobe window. Add a pure CommonJS wardrobe catalog for v2 data, migration, presets, and random looks. Add a pure classic-script hobby scheduler, wire it into the overlay's idle clock, and draw reading/coffee/stretch poses with the shared character module.
 
 **Tech Stack:** Electron 45, Node.js 22 in CI (20+ local), Canvas 2D, `node:test`, electron-builder 26, GitHub Actions.
 
-**Spec:** `docs/superpowers/specs/2026-11-06-buffy-v1.1.0-design.md`
+**Spec:** `docs/superpowers/specs/2026-11-06-buttercup-v1.1.0-design.md`
 
 ## Global Constraints
 
@@ -16,14 +16,14 @@
 - Browser code stays classic `<script>` files because the pages load from `file://` and cannot import ES modules. Main-process and test-only modules may be CommonJS.
 - Every page keeps a self-only CSP. No remote scripts, styles, fonts, or images.
 - Node.js 20+ must run the source and tests; CI uses Node 22.
-- Preserve existing `~/.buffy` data. A valid v1 wardrobe must migrate without losing `bow`, `hat`, `wand`, or `theme`.
+- Preserve existing `~/.buttercup` data. A valid v1 wardrobe must migrate without losing `bow`, `hat`, `wand`, or `theme`.
 - A hatched custom sprite remains a full-body replacement. Do not draw procedural outfits, accessories, or hobby props over it.
 - Hobbies are cosmetic: no XP, mood, counters, daemon events, or network calls.
 - The overlay window stays 300×330. The wardrobe window is 760×660 and must remain usable at 1280×720 and down to 640×560.
 - Do not push a tag or publish a release until the release task and explicit user authorization.
 - End each commit message with the repository's standard Codebuff footer.
 - After changing files, run the task's focused test first, then `npm test` before committing. Run a visual check for every art task.
-- Visual checks use an isolated `BUFFY_HOME=artifacts/v1.1-check-home` so real `~/.buffy` data is untouched. Quit any running Buffy instance before launching a screenshot run.
+- Visual checks use an isolated `BUTTERCUP_HOME=artifacts/v1.1-check-home` so real `~/.buttercup` data is untouched. Quit any running Buttercup instance before launching a screenshot run.
 - The existing `--shot` path waits 2.2 seconds and exits with `--shot-exit`. Use `npx electron .` directly for deterministic foreground screenshots.
 
 ## Review Focus
@@ -49,7 +49,7 @@
 
 **Interfaces:**
 - Consumes: the drawing functions and palette data currently in `overlay/renderer.js`.
-- Produces: `globalThis.BuffyCharacter` with:
+- Produces: `globalThis.ButtercupCharacter` with:
   - `draw(ctx, { now, state, look, width, height, baseY?, customImage?, cursor?, hobby? })` → `void`
   - `paletteFor(themeId)` → `{ hue, hue2 }`
   - `colors(look)` → a copy of the active palette
@@ -81,7 +81,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { loadClassic } from './helpers/classic.js';
 
-const { BuffyCharacter } = loadClassic(new URL('../overlay/character.js', import.meta.url));
+const { ButtercupCharacter } = loadClassic(new URL('../overlay/character.js', import.meta.url));
 
 function stubContext() {
   const gradient = { addColorStop() {} };
@@ -98,16 +98,16 @@ function stubContext() {
 const LOOK = { bow: 'pink', hat: 'beret', wand: 'star', theme: 'rose' };
 
 test('draws the placeholder character without throwing', () => {
-  assert.ok(BuffyCharacter);
-  assert.equal(BuffyCharacter.supports('outfit', 'princess'), true);
+  assert.ok(ButtercupCharacter);
+  assert.equal(ButtercupCharacter.supports('outfit', 'princess'), true);
   assert.doesNotThrow(() => {
-    BuffyCharacter.draw(stubContext(), { now: 1234, state: 'idle', look: LOOK, width: 300, height: 330 });
+    ButtercupCharacter.draw(stubContext(), { now: 1234, state: 'idle', look: LOOK, width: 300, height: 330 });
   });
 });
 
 test('draws a custom sprite without touching the procedural layers', () => {
   assert.doesNotThrow(() => {
-    BuffyCharacter.draw(stubContext(), {
+    ButtercupCharacter.draw(stubContext(), {
       now: 1234, state: 'idle', look: LOOK, width: 300, height: 330,
       customImage: { naturalWidth: 100, naturalHeight: 120 },
     });
@@ -127,7 +127,7 @@ Move these from `overlay/renderer.js`, keeping the bodies unchanged: `THEMES`, `
 Expose the API at the bottom:
 
 ```js
-const BuffyCharacter = {
+const ButtercupCharacter = {
   PET_SCALE,
   OUTFITS: ['princess'],
   HATS: ['none', 'beret', 'party'],
@@ -151,7 +151,7 @@ const BuffyCharacter = {
   draw,
 };
 
-globalThis.BuffyCharacter = BuffyCharacter;
+globalThis.ButtercupCharacter = ButtercupCharacter;
 ```
 
 `draw` must merge the look over v1 defaults, call `applyLook(look)`, compute `baseY = options.baseY ?? height - 40`, draw the shadow, draw the body, and then `drawEffects`. If `customImage` is present, draw it at the old size and skip every procedural call and effect. Keep the current draw order: cloud head, headphones, pixel face, hat, tiara, bow, princess dress, princess shoes, hands, keyboard when working. Pass `cursor` where `cursorLocal` was used. Use `globalThis`, not `window`, so the `vm` test loads it unchanged.
@@ -170,13 +170,13 @@ In `overlay/renderer.js`:
 - Delete the moved constants and functions.
 - Keep `WAVE_MS`, `SLEEP_AFTER_MS`, `WAKE_MS`, snapshot/wardrobe/custom-image/cursor/drag state, bubble and session logic, and the animation loop.
 - Change `applyWardrobe` to only merge and store the look; it must not touch `MASCOT`.
-- Replace `currentPalette()` with `BuffyCharacter.paletteFor(wardrobe.theme)` where the thinking dots or keyboard need the hue.
-- Replace `MASCOT` in `spawnDragTrail` with a local `const colors = BuffyCharacter.colors(wardrobe)`.
+- Replace `currentPalette()` with `ButtercupCharacter.paletteFor(wardrobe.theme)` where the thinking dots or keyboard need the hue.
+- Replace `MASCOT` in `spawnDragTrail` with a local `const colors = ButtercupCharacter.colors(wardrobe)`.
 - Replace `drawPet` with:
 
 ```js
 function drawPet(now, state) {
-  BuffyCharacter.draw(ctx, {
+  ButtercupCharacter.draw(ctx, {
     now, state, look: wardrobe,
     width: window.innerWidth,
     height: window.innerHeight,
@@ -209,15 +209,15 @@ Expected: PASS.
 
 - [ ] **Step 5: Extend the smoke check**
 
-In `overlay/main.cjs`, add `character: Boolean(window.BuffyCharacter)` to the `executeJavaScript` object and guard it with the other fields. Run `npx electron . --smoke-test`; expected `SMOKE_OK` and zero exit.
+In `overlay/main.cjs`, add `character: Boolean(window.ButtercupCharacter)` to the `executeJavaScript` object and guard it with the other fields. Run `npx electron . --smoke-test`; expected `SMOKE_OK` and zero exit.
 
 - [ ] **Step 6: Capture the before/after visual check**
 
-Quit any running Buffy, then:
+Quit any running Buttercup, then:
 
 ```bash
 rm -rf artifacts/v1.1-check-home
-BUFFY_HOME=artifacts/v1.1-check-home npx electron . --shot artifacts/v1.1-character-before.png --shot-exit
+BUTTERCUP_HOME=artifacts/v1.1-check-home npx electron . --shot artifacts/v1.1-character-before.png --shot-exit
 ```
 
 Repeat after the extraction into `artifacts/v1.1-character-after.png`. Inspect both PNGs with `read_files`. Shapes, colors, and layering must match; the bob phase may differ.
@@ -394,7 +394,7 @@ In `overlay/character.js`, accept both old and new wand shapes:
 if (side === -1 && wardrobe.wand && wardrobe.wand !== 'none') drawWand(handX, handY, tilt);
 ```
 
-Update `BuffyCharacter.OUTFITS`, `HATS`, `GLASSES`, `WANDS`, and `HOBBIES` to match the catalog, and add `supports('theme', id)`. Extend `test/character.test.js`:
+Update `ButtercupCharacter.OUTFITS`, `HATS`, `GLASSES`, `WANDS`, and `HOBBIES` to match the catalog, and add `supports('theme', id)`. Extend `test/character.test.js`:
 
 ```js
 import { createRequire } from 'node:module';
@@ -404,7 +404,7 @@ const catalog = require('../overlay/wardrobe-catalog.cjs');
 test('every catalog item has a drawing manifest entry', () => {
   for (const slot of catalog.SLOTS) {
     for (const item of slot.items) {
-      assert.equal(BuffyCharacter.supports(slot.id, item.id), true, `${slot.id}/${item.id} has no drawing entry`);
+      assert.equal(ButtercupCharacter.supports(slot.id, item.id), true, `${slot.id}/${item.id} has no drawing entry`);
     }
   }
 });
@@ -425,7 +425,7 @@ mkdir -p artifacts/v1.1-check-home
 cat > artifacts/v1.1-check-home/wardrobe.json <<'JSON'
 { "bow": "lavender", "hat": "party", "wand": true, "theme": "mint" }
 JSON
-BUFFY_HOME=artifacts/v1.1-check-home npx electron . --shot artifacts/v1.1-migration.png --shot-exit
+BUTTERCUP_HOME=artifacts/v1.1-check-home npx electron . --shot artifacts/v1.1-migration.png --shot-exit
 ```
 
 Inspect the PNG: lavender bow, party hat, star wand, mint theme. Launch again and confirm the same look.
@@ -450,8 +450,8 @@ git commit -m "feat: add the v2 wardrobe catalog and migration"
 - Modify: `test/overlay-pages.test.js`
 
 **Interfaces:**
-- Consumes: `CATALOG`, `normalizeWardrobe`, `randomLook` from Task 2; `BuffyCharacter.draw` from Task 1.
-- Produces: a `BrowserWindow` titled `Buffy's wardrobe` with `window.buffyWardrobe`:
+- Consumes: `CATALOG`, `normalizeWardrobe`, `randomLook` from Task 2; `ButtercupCharacter.draw` from Task 1.
+- Produces: a `BrowserWindow` titled `Buttercup's wardrobe` with `window.buttercupWardrobe`:
   - `get()` → `{ catalog, wardrobe }`
   - `update(patch)` → `{ ok, error, wardrobe }`
   - `random()` → `{ ok, error, wardrobe }`
@@ -474,7 +474,7 @@ test('the wardrobe page loads character.js before its own script', () => {
 
 test('the wardrobe preload exposes the window API', () => {
   const preload = read('wardrobe-preload.cjs');
-  assert.match(preload, /buffyWardrobe/);
+  assert.match(preload, /buttercupWardrobe/);
   assert.match(preload, /wardrobe:update/);
 });
 ```
@@ -484,7 +484,7 @@ Expected: FAIL because the wardrobe files do not exist.
 
 - [ ] **Step 2: Create the wardrobe page**
 
-Create `overlay/wardrobe.html` with a self-only CSP, a 300×340 preview canvas, a `#tabs` role=tablist, a `#panel` role=tabpanel, a `#status` live region, and scripts in this order: `character.js`, then `wardrobe.js`. Include a header with the eyebrow "Dress-up", the title "Buffy's wardrobe", the lede "Dress her up. She keeps the look.", and a `#surprise` button labelled "Surprise me".
+Create `overlay/wardrobe.html` with a self-only CSP, a 300×340 preview canvas, a `#tabs` role=tablist, a `#panel` role=tabpanel, a `#status` live region, and scripts in this order: `character.js`, then `wardrobe.js`. Include a header with the eyebrow "Dress-up", the title "Buttercup's wardrobe", the lede "Dress her up. She keeps the look.", and a `#surprise` button labelled "Surprise me".
 
 Create `overlay/wardrobe.css` in the onboarding visual language: warm cream/pink/lilac gradient, `13px/1.5 "Segoe UI"` stack, a header, a two-column body (`320px minmax(0, 1fr)`, `gap: 20px`), a rounded preview card, pill tabs with `[aria-selected="true"]` pink, `.group` sections, `.chip` buttons with a `.swatch`, `[aria-pressed="true"]` styling, a reserved `.status` line, and a `@media (max-width: 700px)` single-column layout.
 
@@ -501,7 +501,7 @@ function subscribe(channel, callback) {
   return () => ipcRenderer.removeListener(channel, handler);
 }
 
-contextBridge.exposeInMainWorld('buffyWardrobe', {
+contextBridge.exposeInMainWorld('buttercupWardrobe', {
   get: () => ipcRenderer.invoke('wardrobe:get'),
   update: (patch) => ipcRenderer.invoke('wardrobe:update', patch),
   random: () => ipcRenderer.invoke('wardrobe:random'),
@@ -516,11 +516,11 @@ Create `overlay/wardrobe.js`:
 - `TABS = [{ id: 'outfit', label: 'Outfit', slots: ['outfit'] }, { id: 'accessories', label: 'Accessories', slots: ['bow', 'hat', 'glasses', 'wand'] }, { id: 'theme', label: 'Theme', slots: ['theme'] }]`.
 - `renderTabs()` creates `button[role=tab]` with `aria-selected`/`tabindex`; ArrowLeft/ArrowRight wraps and activates.
 - `renderPanel()` renders `.group` per slot and `.chip` per item with a swatch and label. Clicking calls `update({ [slot.id]: item.id })`.
-- `update(patch)` awaits `window.buffyWardrobe.update`, replaces `wardrobe`, calls `render()`, and shows `result.error` on failure.
+- `update(patch)` awaits `window.buttercupWardrobe.update`, replaces `wardrobe`, calls `render()`, and shows `result.error` on failure.
 - `render()` updates tabs, panel, `#look-name` (`"Princess · Rose"`), canvas `aria-label`, and status.
-- `startPreview()` sizes the canvas for `devicePixelRatio`, sets the transform, and runs `requestAnimationFrame` calling `BuffyCharacter.draw` with `{ now, state: 'idle', look: wardrobe, width: 300, height: 340, baseY: 310, customImage: null, cursor: previewCursor, hobby: null }`.
+- `startPreview()` sizes the canvas for `devicePixelRatio`, sets the transform, and runs `requestAnimationFrame` calling `ButtercupCharacter.draw` with `{ now, state: 'idle', look: wardrobe, width: 300, height: 340, baseY: 310, customImage: null, cursor: previewCursor, hobby: null }`.
 - Canvas pointermove sets local `previewCursor`; pointerleave clears it.
-- `#surprise` calls `window.buffyWardrobe.random()`; Escape calls `close()`; `onChanged` replaces `wardrobe` and re-renders.
+- `#surprise` calls `window.buttercupWardrobe.random()`; Escape calls `close()`; `onChanged` replaces `wardrobe` and re-renders.
 - `init()` awaits `get()`, then renders and starts the preview. On failure, show a status message.
 
 Do not add the Looks tab (Task 6) or hobby chips (Task 8) yet.
@@ -531,7 +531,7 @@ In `overlay/main.cjs`:
 
 - Add `let wardrobeWindow = null;` and `CONFIG_FILE = path.join(HOME, 'config.json')`.
 - `broadcastWardrobe()` sends `wardrobe` to the overlay and `wardrobe:changed` to the wardrobe window. Call it from `updateWardrobe`.
-- `openWardrobe({ show = true } = {})`: reuse/focus an existing window; otherwise create a `BrowserWindow` (`760×660`, min `640×560`, centered, `show: false`, title `Buffy's wardrobe`, background `#fff8f4`, `autoHideMenuBar`, preload `wardrobe-preload.cjs`, context isolation, sandbox). Load `wardrobe.html`, show/focus after load when requested, null the reference on close.
+- `openWardrobe({ show = true } = {})`: reuse/focus an existing window; otherwise create a `BrowserWindow` (`760×660`, min `640×560`, centered, `show: false`, title `Buttercup's wardrobe`, background `#fff8f4`, `autoHideMenuBar`, preload `wardrobe-preload.cjs`, context isolation, sandbox). Load `wardrobe.html`, show/focus after load when requested, null the reference on close.
 - IPC handlers:
   - `wardrobe:get` → `{ catalog: WARDROBE.CATALOG, wardrobe }`.
   - `wardrobe:update` sanitizes the patch to `outfit`, `bow`, `hat`, `glasses`, `wand`, `theme`, calls `updateWardrobe`, returns `{ ok, error, wardrobe }`.
@@ -551,7 +551,7 @@ In `runSmokeTest`, after the overlay check:
 const wardrobeWin = await openWardrobe({ show: false });
 if (!wardrobeWin) throw new Error('wardrobe window was not created');
 const wardrobePage = await wardrobeWin.webContents.executeJavaScript(
-  "({ app: Boolean(document.querySelector('#wardrobe-app')), preview: Boolean(document.querySelector('#preview')), api: Boolean(window.buffyWardrobe), tabs: document.querySelectorAll('[role=tab]').length })",
+  "({ app: Boolean(document.querySelector('#wardrobe-app')), preview: Boolean(document.querySelector('#preview')), api: Boolean(window.buttercupWardrobe), tabs: document.querySelectorAll('[role=tab]').length })",
 );
 if (!wardrobePage.app || !wardrobePage.preview || !wardrobePage.api || wardrobePage.tabs < 3) {
   throw new Error(`wardrobe renderer check failed: ${JSON.stringify(wardrobePage)}`);
@@ -568,7 +568,7 @@ Expected: `SMOKE_OK` and zero exit.
 rm -rf artifacts/v1.1-check-home
 mkdir -p artifacts/v1.1-check-home
 printf '{"version":2,"outfit":"princess","bow":"pink","hat":"none","glasses":"none","wand":"star","theme":"rose","presets":[]}\n' > artifacts/v1.1-check-home/wardrobe.json
-BUFFY_HOME=artifacts/v1.1-check-home npx electron . --wardrobe-shot artifacts/v1.1-wardrobe-shell.png --wardrobe-shot-exit
+BUTTERCUP_HOME=artifacts/v1.1-check-home npx electron . --wardrobe-shot artifacts/v1.1-wardrobe-shell.png --wardrobe-shot-exit
 ```
 
 Inspect the PNG. The live pet, three tabs, outfit chips, and theme chips must be visible and aligned.
@@ -594,12 +594,12 @@ git commit -m "feat: add the wardrobe window"
 - Modify: `test/wardrobe.test.js`
 
 **Interfaces:**
-- Produces: catalog outfits `cozy`, `sleepover`, `rainy`, `starlight`; `BuffyCharacter.OUTFITS` includes all five; `draw` renders each.
+- Produces: catalog outfits `cozy`, `sleepover`, `rainy`, `starlight`; `ButtercupCharacter.OUTFITS` includes all five; `draw` renders each.
 
 - [ ] **Step 1: Extend the failing manifest test**
 
 Add the four outfit items to the catalog, then run `node --test test/character.test.js`.
-Expected: FAIL on `outfit/cozy` until `BuffyCharacter.OUTFITS` and the art exist.
+Expected: FAIL on `outfit/cozy` until `ButtercupCharacter.OUTFITS` and the art exist.
 
 - [ ] **Step 2: Add the catalog entries**
 
@@ -610,7 +610,7 @@ Expected: FAIL on `outfit/cozy` until `BuffyCharacter.OUTFITS` and the art exist
 { id: 'starlight', label: 'Starlight', hint: 'A dark dress with gold stars.', swatch: ['#4a3d86', '#ffd36a'] },
 ```
 
-Add the IDs to `BuffyCharacter.OUTFITS`.
+Add the IDs to `ButtercupCharacter.OUTFITS`.
 
 - [ ] **Step 3: Implement the outfits in `character.js`**
 
@@ -685,7 +685,7 @@ Expected: FAIL on the first new item until the manifests and art are updated.
 - Extend `drawWand` with a style parameter: `star` keeps the current topper, `heart` draws a jewel heart. The wand stays in the left hand and is hidden during hobbies.
 - Add `butter` (hue 38) and `midnight` (hue 245) to `THEMES` with the full palette keys used by the existing themes. Midnight must keep the face readable.
 - Update the draw order: cloud head, headphones, pixel face, glasses, hat, tiara, bow, outfit, shoes, hands, keyboard when working.
-- Update `BuffyCharacter.HATS`, `GLASSES`, `WANDS`, `THEMES`, and `supports`.
+- Update `ButtercupCharacter.HATS`, `GLASSES`, `WANDS`, `THEMES`, and `supports`.
 
 - [ ] **Step 4: Run the tests**
 
@@ -829,11 +829,11 @@ git commit -m "feat: add saved looks and built-in presets"
 
 **Interfaces:**
 - `overlay/settings.cjs`: `DEFAULTS = { idleHobbies: true, sleepAfterMs: 120000 }`; `normalizeOverlaySettings(raw)` clamps sleep to 30,000–600,000 ms.
-- `globalThis.BuffyHobbies`:
+- `globalThis.ButtercupHobbies`:
   - `HOBBIES = [{ id: 'reading', label: 'Reading', durationMs: 20000 }, { id: 'coffee', label: 'Coffee', durationMs: 16000 }, { id: 'stretch', label: 'Stretch', durationMs: 7000 }]`
   - `DEFAULTS = { firstDelayMs: 8000, gapMs: 9000, sleepAfterMs: 120000, idleHobbies: true }`
   - `createHobbyScheduler({ now, random?, idleHobbies?, sleepAfterMs?, firstDelayMs?, gapMs? })` → `{ update, activity, isAsleep, configure }`
-- Main sends `settings` on load and after the tray toggle; `window.buffy.onSettings(callback)`.
+- Main sends `settings` on load and after the tray toggle; `window.buttercup.onSettings(callback)`.
 
 - [ ] **Step 1: Write the failing settings and scheduler tests**
 
@@ -869,7 +869,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { loadClassic } from './helpers/classic.js';
 
-const { createHobbyScheduler } = loadClassic(new URL('../overlay/hobbies.js', import.meta.url)).BuffyHobbies;
+const { createHobbyScheduler } = loadClassic(new URL('../overlay/hobbies.js', import.meta.url)).ButtercupHobbies;
 const first = () => 0;
 
 test('the first hobby starts after eight idle seconds', () => {
@@ -940,7 +940,7 @@ Expected: FAIL because the modules do not exist.
 
 `settings.cjs` is CommonJS with `DEFAULTS` and a clamp helper. `normalizeOverlaySettings` treats a non-object as `{}`, defaults `idleHobbies` to true unless explicitly `false`, and clamps a finite `sleepAfterMs`.
 
-`hobbies.js` is a classic script that attaches `globalThis.BuffyHobbies`. The scheduler:
+`hobbies.js` is a classic script that attaches `globalThis.ButtercupHobbies`. The scheduler:
 
 - Starts with `lastActivityAt = now`, `nextAt = now + firstDelayMs`, `asleep = false`, `current = null`, `lastId = null`.
 - `update(now, { hovered = false, busy = false } = {})`:
@@ -975,8 +975,8 @@ In `overlay/renderer.js`:
 
 - Remove `SLEEP_AFTER_MS`; keep `WAKE_MS`.
 - Add `let overlaySettings = { idleHobbies: true, sleepAfterMs: 120000 };`.
-- Create `const scheduler = BuffyHobbies.createHobbyScheduler({ now: performance.now(), ...overlaySettings });`.
-- `window.buffy.onSettings((next) => { overlaySettings = { ...overlaySettings, ...next }; scheduler.configure(overlaySettings); });`.
+- Create `const scheduler = ButtercupHobbies.createHobbyScheduler({ now: performance.now(), ...overlaySettings });`.
+- `window.buttercup.onSettings((next) => { overlaySettings = { ...overlaySettings, ...next }; scheduler.configure(overlaySettings); });`.
 - `sleepDue(now)` returns `baseState() === 'idle' && scheduler.isAsleep(now)`.
 - `wakeUp(now)` computes `wasSleepy = sleepDue(now) && !cursorInside` **before** calling `scheduler.activity(now)`; set `wakeAt` when waking.
 - In `applySnapshot`, on a key change call `scheduler.activity(now)` instead of updating `lastActivityAt`.
@@ -990,7 +990,7 @@ const state = stateAt(now);
 drawPet(now, state, state === 'idle' ? hobby : null);
 ```
 
-- `drawPet(now, state, hobby)` passes the hobby object to `BuffyCharacter.draw`; the character ignores it until Task 8.
+- `drawPet(now, state, hobby)` passes the hobby object to `ButtercupCharacter.draw`; the character ignores it until Task 8.
 - Keep the existing `stateAt` order: offline, wave, non-idle base, wake, sleepy, idle.
 
 Extend `test/overlay-pages.test.js` to assert `hobbies.js` is loaded before `renderer.js` in `index.html`.
@@ -1026,8 +1026,8 @@ git commit -m "feat: add idle hobby scheduling and overlay settings"
 - Modify: `test/character.test.js`
 
 **Interfaces:**
-- Consumes: `BuffyHobbies.HOBBIES` from Task 7; `hobby` objects `{ id, startedAt, endsAt }` from the scheduler.
-- Produces: `BuffyCharacter.HOBBIES = ['reading', 'coffee', 'stretch']`; `draw` renders each pose and prop; the wardrobe page has Idle/Reading/Coffee/Stretch preview chips.
+- Consumes: `ButtercupHobbies.HOBBIES` from Task 7; `hobby` objects `{ id, startedAt, endsAt }` from the scheduler.
+- Produces: `ButtercupCharacter.HOBBIES = ['reading', 'coffee', 'stretch']`; `draw` renders each pose and prop; the wardrobe page has Idle/Reading/Coffee/Stretch preview chips.
 
 - [ ] **Step 1: Extend the failing character test**
 
@@ -1037,13 +1037,13 @@ Add a test that draws each hobby and asserts the character manifest matches the 
 import { loadClassic } from './helpers/classic.js';
 
 const hobbyContext = loadClassic(new URL('../overlay/hobbies.js', import.meta.url));
-const hobbyIds = hobbyContext.BuffyHobbies.HOBBIES.map((hobby) => hobby.id).sort();
+const hobbyIds = hobbyContext.ButtercupHobbies.HOBBIES.map((hobby) => hobby.id).sort();
 
 test('every scheduled hobby has a drawing entry', () => {
-  assert.deepEqual([...BuffyCharacter.HOBBIES].sort(), hobbyIds);
+  assert.deepEqual([...ButtercupCharacter.HOBBIES].sort(), hobbyIds);
   for (const id of hobbyIds) {
     assert.doesNotThrow(() => {
-      BuffyCharacter.draw(stubContext(), {
+      ButtercupCharacter.draw(stubContext(), {
         now: 3000, state: 'idle',
         look: { outfit: 'princess', bow: 'none', hat: 'none', glasses: 'none', wand: 'none', theme: 'rose' },
         width: 300, height: 330,
@@ -1055,7 +1055,7 @@ test('every scheduled hobby has a drawing entry', () => {
 ```
 
 Run: `node --test test/character.test.js`
-Expected: FAIL because `BuffyCharacter.HOBBIES` is empty.
+Expected: FAIL because `ButtercupCharacter.HOBBIES` is empty.
 
 - [ ] **Step 2: Draw the poses and props in `character.js`**
 
@@ -1079,17 +1079,17 @@ Expected: FAIL because `BuffyCharacter.HOBBIES` is empty.
 
 In `wardrobe.html`, the `#preview-hobbies` container is already present. In `wardrobe.js`:
 
-- Render chips for Idle, Reading, Coffee, and Stretch from `BuffyHobbies.HOBBIES` (Idle uses `null`).
+- Render chips for Idle, Reading, Coffee, and Stretch from `ButtercupHobbies.HOBBIES` (Idle uses `null`).
 - Track `previewHobby` and `previewStartedAt`; clicking resets the start time.
 - In the preview loop, compute a looping hobby object:
 
 ```js
-const meta = BuffyHobbies.HOBBIES.find((hobby) => hobby.id === previewHobby);
+const meta = ButtercupHobbies.HOBBIES.find((hobby) => hobby.id === previewHobby);
 const elapsed = meta ? (now - previewStartedAt) % meta.durationMs : 0;
 const hobby = meta ? { id: meta.id, startedAt: now - elapsed, endsAt: now - elapsed + meta.durationMs } : null;
 ```
 
-- Pass it to `BuffyCharacter.draw`.
+- Pass it to `ButtercupCharacter.draw`.
 - Read an initial `preview` query parameter so `--wardrobe-preview reading` can set the default chip.
 - Add `.preview-hobbies`/`.preview-chip` styles.
 
@@ -1110,11 +1110,11 @@ Expected: all tests pass.
 Capture:
 
 ```bash
-BUFFY_HOME=artifacts/v1.1-check-home npx electron . --wardrobe-shot artifacts/v1.1-reading.png --wardrobe-shot-exit --wardrobe-preview reading
-BUFFY_HOME=artifacts/v1.1-check-home npx electron . --wardrobe-shot artifacts/v1.1-coffee.png --wardrobe-shot-exit --wardrobe-preview coffee
-BUFFY_HOME=artifacts/v1.1-check-home npx electron . --wardrobe-shot artifacts/v1.1-stretch.png --wardrobe-shot-exit --wardrobe-preview stretch
-BUFFY_HOME=artifacts/v1.1-check-home npx electron . --shot artifacts/v1.1-overlay-reading.png --shot-hobby reading --shot-exit
-BUFFY_HOME=artifacts/v1.1-check-home npx electron . --shot artifacts/v1.1-overlay-coffee.png --shot-hobby coffee --shot-exit
+BUTTERCUP_HOME=artifacts/v1.1-check-home npx electron . --wardrobe-shot artifacts/v1.1-reading.png --wardrobe-shot-exit --wardrobe-preview reading
+BUTTERCUP_HOME=artifacts/v1.1-check-home npx electron . --wardrobe-shot artifacts/v1.1-coffee.png --wardrobe-shot-exit --wardrobe-preview coffee
+BUTTERCUP_HOME=artifacts/v1.1-check-home npx electron . --wardrobe-shot artifacts/v1.1-stretch.png --wardrobe-shot-exit --wardrobe-preview stretch
+BUTTERCUP_HOME=artifacts/v1.1-check-home npx electron . --shot artifacts/v1.1-overlay-reading.png --shot-hobby reading --shot-exit
+BUTTERCUP_HOME=artifacts/v1.1-check-home npx electron . --shot artifacts/v1.1-overlay-coffee.png --shot-hobby coffee --shot-exit
 ```
 
 Inspect every PNG: the book is in both hands, the mug is in the right hand with steam, the stretch reads as a stretch, and no prop covers the face or clips outside the canvas.
@@ -1145,7 +1145,7 @@ Expected: both `package.json` and `package-lock.json` show `1.1.0`; no commit or
 
 - [ ] **Step 2: Update README**
 
-- Status: `Buffy is at **v1.1.0**` and add the wardrobe/hobbies bullet.
+- Status: `Buttercup is at **v1.1.0**` and add the wardrobe/hobbies bullet.
 - Install links: change all `v1.0.0` Windows/macOS/Linux URLs and filenames to `v1.1.0`.
 - Replace the old "Use the Wardrobe menu..." paragraph with the wardrobe window, tabs, presets, and `Surprise me`.
 - Add an "Idle life" section: reading (20s), coffee (16s), stretch (7s); first after 8s idle; interrupt on event/hover; 120s sleep; `idleHobbies` toggle.
@@ -1164,16 +1164,16 @@ Expected: both `package.json` and `package-lock.json` show `1.1.0`; no commit or
 - "A little alive" card: reading, coffee, stretching; sleep after a quiet spell.
 - Replace or add screenshots: `wardrobe.png` for dress-up, `reading.png` and `coffee.png` for quiet time. Keep `working.png` and `mint.png` if the set stays balanced. Update alt text.
 
-`overlay/onboarding.html`: change the eyebrow to `Buffy 1.1`; mention the wardrobe window and idle hobbies in the existing step/traits copy without adding new cards that overflow the 540×680 window.
+`overlay/onboarding.html`: change the eyebrow to `Buttercup 1.1`; mention the wardrobe window and idle hobbies in the existing step/traits copy without adding new cards that overflow the 540×680 window.
 
 - [ ] **Step 4: Capture the final screenshots**
 
-Use a curated look (for example princess + pink bow + star wand + rose) and a clean `BUFFY_HOME`:
+Use a curated look (for example princess + pink bow + star wand + rose) and a clean `BUTTERCUP_HOME`:
 
 ```bash
-BUFFY_HOME=artifacts/v1.1-check-home npx electron . --wardrobe-shot docs/shots/wardrobe.png --wardrobe-shot-exit
-BUFFY_HOME=artifacts/v1.1-check-home npx electron . --shot docs/shots/reading.png --shot-hobby reading --shot-exit
-BUFFY_HOME=artifacts/v1.1-check-home npx electron . --shot docs/shots/coffee.png --shot-hobby coffee --shot-exit
+BUTTERCUP_HOME=artifacts/v1.1-check-home npx electron . --wardrobe-shot docs/shots/wardrobe.png --wardrobe-shot-exit
+BUTTERCUP_HOME=artifacts/v1.1-check-home npx electron . --shot docs/shots/reading.png --shot-hobby reading --shot-exit
+BUTTERCUP_HOME=artifacts/v1.1-check-home npx electron . --shot docs/shots/coffee.png --shot-hobby coffee --shot-exit
 ```
 
 Inspect the PNGs at their real size. The overlay shots should be 300×330; the wardrobe shot should show the full window page. Retake if a prop is mid-transition or the layout looks cramped.
@@ -1184,7 +1184,7 @@ Run: `npm test`
 Expected: all tests pass.
 
 Run: `npm run dist:win`
-Expected: `dist/Buffy-1.1.0-win-x64.exe` and the unpacked app are produced.
+Expected: `dist/Buttercup-1.1.0-win-x64.exe` and the unpacked app are produced.
 
 Run: `npm run smoke:packaged`
 Expected: `SMOKE_OK 1.1.0` and a zero exit.
@@ -1211,7 +1211,7 @@ The working tree is clean, `npm test`, `npm run dist:win`, and `npm run smoke:pa
 - [ ] **Step 2: Tag and push**
 
 ```bash
-git tag -a v1.1.0 -m "Buffy 1.1.0"
+git tag -a v1.1.0 -m "Buttercup 1.1.0"
 git push origin main
 git push origin v1.1.0
 ```
@@ -1223,11 +1223,11 @@ The `release.yml` workflow verifies the tag matches `package.json`, builds Windo
 Wait for the `release.yml` run to succeed. Then check:
 
 ```bash
-curl -s https://api.github.com/repos/slayyyyer/buffy/releases/tags/v1.1.0
-curl -sL https://github.com/slayyyyer/buffy/releases/download/v1.1.0/latest.yml
+curl -s https://api.github.com/repos/slayyyyer/buttercup/releases/tags/v1.1.0
+curl -sL https://github.com/slayyyyer/buttercup/releases/download/v1.1.0/latest.yml
 ```
 
-Confirm `draft: false`, `prerelease: false`, all four installers plus checksums, and `latest.yml` with `version: 1.1.0`. Request the four installer URLs and the site `https://slayyyyer.github.io/buffy/`; all must return 200.
+Confirm `draft: false`, `prerelease: false`, all four installers plus checksums, and `latest.yml` with `version: 1.1.0`. Request the four installer URLs and the site `https://slayyyyer.github.io/buttercup/`; all must return 200.
 
 - [ ] **Step 4: Verify the installed 1.0.1 upgrades to 1.1.0**
 
@@ -1241,7 +1241,7 @@ Reuse the isolated updater harness from the 1.0.1 test (`artifacts/update-test`,
 
 - [ ] **Step 5: Clean up**
 
-Stop test app processes, run the test uninstaller, remove the isolated install/data directories and downloaded installers. Do not delete the real `%APPDATA%\buffy` or `~/.buffy`.
+Stop test app processes, run the test uninstaller, remove the isolated install/data directories and downloaded installers. Do not delete the real `%APPDATA%\buttercup` or `~/.buttercup`.
 
 - [ ] **Step 6: Report**
 
@@ -1252,6 +1252,6 @@ Report the release URL, the four installer links, the `latest.yml` version, the 
 ## Self-Review
 
 - **Spec coverage:** wardrobe window and presets (Tasks 3, 6), outfits (Task 4), accessories/themes (Task 5), hobbies (Tasks 7, 8), migration (Task 2), settings/tray (Task 7), custom-sprite limitation (Tasks 1, 3, 9), release (Task 10).
-- **Type consistency:** `normalizeWardrobe`, `lookOf`, `applyLook`, `sameLook`, `addPreset`, `removePreset`, `findPreset`, `randomLook`; `BuffyCharacter.draw` with `hobby`; `BuffyHobbies.createHobbyScheduler` with `update`/`activity`/`isAsleep`/`configure`; `normalizeOverlaySettings`; IPC names are stable across tasks.
+- **Type consistency:** `normalizeWardrobe`, `lookOf`, `applyLook`, `sameLook`, `addPreset`, `removePreset`, `findPreset`, `randomLook`; `ButtercupCharacter.draw` with `hobby`; `ButtercupHobbies.createHobbyScheduler` with `update`/`activity`/`isAsleep`/`configure`; `normalizeOverlaySettings`; IPC names are stable across tasks.
 - **Review Focus:** every listed failure mode has a test or check in the named task.
 - **Proportion:** the plan names signatures, tests, and visual checks; the drawing bodies and exact copy are left to the implementer because the spec fixes the behavior, not the geometry.

@@ -3,7 +3,7 @@
  * Watch the daemon's `/state` until a turn from the Freebuff database adapter
  * appears, then report it.
  *
- * `buffy status` gives a snapshot; this waits for the one transition that proves
+ * `buttercup status` gives a snapshot; this waits for the one transition that proves
  * the database path works on this machine: a session whose source is
  * `freebuff-db` entering an active state. Start a local turn in Freebuff
  * Desktop, run this, and it prints the session instead of requiring a poll.
@@ -22,7 +22,7 @@ const DEFAULT_PORT = 4517;
 
 function parseArgs(argv) {
   const options = {
-    port: process.env.BUFFY_PORT || String(DEFAULT_PORT),
+    port: process.env.BUTTERCUP_PORT || String(DEFAULT_PORT),
     url: null,
     timeout: 300,
     interval: 1000,

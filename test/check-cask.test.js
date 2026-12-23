@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { checkCask, inspectCask, releasePublished } from '../scripts/check-cask.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const caskText = fs.readFileSync(path.join(ROOT, 'Casks', 'buffy.rb'), 'utf8');
+const caskText = fs.readFileSync(path.join(ROOT, 'Casks', 'buttercup.rb'), 'utf8');
 
 test('the shipped cask is internally consistent', () => {
   const result = inspectCask(caskText);
@@ -23,7 +23,7 @@ test('the cask leaves updates to Homebrew, because an unsigned app cannot instal
 test('a truncated hash and a hardcoded url are both rejected', () => {
   const broken = caskText
     .replace(/sha256 arm: +"[0-9a-f]{64}"/, 'sha256 arm:   "abc"')
-    .replace(/url "https:\/\/[^"]+"/, 'url "https://example.com/Buffy-3.3.4.dmg"');
+    .replace(/url "https:\/\/[^"]+"/, 'url "https://example.com/Buttercup-3.3.4.dmg"');
   const { problems } = inspectCask(broken);
   assert.ok(problems.some((problem) => /one sha256 per architecture/.test(problem)));
   assert.ok(problems.some((problem) => /does not interpolate the version/.test(problem)));

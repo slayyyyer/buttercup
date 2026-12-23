@@ -12,23 +12,26 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
-const CASK = path.join(ROOT, 'Casks', 'buffy.rb');
+const CASK = path.join(ROOT, 'Casks', 'buttercup.rb');
 const REPO = 'slayyyyer/buttercup';
 
 /** Pure so the rewrite can be tested without touching the network or the file. */
 export function updateCask(text, { version, arm, intel }) {
-  if (!/^\s*version\s+"[^"]+"/m.test(text)) throw new Error('Casks/buffy.rb has no version stanza');
-  if (!/sha256\s+arm:\s+"[0-9a-f]{64}"/.test(text)) throw new Error('Casks/buffy.rb has no arm sha256');
-  if (!/intel:\s+"[0-9a-f]{64}"/.test(text)) throw new Error('Casks/buffy.rb has no intel sha256');
+  if (!/^\s*version\s+"[^"]+"/m.test(text)) throw new Error('Casks/buttercup.rb has no version stanza');
+  if (!/sha256\s+arm:\s+"[0-9a-f]{64}"/.test(text)) throw new Error('Casks/buttercup.rb has no arm sha256');
+  if (!/intel:\s+"[0-9a-f]{64}"/.test(text)) throw new Error('Casks/buttercup.rb has no intel sha256');
 
   return text
     .replace(/^(\s*version\s+)"[^"]+"/m, `$1"${version}"`)
     .replace(/(sha256\s+arm:\s+)"[0-9a-f]{64}"/, `$1"${arm}"`)
-    .replace(/(intel:\s+)"[0-9a-f]{64}"/, `$1"${intel}"`);
+    .replace(/(intel:\s+)"[0-9a-f]{64}"/, `$1"${intel}"`)
+    // The disk image and the app of 5.0.0 still have her old name.
+    .replace(/\w+(?=-#\{version\}-mac-#\{arch\}\.dmg")/, 'Buttercup')
+    .replace(/^(\s*app\s+)"[^"]+"/m, '$1"Buttercup.app"');
 }
 
 export async function publishedHash(version, slug, fetchImpl = globalThis.fetch) {
-  const url = `https://github.com/${REPO}/releases/download/v${version}/Buffy-${version}-${slug}.dmg.sha256`;
+  const url = `https://github.com/${REPO}/releases/download/v${version}/Buttercup-${version}-${slug}.dmg.sha256`;
   const response = await fetchImpl(url);
   if (!response.ok) throw new Error(`${url} returned ${response.status}`);
   const text = await response.text();
@@ -47,11 +50,11 @@ async function main() {
   const before = fs.readFileSync(CASK, 'utf8');
   const after = updateCask(before, { version, arm, intel });
   if (after === before) {
-    console.log(`Casks/buffy.rb already points at ${version}`);
+    console.log(`Casks/buttercup.rb already points at ${version}`);
     return;
   }
   fs.writeFileSync(CASK, after);
-  console.log(`Casks/buffy.rb -> ${version}`);
+  console.log(`Casks/buttercup.rb -> ${version}`);
   console.log(`  arm   ${arm}`);
   console.log(`  intel ${intel}`);
 }

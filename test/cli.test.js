@@ -12,16 +12,16 @@ import { defaultPrefs } from '../src/prefs.js';
 import { createState, saveState } from '../src/state.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const BIN = path.join(ROOT, 'bin', 'buffy.js');
+const BIN = path.join(ROOT, 'bin', 'buttercup.js');
 
-const home = fs.mkdtempSync(path.join(os.tmpdir(), 'buffy-cli-'));
+const home = fs.mkdtempSync(path.join(os.tmpdir(), 'buttercup-cli-'));
 const env = {
   ...process.env,
-  BUFFY_HOME: home,
-  BUFFY_FREEBUFF_HOME: `${home}/no-freebuff`,
+  BUTTERCUP_HOME: home,
+  BUTTERCUP_FREEBUFF_HOME: `${home}/no-freebuff`,
   CLAUDE_CONFIG_DIR: `${home}/no-claude`,
 };
-delete env.BUFFY_PORT;
+delete env.BUTTERCUP_PORT;
 
 const baseConfig = readConfig(env);
 const config = { ...baseConfig, port: 0, watch: { ...baseConfig.watch, enabled: false } };
@@ -48,13 +48,13 @@ test.after(async () => {
   fs.rmSync(home, { recursive: true, force: true });
 });
 
-test('buffy event drives the daemon quietly', async () => {
+test('buttercup event drives the daemon quietly', async () => {
   const event = await run(['event', 'working', '--msg', 'editing src/app.ts', '--source', 'claude']);
   assert.equal(event.status, 0, event.stderr);
   assert.equal(event.stdout, '');
 });
 
-test('buffy status --json reflects the event', async () => {
+test('buttercup status --json reflects the event', async () => {
   const status = await run(['status', '--json']);
   assert.equal(status.status, 0, status.stderr);
 
@@ -66,7 +66,7 @@ test('buffy status --json reflects the event', async () => {
   assert.equal(snapshot.daemonPort, daemon.port);
 });
 
-test('buffy hello prints a reaction', async () => {
+test('buttercup hello prints a reaction', async () => {
   const hello = await run(['hello']);
   assert.equal(hello.status, 0, hello.stderr);
   assert.match(hello.stdout, /seems pleased/);
@@ -75,7 +75,7 @@ test('buffy hello prints a reaction', async () => {
   assert.equal(snapshot.reaction.kind, 'hello');
 });
 
-test('buffy celebrate records an explicit pass', async () => {
+test('buttercup celebrate records an explicit pass', async () => {
   const celebrate = await run(['celebrate', 'tests passed']);
   assert.equal(celebrate.status, 0, celebrate.stderr);
   assert.match(celebrate.stdout, /celebrates: tests passed/);
@@ -110,9 +110,9 @@ test('unknown states exit with code 2', async () => {
 });
 
 test('status falls back to persisted state when the daemon is down', async () => {
-  const offlineHome = fs.mkdtempSync(path.join(os.tmpdir(), 'buffy-offline-'));
-  const offlineEnv = { ...process.env, BUFFY_HOME: offlineHome };
-  delete offlineEnv.BUFFY_PORT;
+  const offlineHome = fs.mkdtempSync(path.join(os.tmpdir(), 'buttercup-offline-'));
+  const offlineEnv = { ...process.env, BUTTERCUP_HOME: offlineHome };
+  delete offlineEnv.BUTTERCUP_PORT;
 
   saveState({ ...createState(), xp: 120 }, offlineEnv);
   fs.writeFileSync(path.join(offlineHome, 'config.json'), `${JSON.stringify({ port: 1 }, null, 2)}\n`);
@@ -156,7 +156,7 @@ test('event --session isolates concurrent CLI sessions', async () => {
   assert.equal(snapshot.current.sessionId, 'cli-b');
 });
 
-test('buffy dismiss clears one concurrent CLI session', async () => {
+test('buttercup dismiss clears one concurrent CLI session', async () => {
   const working = await run(['event', 'working', '--source', 'freebuff', '--session', 'dismiss-a']);
   assert.equal(working.status, 0, working.stderr);
   const needs = await run(['event', 'needs-you', '--source', 'claude', '--session', 'dismiss-b', '--msg', 'approve?']);

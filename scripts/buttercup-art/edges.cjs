@@ -2,7 +2,7 @@
 // Draws every SVG under a folder, and prints as JSON the ones with anything on
 // the outermost pixels, where the picture is cut off, and the ones with nothing
 // on them at all. The art tests run it:
-//   electron scripts/buffy-art/edges.cjs <folder> --user-data-dir=<dir>
+//   electron scripts/buttercup-art/edges.cjs <folder> --user-data-dir=<dir>
 const fs = require('node:fs');
 const path = require('node:path');
 const { app, BrowserWindow } = require('electron');

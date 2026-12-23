@@ -41,9 +41,9 @@ test('a smoke test forces every source off', () => {
 });
 
 test('the app starts a source config.json switched off as off, even with the toggle on', async () => {
-  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'buffy-config-'));
-  const env = { ...process.env, BUFFY_HOME: home };
-  delete env.BUFFY_PORT;
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'buttercup-config-'));
+  const env = { ...process.env, BUTTERCUP_HOME: home };
+  delete env.BUTTERCUP_PORT;
   let daemon = null;
   try {
     fs.writeFileSync(
@@ -81,9 +81,9 @@ test('the app starts a source config.json switched off as off, even with the tog
 });
 
 test('the settings toggle decides when config.json is silent', () => {
-  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'buffy-config-'));
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'buttercup-config-'));
   try {
-    const base = readConfig({ ...process.env, BUFFY_HOME: home });
+    const base = readConfig({ ...process.env, BUTTERCUP_HOME: home });
     assert.equal(appSourceSwitches(base, { connection: { freebuffDatabase: false } }).freebuff, false);
     assert.equal(appSourceSwitches(base, {}).freebuff, true);
     assert.equal(appSourceSwitches(base, {}, { forceOff: true }).freebuff, false, 'smoke never reads agent data');
@@ -93,8 +93,8 @@ test('the settings toggle decides when config.json is silent', () => {
 });
 
 test('only the source config.json switched off is locked in settings', async () => {
-  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'buffy-config-'));
-  const env = { ...process.env, BUFFY_HOME: home };
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'buttercup-config-'));
+  const env = { ...process.env, BUTTERCUP_HOME: home };
   try {
     fs.writeFileSync(
       path.join(home, 'config.json'),
@@ -112,8 +112,8 @@ test('only the source config.json switched off is locked in settings', async () 
 });
 
 test('the file and the resolver agree about an explicit off', () => {
-  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'buffy-config-'));
-  const env = { ...process.env, BUFFY_HOME: home };
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'buttercup-config-'));
+  const env = { ...process.env, BUTTERCUP_HOME: home };
   try {
     fs.writeFileSync(
       path.join(home, 'config.json'),

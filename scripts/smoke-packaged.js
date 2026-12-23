@@ -6,17 +6,17 @@ import path from 'node:path';
 const root = process.cwd();
 const candidates = {
   win32: [
-    'dist/win-unpacked/Buffy.exe',
+    'dist/win-unpacked/Buttercup.exe',
   ],
   darwin: [
-    'dist/mac-arm64/Buffy.app/Contents/MacOS/Buffy',
-    'dist/mac/Buffy.app/Contents/MacOS/Buffy',
-    'dist/mac-x64/Buffy.app/Contents/MacOS/Buffy',
+    'dist/mac-arm64/Buttercup.app/Contents/MacOS/Buttercup',
+    'dist/mac/Buttercup.app/Contents/MacOS/Buttercup',
+    'dist/mac-x64/Buttercup.app/Contents/MacOS/Buttercup',
   ],
   linux: [
-    'dist/linux-unpacked/buffy',
-    'dist/linux-unpacked/Buffy',
-    'dist/linux-unpacked/buffy-desktop',
+    'dist/linux-unpacked/buttercup',
+    'dist/linux-unpacked/Buttercup',
+    'dist/linux-unpacked/buttercup-desktop',
   ],
 };
 
@@ -27,13 +27,13 @@ if (!binary) {
   process.exit(1);
 }
 
-const home = fs.mkdtempSync(path.join(os.tmpdir(), 'buffy-smoke-'));
+const home = fs.mkdtempSync(path.join(os.tmpdir(), 'buttercup-smoke-'));
 const port = String(45000 + Math.floor(Math.random() * 1000));
 const env = {
   ...process.env,
-  BUFFY_HOME: home,
-  BUFFY_PORT: port,
-  BUFFY_QUIET: '1',
+  BUTTERCUP_HOME: home,
+  BUTTERCUP_PORT: port,
+  BUTTERCUP_QUIET: '1',
 };
 
 console.log(`smoke: launching ${binary}`);

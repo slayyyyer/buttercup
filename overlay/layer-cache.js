@@ -110,5 +110,5 @@
   }
 
   if (typeof module !== 'undefined' && module.exports) module.exports = { createLayerCache };
-  else root.BuffyLayerCache = { createLayerCache };
+  else root.ButtercupLayerCache = { createLayerCache };
 })(globalThis);

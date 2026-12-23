@@ -33,7 +33,7 @@ test('the hook runs from the checkout when nothing is packaged', () => {
 test('a packaged app with no launcher is told to repair, not tested', () => {
   const invocation = hookInvocation('claude', 'PreToolUse', {
     packaged: true,
-    env: { BUFFY_HOME: path.join(process.cwd(), '.no-such-home') },
+    env: { BUTTERCUP_HOME: path.join(process.cwd(), '.no-such-home') },
   });
   assert.equal(invocation.command, undefined, 'no command is invented');
   assert.match(invocation.error, /Repair the connection/);

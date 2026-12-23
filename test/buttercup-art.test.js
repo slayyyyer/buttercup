@@ -8,11 +8,11 @@ import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 import electronPath from 'electron';
 
-import { buffy } from './helpers/characters.js';
-import { OUTFITS, POSES, drawAll } from '../scripts/buffy-art/draw.mjs';
-import { tube, tubePath } from '../scripts/buffy-art/lib/curves.mjs';
+import { buttercup } from './helpers/characters.js';
+import { OUTFITS, POSES, drawAll } from '../scripts/buttercup-art/draw.mjs';
+import { tube, tubePath } from '../scripts/buttercup-art/lib/curves.mjs';
 
-const ART = fileURLToPath(new URL('../overlay/characters/buffy', import.meta.url));
+const ART = fileURLToPath(new URL('../overlay/characters/buttercup', import.meta.url));
 const drawings = drawAll();
 
 test('the art script draws every file of hers, and there are no others', () => {
@@ -22,7 +22,7 @@ test('the art script draws every file of hers, and there are no others', () => {
   assert.deepEqual(files.sort(), [...drawings.keys()].sort());
   for (const [file, text] of drawings) {
     const stored = fs.readFileSync(path.join(ART, file), 'utf8').replaceAll('\r\n', '\n');
-    assert.ok(stored === text, `${file} is not what the art script draws: run npm run art:buffy`);
+    assert.ok(stored === text, `${file} is not what the art script draws: run npm run art:buttercup`);
   }
 });
 
@@ -31,15 +31,15 @@ test('the art script draws the same every time', () => {
 });
 
 test('the app uses every drawing, and asks for none that is not drawn', () => {
-  const named = [buffy.head, ...Object.values(buffy.wardrobe).flatMap(({ base, body, hair, poses, posesFront }) => (
+  const named = [buttercup.head, ...Object.values(buttercup.wardrobe).flatMap(({ base, body, hair, poses, posesFront }) => (
     [base, body, hair, ...Object.values(poses), ...Object.values(posesFront)]))];
-  assert.deepEqual([...new Set(named)].sort(), [...drawings.keys()].map((file) => `buffy/${file}`).sort());
-  assert.deepEqual(Object.keys(OUTFITS), Object.keys(buffy.wardrobe));
-  assert.deepEqual([...POSES].sort(), [...buffy.supportedPoses].sort());
+  assert.deepEqual([...new Set(named)].sort(), [...drawings.keys()].map((file) => `buttercup/${file}`).sort());
+  assert.deepEqual(Object.keys(OUTFITS), Object.keys(buttercup.wardrobe));
+  assert.deepEqual([...POSES].sort(), [...buttercup.supportedPoses].sort());
 });
 
 test('every drawing is the size the manifest says, and brings all it needs', () => {
-  const { width, height } = buffy.size;
+  const { width, height } = buttercup.size;
   for (const [file, svg] of drawings) {
     assert.match(svg, new RegExp(`^<svg [^>]*viewBox="-?\\d+ -?\\d+ ${width} ${height}" width="${width}" height="${height}">`), file);
     const ids = [...svg.matchAll(/ id="([^"]+)"/g)].map((match) => match[1]);
@@ -75,9 +75,9 @@ test('the round joint of a bent arm fills it, whichever way it bends', () => {
 
 test('no drawing is cut off at its edge, or empty', async (t) => {
   if (process.platform === 'linux' && !process.env.DISPLAY) return t.skip('Electron needs a display to draw them.');
-  const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'buffy-art-'));
+  const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'buttercup-art-'));
   try {
-    const script = fileURLToPath(new URL('../scripts/buffy-art/edges.cjs', import.meta.url));
+    const script = fileURLToPath(new URL('../scripts/buttercup-art/edges.cjs', import.meta.url));
     const { stdout } = await promisify(execFile)(electronPath, [script, ART, `--user-data-dir=${profile}`], { timeout: 60_000, windowsHide: true });
     assert.deepEqual(JSON.parse(stdout.trim().split('\n').at(-1)), { drawings: drawings.size, wrong: [] });
   } finally {

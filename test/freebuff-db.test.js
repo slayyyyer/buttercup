@@ -23,7 +23,7 @@ const sqliteTest = (name, fn) => test(name, needsSqlite, fn);
 const NOW = 1_800_000_000_000;
 
 function makeRoot() {
-  return fs.mkdtempSync(path.join(os.tmpdir(), 'buffy-freebuff-'));
+  return fs.mkdtempSync(path.join(os.tmpdir(), 'buttercup-freebuff-'));
 }
 
 function writeProject(root, name, { thread, parts = null, outType = null, queue = [] }) {
@@ -83,7 +83,7 @@ const runningThread = (overrides = {}) => ({
   ...overrides,
 });
 
-sqliteTest('reasoning, tools, edits and compaction map onto Buffy events', () => {
+sqliteTest('reasoning, tools, edits and compaction map onto Buttercup events', () => {
   const base = { thread: runningThread(), now: NOW };
 
   assert.deepEqual(classifyFreebuffThread({ ...base, part: { kind: 'reasoning' } }), {
@@ -170,7 +170,7 @@ sqliteTest('a finished turn is reported once, inside the window', () => {
   assert.equal(classifyFreebuffThread({ thread, now: NOW + 120_000, doneWindowMs: 60_000 }), null);
 });
 
-sqliteTest('an old completed turn never replays when buffy starts', () => {
+sqliteTest('an old completed turn never replays when buttercup starts', () => {
   const thread = {
     id: 'thread-1',
     turn_state: 'idle',

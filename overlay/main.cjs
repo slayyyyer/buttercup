@@ -21,7 +21,9 @@ const { pathToFileURL } = require('node:url');
 
 const ROOT = path.resolve(__dirname, '..');
 const SOURCE_ROOT = app.isPackaged ? path.join(process.resourcesPath, 'app.asar.unpacked') : ROOT;
-const HOME = process.env.BUFFY_HOME ? path.resolve(process.env.BUFFY_HOME) : path.join(os.homedir(), '.buffy');
+const FORMER = require('../src/former-name.cjs');
+FORMER.moveHome();
+const HOME = process.env.BUTTERCUP_HOME ? path.resolve(process.env.BUTTERCUP_HOME) : path.join(os.homedir(), '.buttercup');
 const WINDOW_FILE = path.join(HOME, 'window.json');
 const CONFIG_FILE = path.join(HOME, 'config.json');
 const ONBOARDING_FILE = path.join(HOME, 'onboarding.json');
@@ -29,7 +31,7 @@ const DOCS_URL = 'https://github.com/slayyyyer/buttercup#install-and-run';
 // How to get a new version where macOS does not let her install it. Homebrew
 // looks for new ones only once a day, so the command makes it look now.
 const UPDATE_BY_HAND = {
-  command: 'brew update && brew upgrade --cask buffy',
+  command: 'brew update && brew upgrade --cask buttercup',
   page: 'https://github.com/slayyyyer/buttercup/releases/latest',
 };
 const SETTINGS_WIDTH = 1080;
@@ -56,7 +58,7 @@ async function waitForScript(webContents, expression, timeoutMs = 4000) {
   return null;
 }
 
-const ART_READY = "(() => { const C = globalThis.BuffyCharacters; return Boolean(C && C.isSettled()); })()";
+const ART_READY = "(() => { const C = globalThis.ButtercupCharacters; return Boolean(C && C.isSettled()); })()";
 
 function readJson(file, fallback) {
   try {
@@ -102,7 +104,7 @@ const dev = process.argv.includes('--dev');
 const smokeTest = process.argv.includes('--smoke-test');
 const forceOnboarding = process.argv.includes('--onboarding');
 const CONFIG = readJson(CONFIG_FILE, {});
-const PORT = Number(process.env.BUFFY_PORT || CONFIG.port || 4517);
+const PORT = Number(process.env.BUTTERCUP_PORT || CONFIG.port || 4517);
 const DRAFT = createDraftStore('');
 const ALERTS = createAlertPlanner();
 
@@ -154,7 +156,7 @@ function sourceModule(name) {
 }
 
 /**
- * Which switches `~/.buffy/config.json` has forced off, so Settings can show
+ * Which switches `~/.buttercup/config.json` has forced off, so Settings can show
  * them locked instead of pretending a toggle would change anything.
  */
 function sourceLocks() {
@@ -483,8 +485,8 @@ function getJson(pathname, timeout = 1200) {
 
 async function ensureDaemon() {
   try {
-    await getJson('/health', 400);
-    return;
+    const health = await getJson('/health', 400);
+    if (!(await FORMER.quitFormer(health))) return;
   } catch {
     /* no daemon is listening yet */
   }
@@ -508,7 +510,7 @@ async function ensureDaemon() {
       };
       embeddedDaemon = await startDaemon({ port: PORT, quiet: true, config: daemonConfig });
     } catch (error) {
-      if (error.code !== 'EADDRINUSE') console.error(`buffy daemon: ${error.message}`);
+      if (error.code !== 'EADDRINUSE') console.error(`buttercup daemon: ${error.message}`);
     }
   })();
   try {
@@ -820,7 +822,7 @@ function createWindow() {
             const target = path.resolve(shotPath);
             fs.mkdirSync(path.dirname(target), { recursive: true });
             fs.writeFileSync(target, image.toPNG());
-            console.log(`buffy settings screenshot: ${target}`);
+            console.log(`buttercup settings screenshot: ${target}`);
           } else {
             if (shotMode === 'compose') {
               setMode('compose');
@@ -840,10 +842,10 @@ function createWindow() {
             const target = path.resolve(shotPath);
             fs.mkdirSync(path.dirname(target), { recursive: true });
             fs.writeFileSync(target, image.toPNG());
-            console.log(`buffy overlay screenshot: ${target}`);
+            console.log(`buttercup overlay screenshot: ${target}`);
           }
         } catch (error) {
-          console.error(`buffy overlay screenshot failed: ${error.message}`);
+          console.error(`buttercup overlay screenshot failed: ${error.message}`);
         }
         if (shotExit) app.quit();
       }, 2600);
@@ -965,7 +967,7 @@ async function openSettings(section = 'companion') {
 }
 
 function linuxAutostartFile() {
-  return path.join(app.getPath('appData'), 'autostart', 'buffy.desktop');
+  return path.join(app.getPath('appData'), 'autostart', 'buttercup.desktop');
 }
 
 function loginItemEnabled() {
@@ -1007,6 +1009,18 @@ function setLoginItem(enabled) {
   return loginItemEnabled();
 }
 
+/**
+ * What an installed copy from before her new name still has outside her folder:
+ * connected agents, the place in the login items, and in the end its own files.
+ */
+async function takeOverFormerCopy() {
+  if (!app.isPackaged || !FORMER.formerHome()) return;
+  const stillConnected = installApi.reconnectAgents();
+  await FORMER.takeOverLaunchAtLogin({ app, enable: () => setLoginItem(true) });
+  refreshTrayMenu();
+  if (!stillConnected.length) FORMER.clearOut({ appData: app.getPath('appData') });
+}
+
 function showUpdateMessage(options) {
   return dialog.showMessageBox({ type: 'info', title: 'Buttercup updates', ...options });
 }
@@ -1032,7 +1046,7 @@ function initUpdater() {
   try {
     ({ autoUpdater } = require('electron-updater'));
   } catch (error) {
-    console.error(`buffy updater: ${error.message}`);
+    console.error(`buttercup updater: ${error.message}`);
     return;
   }
   autoUpdater.autoDownload = true;
@@ -1075,7 +1089,7 @@ function initUpdater() {
   autoUpdater.on('error', (error) => {
     const manual = manualUpdateCheck;
     manualUpdateCheck = false;
-    console.error(`buffy updater: ${error.message}`);
+    console.error(`buttercup updater: ${error.message}`);
     if (manual) {
       showUpdateMessage({ type: 'error', message: 'Could not check for updates.', detail: error.message });
     }
@@ -1250,7 +1264,7 @@ async function connectionStatus(agent = 'claude') {
     };
   }
 
-  const installed = installApi.hasBuffyHooks(agent, data, process.env);
+  const installed = installApi.hasButtercupHooks(agent, data, process.env);
   const last =
     readJson(lastPath, null) ||
     (agent === 'claude' ? readJson(path.join(HOME, 'hook-last.json'), null) : null);
@@ -1610,7 +1624,7 @@ function menuTemplate(fromTray = false) {
     {
       label: 'Surprise me',
       click: () => {
-        const characterId = prefs?.companion?.characterId || 'buffy';
+        const characterId = prefs?.companion?.characterId || 'buttercup';
         settingsAction('random', { characterId });
       },
     },
@@ -1682,7 +1696,7 @@ function createTray() {
     const iconPath = path.join(__dirname, 'icon.png');
     let image = nativeImage.createFromPath(iconPath);
     if (image.isEmpty()) {
-      console.error(`buffy tray: icon not found at ${iconPath}`);
+      console.error(`buttercup tray: icon not found at ${iconPath}`);
       return;
     }
     image = image.resize({ width: process.platform === 'darwin' ? 18 : 16, height: process.platform === 'darwin' ? 18 : 16 });
@@ -1691,7 +1705,7 @@ function createTray() {
     tray.on('click', toggleWindow);
     refreshTrayMenu();
   } catch (error) {
-    console.error(`buffy tray: ${error.message}`);
+    console.error(`buttercup tray: ${error.message}`);
   }
 }
 
@@ -1712,7 +1726,7 @@ function moveToCorner(corner) {
 async function runSmokeTest() {
   try {
     const health = await getJson('/health');
-    if (!health?.ok || health.service !== 'buffy') throw new Error('daemon health check failed');
+    if (!health?.ok || health.service !== 'buttercup') throw new Error('daemon health check failed');
     if (!win || win.isDestroyed()) throw new Error('overlay window was not created');
     await Promise.race([
       new Promise((resolve) => {
@@ -1722,7 +1736,7 @@ async function runSmokeTest() {
       sleep(10_000),
     ]);
     const page = await win.webContents.executeJavaScript(
-      "({ stage: Boolean(document.querySelector('#stage')), pill: Boolean(document.querySelector('#pill')), composer: Boolean(document.querySelector('#composer')), cards: Boolean(document.querySelector('#cards')), api: Boolean(window.buffy), character: Boolean(window.BuffyCharacters), ready: document.readyState })",
+      "({ stage: Boolean(document.querySelector('#stage')), pill: Boolean(document.querySelector('#pill')), composer: Boolean(document.querySelector('#composer')), cards: Boolean(document.querySelector('#cards')), api: Boolean(window.buttercup), character: Boolean(window.ButtercupCharacters), ready: document.readyState })",
     );
     if (!page.stage || !page.pill || !page.composer || !page.cards || !page.api || !page.character || page.ready !== 'complete') {
       throw new Error(`renderer check failed: ${JSON.stringify(page)}`);
@@ -1730,7 +1744,7 @@ async function runSmokeTest() {
     const settings = await openSettings();
     await sleep(800);
     const settingsPage = await settings.webContents.executeJavaScript(
-      "({ app: Boolean(document.querySelector('#settings-app')), nav: document.querySelectorAll('[data-section]').length, preview: Boolean(document.querySelector('#preview')), api: Boolean(window.buffySettings) })",
+      "({ app: Boolean(document.querySelector('#settings-app')), nav: document.querySelectorAll('[data-section]').length, preview: Boolean(document.querySelector('#preview')), api: Boolean(window.buttercupSettings) })",
     );
     if (!settingsPage.app || settingsPage.nav < 6 || !settingsPage.preview || !settingsPage.api) {
       throw new Error(`settings renderer check failed: ${JSON.stringify(settingsPage)}`);
@@ -1801,7 +1815,7 @@ ipcMain.handle('permission:decide', async (_event, payload) => {
   }
   try {
     const result = await postJson('/permission/decision', { id, behavior }, 2500, {
-      'x-buffy-control': token,
+      'x-buttercup-control': token,
     });
     if (!result?.ok) {
       return { ok: false, error: result?.error || 'That permission request is no longer waiting.' };
@@ -1814,7 +1828,7 @@ ipcMain.handle('permission:decide', async (_event, payload) => {
 
 // "Show project" from an activity card opens the folder the session reported.
 // Without a usable folder, copy the session id so it can still be traced with
-// `buffy status`.
+// `buttercup status`.
 ipcMain.handle('session:focus', (_event, payload) => {
   const target = SESSION_JUMP.sessionTarget(payload);
   const directory = SESSION_JUMP.directoryFor(target.cwd);
@@ -2034,17 +2048,17 @@ if (!gotLock) {
   });
   app.on('activate', () => showWindow());
   app.whenReady().then(async () => {
-    app.setAppUserModelId('com.slayyyyer.buffy');
+    app.setAppUserModelId('com.slayyyyer.buttercup');
     try {
       await loadSupportModules();
     } catch (error) {
-      console.error(`buffy preferences: ${error.message}`);
+      console.error(`buttercup preferences: ${error.message}`);
       dialog.showErrorBox('Buttercup could not start', error.message);
       app.exit(1);
       return;
     }
     syncShortcut();
-    await ensureDaemon().catch((error) => console.error(`buffy daemon: ${error.message}`));
+    await ensureDaemon().catch((error) => console.error(`buttercup daemon: ${error.message}`));
     createWindow();
     if (smokeTest) {
       await runSmokeTest();
@@ -2052,6 +2066,7 @@ if (!gotLock) {
     }
     createTray();
     initUpdater();
+    takeOverFormerCopy().catch((error) => console.error(`buttercup: ${error.message}`));
     applyDailyRotation();
     setInterval(applyDailyRotation, 60_000).unref?.();
     if (settingsShotPath) {
@@ -2063,9 +2078,9 @@ if (!gotLock) {
         const target = path.resolve(settingsShotPath);
         fs.mkdirSync(path.dirname(target), { recursive: true });
         fs.writeFileSync(target, (await settings.webContents.capturePage()).toPNG());
-        console.log(`buffy settings screenshot: ${target}`);
+        console.log(`buttercup settings screenshot: ${target}`);
       } catch (error) {
-        console.error(`buffy settings screenshot failed: ${error.message}`);
+        console.error(`buttercup settings screenshot failed: ${error.message}`);
         if (settingsShotExit) app.exit(1);
       }
       if (settingsShotExit) app.quit();

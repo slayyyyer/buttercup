@@ -53,14 +53,14 @@ const SLOT_ITEMS = new Map(SLOTS.map((slot) => [slot.id, slot.items.map((item) =
 const BUILTIN_PRESETS = [
   {
     id: 'builtin-studio-day',
-    characterId: 'buffy',
+    characterId: 'buttercup',
     name: 'Studio day',
     description: 'Paint on her jeans and nowhere else to be.',
     look: { outfit: 'studio', theme: 'plum' },
   },
   {
     id: 'builtin-cherry-picking',
-    characterId: 'buffy',
+    characterId: 'buttercup',
     name: 'Cherry picking',
     description: 'Her good dress, for painting outdoors.',
     look: { outfit: 'cherry-dress', theme: 'rose' },

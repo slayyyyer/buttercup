@@ -10,13 +10,13 @@ module.exports = async function notarizeApp(context) {
 
   const { APPLE_ID, APPLE_APP_SPECIFIC_PASSWORD, APPLE_TEAM_ID } = process.env;
   if (!APPLE_ID || !APPLE_APP_SPECIFIC_PASSWORD || !APPLE_TEAM_ID) {
-    console.log('buffy: skipping notarization (Apple credentials are not configured)');
+    console.log('buttercup: skipping notarization (Apple credentials are not configured)');
     return;
   }
 
   const appName = context.packager.appInfo.productFilename;
   const appPath = `${context.appOutDir}/${appName}.app`;
-  console.log(`buffy: notarizing ${appPath}`);
+  console.log(`buttercup: notarizing ${appPath}`);
   await notarize({
     appPath,
     appleId: APPLE_ID,

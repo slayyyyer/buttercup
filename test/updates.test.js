@@ -15,7 +15,7 @@ const { isSignedByDeveloper } = require('../overlay/mac-signature.cjs');
 const NEWER = '5.1.0';
 
 function throwawayHome(t) {
-  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'buffy-updates-'));
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'buttercup-updates-'));
   t.after(() => fs.rmSync(home, { recursive: true, force: true }));
   return home;
 }
@@ -24,7 +24,7 @@ const messages = (copy) => copy.dialogs.map(({ message }) => message);
 
 /* ---------------- copies that update themselves ---------------- */
 
-const APPIMAGE = { APPIMAGE: '/home/you/Buffy-5.0.0-linux-x86_64.AppImage' };
+const APPIMAGE = { APPIMAGE: '/home/you/Buttercup-5.0.0-linux-x86_64.AppImage' };
 const UPDATE_THEMSELVES = {
   'a copy on Windows': { platform: 'win32' },
   'a Linux AppImage': { platform: 'linux', env: APPIMAGE },
@@ -76,7 +76,7 @@ test('a Linux copy outside an AppImage does not look for updates', async (t) => 
 /* ---------------- unsigned copies on a Mac ---------------- */
 
 const UNSIGNED = { platform: 'darwin', signed: false };
-const COMMAND = 'brew update && brew upgrade --cask buffy';
+const COMMAND = 'brew update && brew upgrade --cask buttercup';
 const RELEASE_PAGE = 'https://github.com/slayyyyer/buttercup/releases/latest';
 
 test('an unsigned copy on a Mac downloads nothing, and mentions a new version once', async (t) => {
@@ -171,13 +171,13 @@ for (const [which, options] of Object.entries(UPDATE_THEMSELVES)) {
 
 /* ---------------- telling a signed copy from an unsigned one ---------------- */
 
-const EXECUTABLE = '/Applications/Buffy.app/Contents/MacOS/Buffy';
+const EXECUTABLE = '/Applications/Buttercup.app/Contents/MacOS/Buttercup';
 
 // What `codesign -dv` says about a copy with a Developer ID, about one that has
 // only the signature that the linker gives every program for Apple silicon, and
 // about one for Intel, which has none. It says it on stderr.
 const DEVELOPER_ID = `Executable=${EXECUTABLE}
-Identifier=com.slayyyyer.buffy
+Identifier=com.slayyyyer.buttercup
 Format=app bundle with Mach-O thin (arm64)
 CodeDirectory v=20500 size=503 flags=0x10000(runtime) hashes=4+7 location=embedded
 Signature size=9046

@@ -86,5 +86,5 @@
     return { update, activity, isAsleep, configure };
   }
 
-  globalThis.BuffyHobbies = { HOBBIES, DEFAULTS, createHobbyScheduler };
+  globalThis.ButtercupHobbies = { HOBBIES, DEFAULTS, createHobbyScheduler };
 })();

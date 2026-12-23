@@ -1,0 +1,125 @@
+name: Update install
+
+# The tests cover what she brings along from her old name, one piece at a time.
+# This one updates the last release that had it, on a computer nobody needs, and
+# looks at what is there afterwards. It can leave once nobody has 5.0.0 any more.
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "build/**"
+      - "electron-builder.yml"
+      - "overlay/main.cjs"
+      - "src/former-name.cjs"
+      - "src/install.js"
+      - ".github/workflows/update-install.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: update-install-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  windows:
+    name: Update 5.0.0 on Windows
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build the installer
+        run: npm run dist:win
+
+      - name: Install 5.0.0 and use it
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          gh release download v5.0.0 --pattern Buffy-5.0.0-win-x64.exe --dir $env:RUNNER_TEMP
+          Start-Process "$env:RUNNER_TEMP\Buffy-5.0.0-win-x64.exe" /S -Wait
+          $program = "$env:LOCALAPPDATA\Programs\Buffy"
+
+          # What her settings window does: a setting, Claude Code, and "Launch at login".
+          New-Item -ItemType Directory -Force "$HOME\.buffy" | Out-Null
+          Set-Content "$HOME\.buffy\preferences.json" '{"version":4,"companion":{"characterId":"buffy","name":"Buttercup","pronouns":"they/them"}}'
+          $connect = "import { installClaude } from '$(([uri]"$program\resources\app.asar.unpacked\src\install.js").AbsoluteUri)'; installClaude({ global: true, packaged: true });"
+          Set-Content "$env:RUNNER_TEMP\connect.mjs" $connect
+          $env:ELECTRON_RUN_AS_NODE = '1'
+          Start-Process "$program\Buffy.exe" "$env:RUNNER_TEMP\connect.mjs" -Wait
+          Remove-Item Env:ELECTRON_RUN_AS_NODE
+          if ((Get-Content "$HOME\.claude\settings.json" -Raw) -notmatch 'buffy-hook') { throw 'Claude Code is not connected to 5.0.0' }
+          # A Windows on which nothing launches at login yet has no such key.
+          $run = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'
+          if (-not (Test-Path $run)) { New-Item $run | Out-Null }
+          New-ItemProperty $run -Name com.slayyyyer.buffy -Value "`"$program\Buffy.exe`"" -Force | Out-Null
+
+          Start-Process "$program\Buffy.exe"
+          foreach ($second in 1..60) {
+            Start-Sleep 1
+            $health = try { Invoke-RestMethod http://127.0.0.1:4517/health } catch { $null }
+            if ($health) { break }
+          }
+          if ($health.service -ne 'buffy') { throw '5.0.0 does not run' }
+          "running: $($health.service) $($health.version)"
+
+      - name: Update it, and look at what is there
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $version = (Get-Content package.json | ConvertFrom-Json).version
+          # `-Wait` would also wait for the app that the installer starts.
+          $setup = Start-Process (Get-Item "dist\Buttercup-$version-win-x64.exe").FullName '/S', '--updated', '--force-run' -PassThru
+          if (-not $setup.WaitForExit(300000)) { throw 'the installer does not finish' }
+          foreach ($second in 1..60) {
+            Start-Sleep 1
+            $health = try { Invoke-RestMethod http://127.0.0.1:4517/health } catch { $null }
+            if ($health.service -eq 'buttercup') { break }
+          }
+          # Launch at login is the last thing that she brings along.
+          $run = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'
+          foreach ($second in 1..30) {
+            if (-not (Get-ItemProperty $run).'com.slayyyyer.buffy') { break }
+            Start-Sleep 1
+          }
+
+          $failed = 0
+          function Confirm-That($what, $true_) {
+            if ($true_) { "ok: $what" } else { $script:failed += 1; "::error title=Update check failed::not true: $what" }
+          }
+          $programs = "$env:LOCALAPPDATA\Programs"
+          $exe = "$programs\Buttercup\Buttercup.exe"
+          Confirm-That "she runs, and says she is $version" ($health.service -eq 'buttercup' -and $health.version -eq $version)
+          Confirm-That 'the program is in a folder with her new name' (Test-Path $exe)
+          Confirm-That 'the old program and its folder are gone' (-not (Test-Path "$programs\Buffy") -and -not (Get-Process Buffy -ErrorAction Ignore))
+
+          $listed = @(Get-ItemProperty HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\* | Where-Object DisplayName -match 'Buffy|Buttercup' | ForEach-Object DisplayName)
+          Confirm-That "Windows lists her once: $($listed -join ', ')" (($listed -join ', ') -eq "Buttercup $version")
+
+          $shell = New-Object -ComObject WScript.Shell
+          foreach ($folder in 'Desktop', 'Programs') {
+            $links = @(Get-ChildItem ([Environment]::GetFolderPath($folder)) -Filter *.lnk | Where-Object Name -match 'Buffy|Buttercup')
+            $target = if ($links) { $shell.CreateShortcut($links[0].FullName).TargetPath }
+            Confirm-That "one shortcut in ${folder}: $($links.Name -join ', ') to $target" ($links.Count -eq 1 -and $links[0].Name -eq 'Buttercup.lnk' -and $target -eq $exe)
+          }
+
+          $prefs = Get-Content "$HOME\.buttercup\preferences.json" -Raw | ConvertFrom-Json
+          Confirm-That 'her settings came along' ($prefs.companion.pronouns -eq 'they/them')
+          $claude = Get-Content "$HOME\.claude\settings.json" -Raw
+          Confirm-That 'Claude Code calls her new launcher, and only that' ($claude -match 'buttercup-hook' -and $claude -notmatch 'buffy')
+          $login = Get-ItemProperty $run
+          Confirm-That "she launches at login: $($login.'com.slayyyyer.buttercup')" ("$($login.'com.slayyyyer.buttercup')".Contains($exe) -and -not $login.'com.slayyyyer.buffy')
+          exit $failed

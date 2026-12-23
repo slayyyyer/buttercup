@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { loadClassic } from './helpers/classic.js';
 
 const context = loadClassic(new URL('../overlay/pose-smoother.js', import.meta.url));
-const { createPoseSmoother, weightFor } = context.BuffyPoses;
+const { createPoseSmoother, weightFor } = context.ButtercupPoses;
 
 test('the first pose is adopted immediately', () => {
   const smoother = createPoseSmoother();

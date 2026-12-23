@@ -5,9 +5,6 @@ Pushing the tag is what publishes the installers; only after that do their
 checksums exist, and only then can the Homebrew cask point at them. Nothing
 downstream of the tag can be filled in beforehand.
 
-The installers and the cask are still called `buffy`, the name she had up to
-4.0.0. Leave those alone.
-
 Everything below assumes you release from `main`, from the repository root, with
 a clean tree and a fresh `git fetch`.
 
@@ -32,7 +29,7 @@ a clean tree and a fresh `git fetch`.
 | `CHANGELOG.md` | a new `## X.Y.Z` section at the top |
 | `README.md` | status line, "through X.Y.Z", and the installer block |
 | `docs/index.html` | download links, version label, link to the release page |
-| `Casks/buffy.rb` | `version` and two `sha256` values, only through `bump-cask` |
+| `Casks/buttercup.rb` | `version` and two `sha256` values, only through `bump-cask` |
 
 `docs/superpowers/**` holds historical plans and specs. Leave their versions
 alone.
@@ -76,26 +73,26 @@ deciding whether to update, not for someone reading the diff.
 This is the step that has been missed before. All of these are in `README.md`:
 
 - **Status** (near the top): `The latest release is **vX.Y.Z**.`
-- The sentence ending the feature list: `Every release from 2.0.1 through X.Y.Z
-  is written up in [CHANGELOG.md](CHANGELOG.md).`
+- The sentence ending the feature list:
+  `Every release from 2.0.1 through X.Y.Z is written up in [CHANGELOG.md](CHANGELOG.md).`
 - **Install and run → Direct installers**: `Buttercup **X.Y.Z** ships for
   Windows, macOS, and Linux:` and **all four bullets** under it. Each bullet carries two
   URLs, the installer and its `.sha256`, so that is eight links to update:
 
   ```
-  .../releases/download/vX.Y.Z/Buffy-X.Y.Z-win-x64.exe
-  .../releases/download/vX.Y.Z/Buffy-X.Y.Z-win-x64.exe.sha256
-  .../releases/download/vX.Y.Z/Buffy-X.Y.Z-mac-arm64.dmg
-  .../releases/download/vX.Y.Z/Buffy-X.Y.Z-mac-arm64.dmg.sha256
-  .../releases/download/vX.Y.Z/Buffy-X.Y.Z-mac-x64.dmg
-  .../releases/download/vX.Y.Z/Buffy-X.Y.Z-mac-x64.dmg.sha256
-  .../releases/download/vX.Y.Z/Buffy-X.Y.Z-linux-x86_64.AppImage
-  .../releases/download/vX.Y.Z/Buffy-X.Y.Z-linux-x86_64.AppImage.sha256
+  .../releases/download/vX.Y.Z/Buttercup-X.Y.Z-win-x64.exe
+  .../releases/download/vX.Y.Z/Buttercup-X.Y.Z-win-x64.exe.sha256
+  .../releases/download/vX.Y.Z/Buttercup-X.Y.Z-mac-arm64.dmg
+  .../releases/download/vX.Y.Z/Buttercup-X.Y.Z-mac-arm64.dmg.sha256
+  .../releases/download/vX.Y.Z/Buttercup-X.Y.Z-mac-x64.dmg
+  .../releases/download/vX.Y.Z/Buttercup-X.Y.Z-mac-x64.dmg.sha256
+  .../releases/download/vX.Y.Z/Buttercup-X.Y.Z-linux-x86_64.AppImage
+  .../releases/download/vX.Y.Z/Buttercup-X.Y.Z-linux-x86_64.AppImage.sha256
   ```
 
 The Windows bullet comes first and the architecture names are exact: `win-x64`,
-`mac-arm64`, `mac-x64`, `linux-x86_64`. A wrong slug is a 404 for the reader and
-is not caught by any workflow.
+`mac-arm64`, `mac-x64`, `linux-x86_64`. A wrong name is a 404 for the reader, so
+`test/site.test.js` compares all eight with the files the release makes.
 
 ## 5. Point the site at the release
 
@@ -109,9 +106,9 @@ is not caught by any workflow.
 `test/site.test.js` compares every one of those links with the version in the
 note, so a forgotten one fails `npm test`.
 
-If her art changed, run `npm run art:site` first: it draws every picture of her on
-the site, the scenery, and the lettering again. The screenshots in `docs/shots`
-are taken by hand.
+If her art changed, run `npm run art:site` first: it draws every picture of her
+on the site, the scenery, and the lettering again. The screenshots in
+`docs/shots` are taken by hand.
 
 Cache-buster: the `?v=` on every picture, stylesheet, script, and font exists so
 returning visitors pick up replaced files. It is one value in `docs/index.html`,
@@ -131,7 +128,7 @@ carry it:
 ```bash
 old=3.3.5   # the version you are replacing
 old_re="${old//./\\.}"
-git grep -nE "${old_re}|Buffy-${old_re}" README.md docs/index.html || echo "no leftovers"
+git grep -nE "${old_re}|Buttercup-${old_re}" README.md docs/index.html || echo "no leftovers"
 ```
 
 A hit is a leftover unless it is a deliberate historical mention, like the
@@ -139,7 +136,7 @@ A hit is a leftover unless it is a deliberate historical mention, like the
 stale before, so look at them first, then follow each of the eight README URLs
 and the links on the site once more by eye.
 
-`Casks/buffy.rb` still shows the previous version at this point and that is
+`Casks/buttercup.rb` still shows the previous version at this point and that is
 correct; step 9 moves it.
 
 ## 7. Run the checks
@@ -194,8 +191,8 @@ done
 ```
 
 Expect `version: X.Y.Z` three times. `-L` matters: release asset URLs redirect,
-and `-f` without it returns an empty body. The auto-updater reads these files, so
-a release whose metadata still names the previous version is a broken update
+and `-f` without it returns an empty body. The auto-updater reads these files,
+so a release whose metadata still names the previous version is a broken update
 path, not a cosmetic bug. Unsigned Mac copies read `latest-mac.yml` too: they
 announce X.Y.Z as soon as that file names it, and send people to Homebrew, so do
 not leave the cask for later.
@@ -207,33 +204,35 @@ node scripts/bump-cask.js X.Y.Z
 node scripts/check-cask.js
 ```
 
-`bump-cask` downloads the published `Buffy-X.Y.Z-mac-arm64.dmg.sha256` and
-`Buffy-X.Y.Z-mac-x64.dmg.sha256`, and rewrites only the cask's `version` and the
-two hashes. Never paste a hash by hand: the `.sha256` files are produced by the
-release workflow from the bytes it uploaded, so reading them is what keeps the
-cask from disagreeing with GitHub. A 404 here means the assets are not published
-yet; wait for the workflow rather than editing the cask.
+`bump-cask` downloads the published `Buttercup-X.Y.Z-mac-arm64.dmg.sha256` and
+`Buttercup-X.Y.Z-mac-x64.dmg.sha256`, and rewrites only the cask's `version`,
+the two hashes, and the file names. Never paste a hash by hand: the `.sha256`
+files are produced by the release workflow from the bytes it uploaded, so
+reading them is what keeps the cask from disagreeing with GitHub. A 404 here
+means the assets are not published yet; wait for the workflow rather than
+editing the cask.
 
 `check-cask` should now print `cask: 1 cask matches X.Y.Z`.
 
 ## 10. Push the cask and watch the install
 
 ```bash
-git add Casks/buffy.rb
+git add Casks/buttercup.rb
 git commit -m "Point the cask at X.Y.Z."
 git push origin main
 ```
 
 That push runs **Cask install** (it triggers on `Casks/**`). It installs the
 checked-out cask into a temporary tap, then checks three things that no other
-workflow can: the installed `CFBundleShortVersionString` equals
-`package.json`'s version, and the dmg's re-derived sha256 matches both the cask's
-value for that architecture and the published `.sha256`. Green here is the
-end-to-end proof that the tap serves this release.
+workflow can: the installed `CFBundleShortVersionString` equals `package.json`'s
+version, and the dmg's re-derived sha256 matches both the cask's value for that
+architecture and the published `.sha256`. Green here is the end-to-end proof
+that the tap serves this release. It also updates a copy from the cask that had
+her old name.
 
-A red run while the tag is still building is the expected mid-release window: the
-cask is being bumped before the dmg for that version exists. Once the assets are
-up, re-run the workflow; a red run after that is a real mismatch.
+A red run while the tag is still building is the expected mid-release window:
+the cask is being bumped before the dmg for that version exists. Once the assets
+are up, re-run the workflow; a red run after that is a real mismatch.
 
 ## 11. Confirm the release is live
 

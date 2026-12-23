@@ -1,5 +1,5 @@
-appId: com.slayyyyer.buffy
-productName: Buffy
+appId: com.slayyyyer.buttercup
+productName: Buttercup
 copyright: Copyright © 2026 slayyyyer
 artifactName: ${productName}-${version}-${os}-${arch}.${ext}
 
@@ -34,15 +34,15 @@ win:
         - x64
 
 nsis:
+  # Windows knows an installed copy by this id. electron-builder would make one
+  # from the app id, and this is the one from `com.slayyyyer.buffy`, her app id up
+  # to 5.0.0. With another, an update would install a second copy next to the first.
+  guid: aac31c16-e8db-5723-aa1b-8dfdfe6f0197
   oneClick: false
   perMachine: false
   allowToChangeInstallationDirectory: true
   createDesktopShortcut: true
   createStartMenuShortcut: true
-  # The program keeps its file name: connected agents and "start at login" hold
-  # its path. The installer renames the shortcuts of an older version.
-  shortcutName: Buttercup
-  uninstallDisplayName: Buttercup ${version}
   runAfterFinish: true
 
 mac:

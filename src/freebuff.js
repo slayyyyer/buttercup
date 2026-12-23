@@ -3,7 +3,7 @@
  *
  * Freebuff writes `desktop-v2.db` per project under `~/.config/freebuff-desktop`.
  * The AGENTS.md instructions are still the primary, explicit signal: an agent
- * that runs `buffy event …` reports its reasoning and questions. This adapter
+ * that runs `buttercup event …` reports its reasoning and questions. This adapter
  * fills the gaps between those checkpoints by reading the recorded turn state,
  * and it is the only signal at all for projects where AGENTS.md was never
  * installed.
@@ -42,7 +42,7 @@ const MINIMAL_THREAD_SQL = `
 `;
 
 export function freebuffProjectsRoot(env = process.env) {
-  if (env.BUFFY_FREEBUFF_HOME) return path.resolve(env.BUFFY_FREEBUFF_HOME);
+  if (env.BUTTERCUP_FREEBUFF_HOME) return path.resolve(env.BUTTERCUP_FREEBUFF_HOME);
   return path.join(os.homedir(), '.config', 'freebuff-desktop', 'projects');
 }
 
