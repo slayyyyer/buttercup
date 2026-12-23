@@ -4,8 +4,18 @@ Release notes for every version, newest first. Up to 4.0.0 she was called Buffy.
 The current feature list, install steps, adapter setup and configuration live in
 [README.md](README.md).
 
-## Unreleased
+## 6.2.0
 
+- **She has five more outfits.** Starry night has a swirly painted night sky over
+  a tiny village on the skirt, gold boots, and two buns with stars. Fairy tale is
+  a petal skirt with big butterfly wings, ribbon slippers, and flowers all down
+  her braid. Mermaid is a shell top and a shimmery skirt of scales that ends in a
+  fin, with sea green in her hair. Pajama party is satin pajamas with moons and
+  stars, bunny slippers, and a scrunchie. Rock show is a leather jacket, a pink
+  tulle skirt, fishnets, and two braids with pink streaks. In each she paints
+  something else: a shooting star, a butterfly, a whale, a moon, or a cassette
+  tape. Each has a built-in look of its own, and **Settings** shows all eleven
+  outfits side by side.
 - **On Linux your agents still find her after a restart.** Once you had closed
   her, nothing from Claude Code, Gemini CLI, or Cursor reached her any more, and
   `/buttercup` failed, while **Settings → Connection** still said "connected".

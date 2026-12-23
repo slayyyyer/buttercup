@@ -12,14 +12,14 @@ const hoop = (x, side) => [['#b67a1c', 4.2], ['#f8d468', 2.8]]
   .map(([ink, width]) => `<circle cx="${x + side * 3}" cy="232" r="11" fill="none" stroke="${ink}" stroke-width="${width}"/>`).join('');
 
 // Her bangs on one side of the parting: each lock by its outer and its inner
-// edge. The other side mirrors them.
+// edge. The other side mirrors them. `inks` fills them, one by one.
 const BANGS = [
   [[[264, 84], [230, 88], [198, 106], [172, 136], [157, 172], [153, 206], [164, 232]], [[258, 104], [240, 111], [217, 126], [197, 148], [183, 174], [175, 204], [168, 232]], 141],
   [[[262, 92], [238, 98], [212, 114], [191, 140], [177, 168], [172, 194]], [[257, 108], [246, 115], [230, 126], [211, 143], [194, 164], [176, 196]], 143],
 ];
-const bangs = (mirror) => BANGS.map(([outer, inner, seed]) => {
+export const bangs = (mirror, inks = []) => BANGS.map(([outer, inner, seed], k) => {
   const edge = (pts) => dense(mirror ? pts.map(([x, y]) => [512 - x, y]) : pts);
-  return drawLock(edge(outer), edge(inner), { seed: seed + (mirror ? 10 : 0), count: 10, shadow: 0.34 });
+  return drawLock(edge(outer), edge(inner), { seed: seed + (mirror ? 10 : 0), fill: inks[k], count: 10, shadow: 0.34 });
 }).join('');
 
 // Two ends of the scarf, its band round the foot of the ponytail, and its knot.

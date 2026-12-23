@@ -1,6 +1,5 @@
-// Her hair in one thick braid over her right shoulder, tied with a bow, and a
-// strand that got away by her other ear. It gives back, behind and front, as in
-// hair.mjs.
+// Her hair in one thick braid over her right shoulder, and a strand that got
+// away by her other ear. It gives back, behind and front, as in hair.mjs.
 import { felt } from '../lib/felt.mjs';
 import { lerp, sample, smooth, strands, thin } from '../lib/curves.mjs';
 import { define } from '../lib/svg.mjs';
@@ -29,27 +28,31 @@ const LOOSE = [
   dense([[361, 208], [370, 238], [364, 266], [370, 294], [363, 322], [361, 342]]),
 ];
 
-// The braid itself: lobes in turn from its left and its right, each under the
-// next, along a line from behind her ear to the bow.
+// A braid along a line: lobes in turn from its left and its right, each under
+// the next. `widths` are half of its own, where it starts and where it ends.
+const REACH = 0.92;
+export function plait(line, { count, widths, seed }) {
+  const at = (t) => line[Math.max(0, Math.min(line.length - 1, Math.round(t * (line.length - 1))))];
+  // A point `side` away from the line, at a share of its length.
+  const off = (t, side) => {
+    const [p, a, b] = [at(t), at(t - 0.04), at(t + 0.04)];
+    const L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+    return [p[0] - (side * (b[1] - a[1])) / L, p[1] + (side * (b[0] - a[0])) / L];
+  };
+  return Array.from({ length: count }, (_, k) => {
+    const side = k % 2 ? 1 : -1;
+    const step = REACH / count;
+    const t = k * step;
+    const w = lerp(...widths, k / (count - 1));
+    const [start, end] = [off(t - step * 0.4, side * w * 0.35), off(t + step * 2.1, -side * w * 0.45)];
+    const outer = dense([start, off(t + step * 0.35, side * w * 1.02), off(t + step * 1.2, side * w * 0.86), end]);
+    const inner = dense([start, off(t + step * 0.3, -side * w * 0.2), off(t + step, -side * w * 0.42), end]);
+    return { edges: side < 0 ? [outer, inner] : [inner, outer], seed: seed + k * 2, fill: k % 2 ? 'hairFill' : 'hairFillB' };
+  });
+}
+// Hers, from behind her ear to the bow.
 const LINE = sample([[156, 238], [152, 280], [160, 322], [176, 360], [186, 396]], 20);
-const [LOBES, REACH] = [9, 0.92];
-const at = (t) => LINE[Math.max(0, Math.min(LINE.length - 1, Math.round(t * (LINE.length - 1))))];
-// A point `side` away from the line, at a share of its length.
-const off = (t, side) => {
-  const [p, a, b] = [at(t), at(t - 0.04), at(t + 0.04)];
-  const L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
-  return [p[0] - (side * (b[1] - a[1])) / L, p[1] + (side * (b[0] - a[0])) / L];
-};
-const lobes = Array.from({ length: LOBES }, (_, k) => {
-  const side = k % 2 ? 1 : -1;
-  const step = REACH / LOBES;
-  const t = k * step;
-  const w = lerp(23, 13, k / (LOBES - 1));
-  const [start, end] = [off(t - step * 0.4, side * w * 0.35), off(t + step * 2.1, -side * w * 0.45)];
-  const outer = dense([start, off(t + step * 0.35, side * w * 1.02), off(t + step * 1.2, side * w * 0.86), end]);
-  const inner = dense([start, off(t + step * 0.3, -side * w * 0.2), off(t + step, -side * w * 0.42), end]);
-  return { edges: side < 0 ? [outer, inner] : [inner, outer], seed: 171 + k * 2, fill: k % 2 ? 'hairFill' : 'hairFillB' };
-});
+const lobes = plait(LINE, { count: 9, widths: [23, 13], seed: 171 });
 // Its end, below the bow.
 const TUFT = [
   dense([[180, 396], [170, 416], [172, 438], [184, 452]]),
@@ -62,7 +65,8 @@ const end = (s) => `<path d="M${X} ${Y + 2} C${X + s * 6} ${Y + 14} ${X + s * 9}
 const fold = (s) => `M${X + s * 9} ${Y - 1} Q${X + s * 17} ${Y - 7} ${X + s * 23} ${Y - 6}`;
 const bow = `<g filter="url(#bowFelt)">${end(-1)}${end(1)}${wing(-1)}${wing(1)}<rect x="${X - 6.5}" y="${Y - 7}" width="13" height="13" rx="5" fill="#e2506f"/></g><path d="${fold(-1)} ${fold(1)}" fill="none" stroke="#7d1638" stroke-width="1.8" stroke-linecap="round" opacity=".55"/>`;
 
-export function braid() {
+// `tie` is what holds its end, and `woven` what is in it, if anything.
+export function braid({ tie = bow, woven = '' } = {}) {
   const cap = sample([[256, 60], [330, 66], [370, 118], [376, 186], [358, 240], [318, 276], [256, 288], [184, 284], [142, 252], [132, 200], [140, 120], [182, 66]], 4, true);
   const rim = stepped([cap, loop(...RIGHT), loop(...LEFT)], { cell: 9, grow: 7.5, fill: 8 });
   const looseRim = stepped([loop(...LOOSE.map((edge) => edge.slice(3)))], { cell: 4.5, grow: 2.6, round: 1.4 });
@@ -76,6 +80,6 @@ export function braid() {
     front: `${rimArt('looseRim', looseRim, rim)}${drawLock(...LOOSE, { seed: 191, count: 7, shadow: 0 })}
 ${rimArt('braidRim', braidRim)}${lobes.map(({ edges, ...look }) => drawLock(...edges, { ...look, count: 8 })).join('')}${drawLock(...TUFT, { seed: 199, count: 9, shadow: 0 })}
 ${swept.join('')}
-${bow}`,
+${woven}${tie}`,
   };
 }

@@ -52,6 +52,11 @@
           'snow-day': drawings('snow-day', ['#8fb4ee', '#d5e4ff']),
           'garden-day': drawings('garden-day', ['#8ccf97', '#d6f2cf']),
           'roller-rink': drawings('roller-rink', ['#41c7bd', '#b5f1e8'], ['#d8433f', '#ff8a7a']),
+          'starry-night': drawings('starry-night', ['#5a74e6', '#c3d0ff']),
+          'fairy-tale': drawings('fairy-tale', ['#b98be6', '#e9d6fc']),
+          mermaid: drawings('mermaid', ['#3fbfc4', '#b9f3ec'], ['#e0566a', '#ff97a0']),
+          'pajama-party': drawings('pajama-party', ['#a9a2f0', '#e2defe']),
+          'rock-show': drawings('rock-show', ['#8a4a9c', '#eaa9df'], ['#a81f5c', '#e0558f']),
         },
         // Where overlay/pixel-face.js paints her features.
         face: { x: 276, y: 280.6, width: 166.7, height: 115.4 },

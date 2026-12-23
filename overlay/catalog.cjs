@@ -33,6 +33,11 @@ const SLOTS = [
       { id: 'snow-day', label: 'Snow day', hint: 'A sweater with hearts and snowflakes, a tartan skirt, and a side braid.' },
       { id: 'garden-day', label: 'Garden day', hint: 'Green overalls, a gingham shirt, and daisies around her bun.' },
       { id: 'roller-rink', label: 'Roller rink', hint: 'A rainbow tee, flared jeans, roller skates, and a high ponytail.' },
+      { id: 'starry-night', label: 'Starry night', hint: 'A swirly night sky on her skirt, gold boots, and two buns with stars.' },
+      { id: 'fairy-tale', label: 'Fairy tale', hint: 'Butterfly wings, a petal skirt, ribbon slippers, and flowers down her braid.' },
+      { id: 'mermaid', label: 'Mermaid', hint: 'A shell top, a shimmery scale skirt with a fin, and sea green in her hair.' },
+      { id: 'pajama-party', label: 'Pajama party', hint: 'Satin pajamas with moons and stars, bunny slippers, and a scrunchie.' },
+      { id: 'rock-show', label: 'Rock show', hint: 'A leather jacket, pink tulle, fishnets, and two braids with pink streaks.' },
     ],
   },
   {
@@ -96,6 +101,41 @@ const BUILTIN_PRESETS = [
     name: 'Rainbow laps',
     description: 'Eight pink wheels and a good song.',
     look: { outfit: 'roller-rink', theme: 'butter' },
+  },
+  {
+    id: 'builtin-wishing-star',
+    characterId: 'buttercup',
+    name: 'Wishing star',
+    description: 'Stars in her hair, and a shooting star to paint.',
+    look: { outfit: 'starry-night', theme: 'midnight' },
+  },
+  {
+    id: 'builtin-once-upon-a-time',
+    characterId: 'buttercup',
+    name: 'Once upon a time',
+    description: 'Wings of her own, and a butterfly to paint.',
+    look: { outfit: 'fairy-tale', theme: 'rose' },
+  },
+  {
+    id: 'builtin-high-tide',
+    characterId: 'buttercup',
+    name: 'High tide',
+    description: 'All her pearls, and a little whale to paint.',
+    look: { outfit: 'mermaid', theme: 'mint' },
+  },
+  {
+    id: 'builtin-sleepover',
+    characterId: 'buttercup',
+    name: 'Sleepover',
+    description: 'Bunny slippers, and nobody says when it is bedtime.',
+    look: { outfit: 'pajama-party', theme: 'lavender' },
+  },
+  {
+    id: 'builtin-front-row',
+    characterId: 'buttercup',
+    name: 'Front row',
+    description: 'Her loudest boots, and a mixtape to paint.',
+    look: { outfit: 'rock-show', theme: 'plum' },
   },
 ];
 

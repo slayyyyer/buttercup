@@ -34,6 +34,16 @@ export function upTo(arm, share) {
   const end = Math.round((arm.A.length - 1) * share) + 1;
   return { ...arm, A: arm.A.slice(0, end), B: arm.B.slice(0, end), joint: share > 0.5 ? arm.joint : null };
 }
+// A puffed sleeve: the same, standing off her arm by up to `grow` on the way.
+export function puffed(arm, share, grow) {
+  const { A, B } = upTo(arm, share);
+  const off = (P, Q) => P.map(([x, y], i) => {
+    const by = grow * Math.sin(Math.PI * (0.08 + 0.92 * (i / (P.length - 1)))) ** 0.6;
+    const L = Math.hypot(x - Q[i][0], y - Q[i][1]) || 1;
+    return [x + ((x - Q[i][0]) * by) / L, y + ((y - Q[i][1]) * by) / L];
+  });
+  return { A: off(A, B), B: off(B, A) };
+}
 // An arm that goes on past her wrist, so that no gap shows before her hand.
 export function longer(arm, by) {
   const { elbow, wrist } = arm;
@@ -73,6 +83,23 @@ export function onArm(arm, along, over) {
 // little towards her hand: a cord round it, or a fold in its sleeve.
 export const across = (arm, along, [from, to], sag = 0.05) =>
   `M${pt(onArm(arm, along, from))} Q${pt(onArm(arm, along + sag, (from + to) / 2))} ${pt(onArm(arm, along, to))}`;
+
+// Lines along an arm, from one share of its length to another, each at its own
+// share of the width: folds in a puffed sleeve, or the veins of a petal.
+export const lengthwise = (arm, [from, to], shares) =>
+  shares.map((over) => smooth([from, (from + to) / 2, to].map((along) => onArm(arm, along, over)))).join(' ');
+// A line across an arm as `count` points, for beads on a string round it.
+export function beads(arm, along, count) {
+  const [i, SAG] = [Math.round((arm.A.length - 1) * along), 2.6];
+  const [p, q, ahead] = [arm.A[i], arm.B[i], arm.A[Math.min(i + 3, arm.A.length - 1)]];
+  const [dx, dy] = [ahead[0] - p[0], ahead[1] - p[1]];
+  const L = Math.hypot(dx, dy) || 1;
+  return Array.from({ length: count }, (_, k) => {
+    const [x, y] = mix(p, q, k / (count - 1));
+    const sag = SAG * Math.sin((Math.PI * k) / (count - 1));
+    return [n(x + (dx * sag) / L), n(y + (dy * sag) / L)];
+  });
+}
 
 // Two soft folds in the crook of an arm, fanning out across the elbow.
 export function creases({ from, elbow, wrist }) {

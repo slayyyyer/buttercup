@@ -1,0 +1,131 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-20 -50 552 690" width="552" height="690"><defs><filter id="skinFelt" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB">
+<feGaussianBlur in="SourceGraphic" stdDeviation="11" result="soft"/>
+<feOffset in="soft" dx="-4.8" dy="-6" result="up"/>
+<feComposite in="SourceGraphic" in2="up" operator="out" result="lowEdge"/>
+<feFlood flood-color="#cf6a58" flood-opacity="0.32"/>
+<feComposite in2="lowEdge" operator="in" result="shade"/>
+<feOffset in="soft" dx="3.6" dy="4.8" result="down"/>
+<feComposite in="SourceGraphic" in2="down" operator="out" result="highEdge"/>
+<feFlood flood-color="#fff6ea" flood-opacity="0.5"/>
+<feComposite in2="highEdge" operator="in" result="shine"/>
+<feGaussianBlur in="SourceGraphic" stdDeviation="4.95" result="tight"/>
+<feComposite in="SourceGraphic" in2="tight" operator="out" result="edge"/>
+<feFlood flood-color="#cf6a58" flood-opacity="0.14"/>
+<feComposite in2="edge" operator="in" result="rimShade"/>
+<feTurbulence type="fractalNoise" baseFrequency="0.68" numOctaves="3" seed="10" result="n"/>
+<feColorMatrix in="n" type="matrix" values="0 0 0 0 1  0 0 0 0 0.96  0 0 0 0 0.98  0 0 0.39 0 -0.23" result="hi"/>
+<feColorMatrix in="n" type="matrix" values="0 0 0 0 0.8  0 0 0 0 0.36  0 0 0 0 0.3  0 -0.32 0 0 0.14" result="lo"/>
+<feGaussianBlur in="SourceGraphic" stdDeviation="1" result="thin"/><feComposite in="SourceGraphic" in2="thin" operator="out" result="band"/>
+<feComponentTransfer in="band" result="band2"><feFuncA type="linear" slope="2.1" intercept="-0.06"/></feComponentTransfer>
+<feFlood flood-color="#cf6a58" flood-opacity="0.62"/><feComposite in2="band2" operator="in" result="fineLine"/>
+<feMerge result="tex"><feMergeNode in="SourceGraphic"/><feMergeNode in="rimShade"/><feMergeNode in="shade"/><feMergeNode in="shine"/><feMergeNode in="hi"/><feMergeNode in="lo"/><feMergeNode in="fineLine"/></feMerge>
+<feComposite in="tex" in2="SourceGraphic" operator="in"/>
+</filter>
+<linearGradient id="skinBody" gradientUnits="userSpaceOnUse" x1="0" y1="312" x2="0" y2="600"><stop offset="0" stop-color="#fbd8c9"/><stop offset=".3" stop-color="#fde3d7"/><stop offset="1" stop-color="#f6c9b7"/></linearGradient>
+<filter id="soft2" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2"/></filter>
+<filter id="soft4" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4"/></filter>
+<filter id="roseFelt" x="-25%" y="-25%" width="150%" height="150%" color-interpolation-filters="sRGB">
+<feGaussianBlur in="SourceGraphic" stdDeviation="2.6" result="soft"/>
+<feOffset in="soft" dx="-1.6" dy="-2" result="up"/>
+<feComposite in="SourceGraphic" in2="up" operator="out" result="lowEdge"/>
+<feFlood flood-color="#b3124f" flood-opacity="0.42"/>
+<feComposite in2="lowEdge" operator="in" result="shade"/>
+<feOffset in="soft" dx="1.2" dy="1.6" result="down"/>
+<feComposite in="SourceGraphic" in2="down" operator="out" result="highEdge"/>
+<feFlood flood-color="#ffe6ea" flood-opacity="0.5"/>
+<feComposite in2="highEdge" operator="in" result="shine"/>
+<feGaussianBlur in="SourceGraphic" stdDeviation="1.17" result="tight"/>
+<feComposite in="SourceGraphic" in2="tight" operator="out" result="edge"/>
+<feFlood flood-color="#b3124f" flood-opacity="0.2"/>
+<feComposite in2="edge" operator="in" result="rimShade"/>
+<feTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves="3" seed="28" result="n"/>
+<feColorMatrix in="n" type="matrix" values="0 0 0 0 1  0 0 0 0 0.96  0 0 0 0 0.98  0 0 0.28 0 -0.16" result="hi"/>
+<feColorMatrix in="n" type="matrix" values="0 0 0 0 0.6  0 0 0 0 0.3  0 0 0 0 0.16  0 -0.21 0 0 0.09" result="lo"/>
+<feGaussianBlur in="SourceGraphic" stdDeviation="1" result="thin"/><feComposite in="SourceGraphic" in2="thin" operator="out" result="band"/>
+<feComponentTransfer in="band" result="band2"><feFuncA type="linear" slope="2.1" intercept="-0.06"/></feComponentTransfer>
+<feFlood flood-color="#b3124f" flood-opacity="0.62"/><feComposite in2="band2" operator="in" result="fineLine"/>
+<feMerge result="tex"><feMergeNode in="SourceGraphic"/><feMergeNode in="rimShade"/><feMergeNode in="shade"/><feMergeNode in="shine"/><feMergeNode in="hi"/><feMergeNode in="lo"/><feMergeNode in="fineLine"/></feMerge>
+<feComposite in="tex" in2="SourceGraphic" operator="in"/>
+</filter>
+<filter id="roseLeafFelt" x="-25%" y="-25%" width="150%" height="150%" color-interpolation-filters="sRGB">
+<feGaussianBlur in="SourceGraphic" stdDeviation="2.4" result="soft"/>
+<feOffset in="soft" dx="-1.44" dy="-1.8" result="up"/>
+<feComposite in="SourceGraphic" in2="up" operator="out" result="lowEdge"/>
+<feFlood flood-color="#1f5a35" flood-opacity="0.5"/>
+<feComposite in2="lowEdge" operator="in" result="shade"/>
+<feOffset in="soft" dx="1.08" dy="1.44" result="down"/>
+<feComposite in="SourceGraphic" in2="down" operator="out" result="highEdge"/>
+<feFlood flood-color="#fff6ea" flood-opacity="0.42"/>
+<feComposite in2="highEdge" operator="in" result="shine"/>
+<feGaussianBlur in="SourceGraphic" stdDeviation="1.08" result="tight"/>
+<feComposite in="SourceGraphic" in2="tight" operator="out" result="edge"/>
+<feFlood flood-color="#1f5a35" flood-opacity="0.24"/>
+<feComposite in2="edge" operator="in" result="rimShade"/>
+<feTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves="3" seed="30" result="n"/>
+<feColorMatrix in="n" type="matrix" values="0 0 0 0 1  0 0 0 0 0.96  0 0 0 0 0.98  0 0 0.28 0 -0.16" result="hi"/>
+<feColorMatrix in="n" type="matrix" values="0 0 0 0 0.6  0 0 0 0 0.3  0 0 0 0 0.16  0 -0.21 0 0 0.09" result="lo"/>
+<feGaussianBlur in="SourceGraphic" stdDeviation="1" result="thin"/><feComposite in="SourceGraphic" in2="thin" operator="out" result="band"/>
+<feComponentTransfer in="band" result="band2"><feFuncA type="linear" slope="2.1" intercept="-0.06"/></feComponentTransfer>
+<feFlood flood-color="#1f5a35" flood-opacity="0.8"/><feComposite in2="band2" operator="in" result="fineLine"/>
+<feMerge result="tex"><feMergeNode in="SourceGraphic"/><feMergeNode in="rimShade"/><feMergeNode in="shade"/><feMergeNode in="shine"/><feMergeNode in="hi"/><feMergeNode in="lo"/><feMergeNode in="fineLine"/></feMerge>
+<feComposite in="tex" in2="SourceGraphic" operator="in"/>
+</filter>
+<filter id="bloomFelt" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB">
+<feGaussianBlur in="SourceGraphic" stdDeviation="6" result="soft"/>
+<feOffset in="soft" dx="-3.52" dy="-4.4" result="up"/>
+<feComposite in="SourceGraphic" in2="up" operator="out" result="lowEdge"/>
+<feFlood flood-color="#9a4fa8" flood-opacity="0.42"/>
+<feComposite in2="lowEdge" operator="in" result="shade"/>
+<feOffset in="soft" dx="2.64" dy="3.52" result="down"/>
+<feComposite in="SourceGraphic" in2="down" operator="out" result="highEdge"/>
+<feFlood flood-color="#fff8ff" flood-opacity="0.6"/>
+<feComposite in2="highEdge" operator="in" result="shine"/>
+<feGaussianBlur in="SourceGraphic" stdDeviation="2.7" result="tight"/>
+<feComposite in="SourceGraphic" in2="tight" operator="out" result="edge"/>
+<feFlood flood-color="#9a4fa8" flood-opacity="0.2"/>
+<feComposite in2="edge" operator="in" result="rimShade"/>
+<feTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves="3" seed="93" result="n"/>
+<feColorMatrix in="n" type="matrix" values="0 0 0 0 1  0 0 0 0 0.96  0 0 0 0 0.98  0 0 0.28 0 -0.16" result="hi"/>
+<feColorMatrix in="n" type="matrix" values="0 0 0 0 0.5  0 0 0 0 0.24  0 0 0 0 0.5  0 -0.21 0 0 0.09" result="lo"/>
+<feGaussianBlur in="SourceGraphic" stdDeviation="1" result="thin"/><feComposite in="SourceGraphic" in2="thin" operator="out" result="band"/>
+<feComponentTransfer in="band" result="band2"><feFuncA type="linear" slope="2.1" intercept="-0.06"/></feComponentTransfer>
+<feFlood flood-color="#9a4fa8" flood-opacity="0.62"/><feComposite in2="band2" operator="in" result="fineLine"/>
+<feMerge result="tex"><feMergeNode in="SourceGraphic"/><feMergeNode in="rimShade"/><feMergeNode in="shade"/><feMergeNode in="shine"/><feMergeNode in="hi"/><feMergeNode in="lo"/><feMergeNode in="fineLine"/></feMerge>
+<feComposite in="tex" in2="SourceGraphic" operator="in"/>
+</filter>
+<linearGradient id="petalPink" gradientUnits="userSpaceOnUse" x1="0" y1="420" x2="0" y2="514"><stop offset="0" stop-color="#fbd0ea"/><stop offset=".55" stop-color="#f7a9d6"/><stop offset="1" stop-color="#c792ee"/></linearGradient>
+<linearGradient id="petalLilac" gradientUnits="userSpaceOnUse" x1="0" y1="420" x2="0" y2="520"><stop offset="0" stop-color="#d6b3f5"/><stop offset="1" stop-color="#a98be6"/></linearGradient>
+<linearGradient id="leafBodice" gradientUnits="userSpaceOnUse" x1="0" y1="346" x2="0" y2="432"><stop offset="0" stop-color="#bfe6b9"/><stop offset="1" stop-color="#86c492"/></linearGradient>
+<filter id="mossyFelt" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB">
+<feGaussianBlur in="SourceGraphic" stdDeviation="8" result="soft"/>
+<feOffset in="soft" dx="-4.32" dy="-5.4" result="up"/>
+<feComposite in="SourceGraphic" in2="up" operator="out" result="lowEdge"/>
+<feFlood flood-color="#2f6a48" flood-opacity="0.46"/>
+<feComposite in2="lowEdge" operator="in" result="shade"/>
+<feOffset in="soft" dx="3.24" dy="4.32" result="down"/>
+<feComposite in="SourceGraphic" in2="down" operator="out" result="highEdge"/>
+<feFlood flood-color="#fbfff0" flood-opacity="0.5"/>
+<feComposite in2="highEdge" operator="in" result="shine"/>
+<feGaussianBlur in="SourceGraphic" stdDeviation="3.6" result="tight"/>
+<feComposite in="SourceGraphic" in2="tight" operator="out" result="edge"/>
+<feFlood flood-color="#2f6a48" flood-opacity="0.24"/>
+<feComposite in2="edge" operator="in" result="rimShade"/>
+<feTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves="3" seed="94" result="n"/>
+<feColorMatrix in="n" type="matrix" values="0 0 0 0 1  0 0 0 0 0.96  0 0 0 0 0.98  0 0 0.28 0 -0.16" result="hi"/>
+<feColorMatrix in="n" type="matrix" values="0 0 0 0 0.2  0 0 0 0 0.4  0 0 0 0 0.26  0 -0.21 0 0 0.09" result="lo"/>
+<feGaussianBlur in="SourceGraphic" stdDeviation="1" result="thin"/><feComposite in="SourceGraphic" in2="thin" operator="out" result="band"/>
+<feComponentTransfer in="band" result="band2"><feFuncA type="linear" slope="2.1" intercept="-0.06"/></feComponentTransfer>
+<feFlood flood-color="#2f6a48" flood-opacity="0.62"/><feComposite in2="band2" operator="in" result="fineLine"/>
+<feMerge result="tex"><feMergeNode in="SourceGraphic"/><feMergeNode in="rimShade"/><feMergeNode in="shade"/><feMergeNode in="shine"/><feMergeNode in="hi"/><feMergeNode in="lo"/><feMergeNode in="fineLine"/></feMerge>
+<feComposite in="tex" in2="SourceGraphic" operator="in"/>
+</filter></defs><g transform="translate(0 -22)"><g filter="url(#skinFelt)"><path d="M238 312 L274 312 C274 330 277 338 292 342 C306 346 316 352 320 364 L320 380 L192 380 L192 364 C196 352 206 346 220 342 C235 338 238 330 238 312 Z" fill="url(#skinBody)"/></g>
+<path d="M238 318 Q256 344 274 318 L274 332 Q256 350 238 332 Z" fill="#d8786a" opacity=".42" filter="url(#soft2)"/>
+<path d="M226 353 Q238 354 246 359 M286 353 Q274 354 266 359" fill="none" stroke="#e39a88" stroke-width="2.2" stroke-linecap="round" opacity=".55"/><g filter="url(#bloomFelt)"><path d="M222 420 C194.6 440 156.7 478 182 512 C207.3 478 225.4 440 222 420 Z" fill="url(#petalLilac)"/><path d="M236 420 C212.6 440 186.4 484 214 518 C241.6 484 246.2 440 236 420 Z" fill="url(#petalLilac)"/><path d="M256 420 C239.2 440 228.4 486 256 520 C283.6 486 272.8 440 256 420 Z" fill="url(#petalLilac)"/><path d="M276 420 C265.8 440 270.4 484 298 518 C325.6 484 299.4 440 276 420 Z" fill="url(#petalLilac)"/><path d="M290 420 C286.6 440 304.7 478 330 512 C355.3 478 317.4 440 290 420 Z" fill="url(#petalLilac)"/></g><g filter="url(#bloomFelt)"><path d="M214 420 C183.5 440 139.55 464 166 498 C192.45 464 215.7 440 214 420 Z" fill="url(#petalPink)"/></g><g filter="url(#bloomFelt)"><path d="M298 420 C296.3 440 319.55 464 346 498 C372.45 464 328.5 440 298 420 Z" fill="url(#petalPink)"/></g><g filter="url(#bloomFelt)"><path d="M230 420 C202.9 440 169.25 473 198 507 C226.75 473 237.9 440 230 420 Z" fill="url(#petalPink)"/></g><g filter="url(#bloomFelt)"><path d="M282 420 C274.1 440 285.25 473 314 507 C342.75 473 309.1 440 282 420 Z" fill="url(#petalPink)"/></g><g filter="url(#bloomFelt)"><path d="M247 420 C225.5 440 206.1 477 236 511 C265.9 477 261.9 440 247 420 Z" fill="url(#petalPink)"/></g><g filter="url(#bloomFelt)"><path d="M265 420 C250.1 440 246.1 477 276 511 C305.9 477 286.5 440 265 420 Z" fill="url(#petalPink)"/></g><path d="M199.6 440 Q180.4 458 166 486 M220.4 440 Q207.6 467 198 495 M243.7 440 Q239.3 471 236 499 M268.3 440 Q272.7 471 276 499 M291.6 440 Q304.4 467 314 495 M312.4 440 Q331.6 458 346 486" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" opacity=".6"/><g filter="url(#bloomFelt)"><path d="M216 352 C196 338 168 350 164 384 C180 396 204 388 212 372 Z" fill="#c9a5f2"/></g><g filter="url(#bloomFelt)"><path d="M216 350 C200 340 178 346 172 370 C184 386 204 384 211 370 Z" fill="#fbbfe0"/></g><path d="M210 355 Q194 356 182 370" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" opacity=".7"/><g filter="url(#bloomFelt)"><path d="M296 352 C316 338 344 350 348 384 C332 396 308 388 300 372 Z" fill="#c9a5f2"/></g><g filter="url(#bloomFelt)"><path d="M296 350 C312 340 334 346 340 370 C328 386 308 384 301 370 Z" fill="#fbbfe0"/></g><path d="M302 355 Q318 356 330 370" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" opacity=".7"/><g filter="url(#mossyFelt)"><path d="M210 352 Q234 344 256 362 Q278 344 302 352 C310 366 309 386 305 400 Q302 414 303 428 Q256 440 209 428 Q210 414 207 400 C203 386 202 366 210 352 Z" fill="url(#leafBodice)"/></g>
+<path d="M239 372 Q242 398 238 428 M273 372 Q270 398 274 428" fill="none" stroke="#4f9468" stroke-width="1.7" opacity=".6"/><path d="M246 376 L266 388 M266 376 L246 388 M245 389 L267 401 M267 389 L245 401 M245 402 L267 414 M267 402 L245 414" fill="none" stroke="#c65f96" stroke-width="4" stroke-linecap="round"/><path d="M246 376 L266 388 M266 376 L246 388 M245 389 L267 401 M267 389 L245 401 M245 402 L267 414 M267 402 L245 414" fill="none" stroke="#ffd3e6" stroke-width="2.6" stroke-linecap="round"/>
+<g filter="url(#roseLeafFelt)"><path transform="translate(212 424) rotate(34)" d="M0 -3 C-10 4 -9 16 0 25 C9 16 10 4 0 -3 Z" fill="#6fb584"/><path transform="translate(226 425.5) rotate(16)" d="M0 -3 C-10 4 -9 16 0 25 C9 16 10 4 0 -3 Z" fill="#8fcb98"/><path transform="translate(241 426.6) rotate(6)" d="M0 -3 C-10 4 -9 16 0 25 C9 16 10 4 0 -3 Z" fill="#6fb584"/><path transform="translate(256 427) rotate(0)" d="M0 -3 C-10 4 -9 16 0 25 C9 16 10 4 0 -3 Z" fill="#8fcb98"/><path transform="translate(271 426.6) rotate(-6)" d="M0 -3 C-10 4 -9 16 0 25 C9 16 10 4 0 -3 Z" fill="#6fb584"/><path transform="translate(286 425.5) rotate(-16)" d="M0 -3 C-10 4 -9 16 0 25 C9 16 10 4 0 -3 Z" fill="#8fcb98"/><path transform="translate(300 424) rotate(-34)" d="M0 -3 C-10 4 -9 16 0 25 C9 16 10 4 0 -3 Z" fill="#6fb584"/></g>
+<path d="M210 352 Q234 344 256 362 Q278 344 302 352" fill="none" stroke="#fff" stroke-width="4.6" stroke-linecap="round"/><path d="M210 352 Q234 344 256 362 Q278 344 302 352" fill="none" stroke="#f3a6cf" stroke-width="1.4" stroke-dasharray="2.4 2.6" stroke-linecap="round"/><g transform="translate(256 366) scale(0.4)"><circle cy="4" r="22" fill="#6e2c12" opacity=".5" filter="url(#soft4)"/>
+<g filter="url(#roseLeafFelt)"><path transform="rotate(120)" d="M0 -8 C-11 -14 -9 -29 0 -34 C9 -29 11 -14 0 -8 Z" fill="#6fb572"/><path transform="rotate(240)" d="M0 -8 C-11 -14 -9 -29 0 -34 C9 -29 11 -14 0 -8 Z" fill="#6fb572"/></g><g transform="rotate(0)">
+<g filter="url(#roseFelt)"><path transform="rotate(0)" d="M0 2 C-15 -3.15 -15 -16.8 -5.1 -19.95 Q-1.2 -21 0 -25.6 Q1.2 -21 5.1 -19.95 C15 -16.8 15 -3.15 0 2 Z" fill="#ff2f78" stroke="#a5184b" stroke-opacity=".5" stroke-width="1"/><path transform="rotate(60)" d="M0 2 C-15 -3.15 -15 -16.8 -5.1 -19.95 Q-1.2 -21 0 -25.6 Q1.2 -21 5.1 -19.95 C15 -16.8 15 -3.15 0 2 Z" fill="#ff4a8a" stroke="#a5184b" stroke-opacity=".5" stroke-width="1"/><path transform="rotate(120)" d="M0 2 C-15 -3.15 -15 -16.8 -5.1 -19.95 Q-1.2 -21 0 -25.6 Q1.2 -21 5.1 -19.95 C15 -16.8 15 -3.15 0 2 Z" fill="#ff3a80" stroke="#a5184b" stroke-opacity=".5" stroke-width="1"/><path transform="rotate(180)" d="M0 2 C-15 -3.15 -15 -16.8 -5.1 -19.95 Q-1.2 -21 0 -25.6 Q1.2 -21 5.1 -19.95 C15 -16.8 15 -3.15 0 2 Z" fill="#ff2f78" stroke="#a5184b" stroke-opacity=".5" stroke-width="1"/><path transform="rotate(240)" d="M0 2 C-15 -3.15 -15 -16.8 -5.1 -19.95 Q-1.2 -21 0 -25.6 Q1.2 -21 5.1 -19.95 C15 -16.8 15 -3.15 0 2 Z" fill="#ff4a8a" stroke="#a5184b" stroke-opacity=".5" stroke-width="1"/><path transform="rotate(300)" d="M0 2 C-15 -3.15 -15 -16.8 -5.1 -19.95 Q-1.2 -21 0 -25.6 Q1.2 -21 5.1 -19.95 C15 -16.8 15 -3.15 0 2 Z" fill="#ff3a80" stroke="#a5184b" stroke-opacity=".5" stroke-width="1"/></g>
+<g filter="url(#roseFelt)"><path transform="rotate(26)" d="M0 2 C-12 -2.34 -12 -12.48 -4.08 -14.82 Q-0.96 -15.6 0 -18.8 Q0.96 -15.6 4.08 -14.82 C12 -12.48 12 -2.34 0 2 Z" fill="#ff6696" stroke="#a5184b" stroke-opacity=".5" stroke-width="1"/><path transform="rotate(98)" d="M0 2 C-12 -2.34 -12 -12.48 -4.08 -14.82 Q-0.96 -15.6 0 -18.8 Q0.96 -15.6 4.08 -14.82 C12 -12.48 12 -2.34 0 2 Z" fill="#ff7aa4" stroke="#a5184b" stroke-opacity=".5" stroke-width="1"/><path transform="rotate(170)" d="M0 2 C-12 -2.34 -12 -12.48 -4.08 -14.82 Q-0.96 -15.6 0 -18.8 Q0.96 -15.6 4.08 -14.82 C12 -12.48 12 -2.34 0 2 Z" fill="#ff5c90" stroke="#a5184b" stroke-opacity=".5" stroke-width="1"/><path transform="rotate(242)" d="M0 2 C-12 -2.34 -12 -12.48 -4.08 -14.82 Q-0.96 -15.6 0 -18.8 Q0.96 -15.6 4.08 -14.82 C12 -12.48 12 -2.34 0 2 Z" fill="#ff6696" stroke="#a5184b" stroke-opacity=".5" stroke-width="1"/><path transform="rotate(314)" d="M0 2 C-12 -2.34 -12 -12.48 -4.08 -14.82 Q-0.96 -15.6 0 -18.8 Q0.96 -15.6 4.08 -14.82 C12 -12.48 12 -2.34 0 2 Z" fill="#ff7aa4" stroke="#a5184b" stroke-opacity=".5" stroke-width="1"/></g>
+<g filter="url(#roseFelt)"><path transform="rotate(10)" d="M0 2 C-8.6 -1.5 -8.6 -8 -2.92 -9.5 Q-0.69 -10 0 -11.4 Q0.69 -10 2.92 -9.5 C8.6 -8 8.6 -1.5 0 2 Z" fill="#ffa0b4" stroke="#a5184b" stroke-opacity=".5" stroke-width="1"/><path transform="rotate(100)" d="M0 2 C-8.6 -1.5 -8.6 -8 -2.92 -9.5 Q-0.69 -10 0 -11.4 Q0.69 -10 2.92 -9.5 C8.6 -8 8.6 -1.5 0 2 Z" fill="#ff8aa6" stroke="#a5184b" stroke-opacity=".5" stroke-width="1"/><path transform="rotate(190)" d="M0 2 C-8.6 -1.5 -8.6 -8 -2.92 -9.5 Q-0.69 -10 0 -11.4 Q0.69 -10 2.92 -9.5 C8.6 -8 8.6 -1.5 0 2 Z" fill="#ffa0b4" stroke="#a5184b" stroke-opacity=".5" stroke-width="1"/><path transform="rotate(280)" d="M0 2 C-8.6 -1.5 -8.6 -8 -2.92 -9.5 Q-0.69 -10 0 -11.4 Q0.69 -10 2.92 -9.5 C8.6 -8 8.6 -1.5 0 2 Z" fill="#ff8aa6" stroke="#a5184b" stroke-opacity=".5" stroke-width="1"/></g>
+<path d="M1.2 -0.6 C2.6 -3.4 -3.2 -4.4 -3.8 -0.4 C-4.2 3.6 3.2 4.6 4.8 0.6 C5.8 -3.4 2 -6.8 -2 -6.4" fill="none" stroke="#bf2154" stroke-width="1.5" stroke-linecap="round"/></g></g></g></svg>

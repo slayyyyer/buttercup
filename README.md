@@ -31,7 +31,7 @@ Freebuff watcher is inferred and labeled as such.
 
 ## Status
 
-The latest release is **v6.1.0**. The 2.0 line rebuilt the companion around an
+The latest release is **v6.2.0**. The 2.0 line rebuilt the companion around an
 asset-driven character system and a request-aware session model; 2.1 added a
 real size control and kept compact mode inside its window; 2.2 added reactions,
 project jumps, sound choices, and per-display corners; 3.3 reads two more local
@@ -41,8 +41,8 @@ painter:
 
 - [x] felt artwork in layers, drawn by one engine for the overlay, the settings
   preview, and the website
-- [x] six outfits, each with its own hair, and seven themes that color her pill,
-  panels, and buttons
+- [x] eleven outfits, each with its own hair, and seven themes that color her
+  pill, panels, and buttons
 - [x] poses: idle, thinking, typing left/right, happy, wave, sleepy, reading, tea, gardening
 - [x] reactions: flustered, tapping, squish, waiting, and an explicit-only celebrate
 - [x] full composer for Claude with draft-safe `claude://` handoff
@@ -60,7 +60,7 @@ painter:
 - [x] pose hysteresis so a tool boundary cannot strobe the art
 - [x] readiness reported per adapter in `/health`, `/state`, and `buttercup status`
 
-Every release from 2.0.1 through 6.1.0 is written up in
+Every release from 2.0.1 through 6.2.0 is written up in
 [CHANGELOG.md](CHANGELOG.md).
 
 ## Requirements
@@ -101,12 +101,12 @@ day. If it says that you already have the latest one, run `brew update` first.
 
 ### Direct installers
 
-Buttercup **6.1.0** ships for Windows, macOS, and Linux:
+Buttercup **6.2.0** ships for Windows, macOS, and Linux:
 
-- **Windows 10/11 (x64):** [installer](https://github.com/slayyyyer/buttercup/releases/download/v6.1.0/Buttercup-6.1.0-win-x64.exe) · [SHA-256](https://github.com/slayyyyer/buttercup/releases/download/v6.1.0/Buttercup-6.1.0-win-x64.exe.sha256)
-- **macOS Apple silicon:** [dmg](https://github.com/slayyyyer/buttercup/releases/download/v6.1.0/Buttercup-6.1.0-mac-arm64.dmg) · [SHA-256](https://github.com/slayyyyer/buttercup/releases/download/v6.1.0/Buttercup-6.1.0-mac-arm64.dmg.sha256)
-- **macOS Intel:** [dmg](https://github.com/slayyyyer/buttercup/releases/download/v6.1.0/Buttercup-6.1.0-mac-x64.dmg) · [SHA-256](https://github.com/slayyyyer/buttercup/releases/download/v6.1.0/Buttercup-6.1.0-mac-x64.dmg.sha256)
-- **Linux x64:** [AppImage](https://github.com/slayyyyer/buttercup/releases/download/v6.1.0/Buttercup-6.1.0-linux-x86_64.AppImage) · [SHA-256](https://github.com/slayyyyer/buttercup/releases/download/v6.1.0/Buttercup-6.1.0-linux-x86_64.AppImage.sha256)
+- **Windows 10/11 (x64):** [installer](https://github.com/slayyyyer/buttercup/releases/download/v6.2.0/Buttercup-6.2.0-win-x64.exe) · [SHA-256](https://github.com/slayyyyer/buttercup/releases/download/v6.2.0/Buttercup-6.2.0-win-x64.exe.sha256)
+- **macOS Apple silicon:** [dmg](https://github.com/slayyyyer/buttercup/releases/download/v6.2.0/Buttercup-6.2.0-mac-arm64.dmg) · [SHA-256](https://github.com/slayyyyer/buttercup/releases/download/v6.2.0/Buttercup-6.2.0-mac-arm64.dmg.sha256)
+- **macOS Intel:** [dmg](https://github.com/slayyyyer/buttercup/releases/download/v6.2.0/Buttercup-6.2.0-mac-x64.dmg) · [SHA-256](https://github.com/slayyyyer/buttercup/releases/download/v6.2.0/Buttercup-6.2.0-mac-x64.dmg.sha256)
+- **Linux x64:** [AppImage](https://github.com/slayyyyer/buttercup/releases/download/v6.2.0/Buttercup-6.2.0-linux-x86_64.AppImage) · [SHA-256](https://github.com/slayyyyer/buttercup/releases/download/v6.2.0/Buttercup-6.2.0-linux-x86_64.AppImage.sha256)
 
 The packaged app includes Buttercup, the local daemon, and stable hook and CLI
 launchers, so Claude Code does **not** need a Node checkout. Open **Settings →
@@ -224,7 +224,7 @@ stays quiet rather than guessing.
 Open **Settings → Companion & wardrobe** to:
 
 - change her name and pronouns
-- pick one of her six outfits, and preview her in every pose:
+- pick one of her eleven outfits, and preview her in every pose:
   - **Studio day**: a tie-dye sweater, ripped jeans, and two brushes in her bun
   - **Cherry dress**: a cherry print, a pink cardigan, and her hair down
   - **Midnight rose**: a little black dress, lace gloves, red boots, and a rose
@@ -234,6 +234,16 @@ Open **Settings → Companion & wardrobe** to:
   - **Garden day**: green overalls, a gingham shirt, and daisies around her bun
   - **Roller rink**: a rainbow tee, flared jeans, roller skates, and a high
     ponytail
+  - **Starry night**: a swirly night sky on her skirt, gold boots, and two buns
+    with stars
+  - **Fairy tale**: butterfly wings, a petal skirt, ribbon slippers, and flowers
+    down her braid
+  - **Mermaid**: a shell top, a shimmery scale skirt with a fin, and sea green in
+    her hair
+  - **Pajama party**: satin pajamas with moons and stars, bunny slippers, and a
+    scrunchie
+  - **Rock show**: a leather jacket, pink tulle, fishnets, and two braids with
+    pink streaks
 - pick a theme, the color of her pill, panels, and buttons: Plum, Rose,
   Lavender, Mint, Sky, Butter, or Midnight
 - choose one of five sizes, from 80% to 175%
@@ -247,7 +257,7 @@ A look you saved in 4.0 or earlier names an outfit she no longer has. It stays
 in the list, marked **from her old wardrobe**, until you delete it.
 
 <p align="center">
-  <img src="docs/shots/settings.webp" width="760" alt="Her settings window: her name and pronouns, a picture of her in each of her six outfits, seven colors, and a live preview of her in her black dress">
+  <img src="docs/shots/settings.webp" width="760" alt="Her wardrobe in the settings window: a picture of her in each of her eleven outfits, seven colors, and a live preview of her with butterfly wings">
 </p>
 
 ### Daily rotation
