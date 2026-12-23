@@ -4,7 +4,7 @@ Release notes for every version, newest first. Up to 4.0.0 she was called Buffy.
 The current feature list, install steps, adapter setup and configuration live in
 [README.md](README.md).
 
-## Unreleased
+## 6.1.0
 
 - **She has four new outfits.** Midnight rose is a little black dress with lace
   gloves, red cowboy boots, and a rose in her hair. Snow day is a sweater with
