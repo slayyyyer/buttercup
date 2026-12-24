@@ -960,10 +960,17 @@
   });
 
   window.buttercupSettings.onState((next) => {
+    // Still loading: `get` brings all of this.
+    if (!data) return;
     if (next.prefs) setLocal(next.prefs);
-    // Her menu has this switch too.
+    // Her menu has this switch too, and her size.
     const floating = $('floating');
     if (floating) floating.checked = prefs.desktop.floating;
+    if (next.scale) {
+      data.scale = next.scale;
+      const size = $('companion-scale');
+      if (size) size.value = next.scale;
+    }
     if (next.shortcut) data.shortcut = next.shortcut;
     if (next.connection) data.connection = next.connection;
     if (next.connections) data.connections = next.connections;
