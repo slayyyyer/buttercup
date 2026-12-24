@@ -46,6 +46,10 @@ export const DEFAULT_PRIVACY = Object.freeze({
   hideFromCapture: true,
 });
 
+export const DEFAULT_DESKTOP = Object.freeze({
+  floating: true,
+});
+
 // What she wears until you choose something else.
 export const DEFAULT_LOOK = Object.freeze({ outfit: 'studio', theme: 'plum' });
 
@@ -80,6 +84,7 @@ export function defaultPrefs() {
     alerts: { ...DEFAULT_ALERTS },
     permissions: { ...DEFAULT_PERMISSIONS },
     privacy: { ...DEFAULT_PRIVACY },
+    desktop: { ...DEFAULT_DESKTOP },
     connection: {
       freebuffWatcher: true,
       freebuffDatabase: true,
@@ -212,6 +217,7 @@ export function normalizePrefs(raw, { now = Date.now(), legacyOverlay } = {}) {
   const alerts = raw.alerts && typeof raw.alerts === 'object' ? raw.alerts : {};
   const permissions = raw.permissions && typeof raw.permissions === 'object' ? raw.permissions : {};
   const privacy = raw.privacy && typeof raw.privacy === 'object' ? raw.privacy : {};
+  const desktop = raw.desktop && typeof raw.desktop === 'object' ? raw.desktop : {};
   const connection = raw.connection && typeof raw.connection === 'object' ? raw.connection : {};
   const updates = raw.updates && typeof raw.updates === 'object' ? raw.updates : {};
 
@@ -264,6 +270,10 @@ export function normalizePrefs(raw, { now = Date.now(), legacyOverlay } = {}) {
     privacy: {
       // Kept out of screen capture unless explicitly switched off.
       hideFromCapture: privacy.hideFromCapture !== false,
+    },
+    desktop: {
+      // In front of your other windows unless explicitly switched off.
+      floating: desktop.floating !== false,
     },
     connection: {
       freebuffWatcher: connection.freebuffWatcher !== false,

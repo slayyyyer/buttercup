@@ -138,6 +138,7 @@ let handoffInFlight = false;
 let composerOpen = false;
 let pendingRestoreFocus = false;
 let mode = 'full';
+let floating = false;
 let windowState = WINDOW_STATE.normalizeWindowState(readJson(WINDOW_FILE, {}));
 let prefs = null;
 let prefsApi = null;
@@ -221,13 +222,89 @@ function applyOverlayPrivacy() {
   win.setContentProtection(prefs ? prefs.privacy?.hideFromCapture !== false : true);
 }
 
+/**
+ * Under Wayland only the desktop itself can keep a window in front, and that is
+ * how she runs in a Wayland session unless she is told otherwise.
+ */
+function floatingIsLocked() {
+  return (
+    process.platform === 'linux' &&
+    process.env.XDG_SESSION_TYPE === 'wayland' &&
+    app.commandLine.getSwitchValue('ozone-platform') !== 'x11'
+  );
+}
+
+/** The switch in Settings and in her menu. Where it is locked it does nothing. */
+function floatingIsOn() {
+  return floatingIsLocked() || prefs?.desktop?.floating !== false;
+}
+
+/**
+ * In front of every other window. On Windows this level is right behind the
+ * taskbar, and the taskbar makes way for a window that fills the screen: she
+ * would go with it, and stay behind your other windows from then on.
+ */
+function putOnTop() {
+  win.setAlwaysOnTop(true, 'floating');
+  if (process.platform === 'win32' && !win.isAlwaysOnTop()) win.setAlwaysOnTop(true, 'pop-up-menu');
+}
+
+/** In front of the window you are in, without taking the focus from it. */
+function bringForward() {
+  win.showInactive();
+  // On a Mac that raises her too.
+  if (process.platform === 'darwin') return;
+  putOnTop();
+  if (floating) return;
+  // Windows raises nothing for a program in the background, but what was on top
+  // a moment ago is still in front afterwards.
+  win.setAlwaysOnTop(false);
+  // KDE puts her back where she was, unless she asks.
+  if (process.platform === 'linux') win.moveTop();
+}
+
+/**
+ * When she stops floating she is still in front of the window you are in, so this
+ * puts her behind it. Not while you are using her: then the next window you go to
+ * covers her.
+ */
+function stepBack() {
+  if (win.isFocused() || !win.isVisible()) return;
+  if (settingsWindow && !settingsWindow.isDestroyed() && settingsWindow.isFocused()) {
+    settingsWindow.moveTop();
+  } else if (process.platform === 'win32') {
+    // There is no call for this, but a minimized window comes back right there.
+    win.minimize();
+    win.showInactive();
+  } else {
+    win.blur();
+  }
+}
+
+/** Floats her while the switch is on, or an agent waits for you. */
+function applyFloating() {
+  if (!win || win.isDestroyed()) return;
+  const before = floating;
+  floating = WINDOW_STATE.floatsNow({
+    floating: floatingIsOn(),
+    // Without a daemon she does not know of anybody who waits.
+    needsYou: failures < 3 && snapshot?.current?.state === 'needs-you',
+    snoozeUntil: prefs?.alerts?.snoozeUntil,
+  });
+  if (floating && !before) putOnTop();
+  if (before && !floating) {
+    win.setAlwaysOnTop(false);
+    stepBack();
+  }
+}
+
 function broadcastPrefs() {
   if (!prefs) return;
   applyOverlayPrivacy();
-  const payload = { prefs, ...modePayload() };
-  for (const target of [win, settingsWindow]) {
-    if (target && !target.isDestroyed()) target.webContents.send('prefs', payload);
-  }
+  applyFloating();
+  if (win && !win.isDestroyed()) win.webContents.send('prefs', { prefs, ...modePayload() });
+  // It saves all of them at once, so it has to know what was changed elsewhere.
+  if (settingsWindow && !settingsWindow.isDestroyed()) settingsWindow.webContents.send('settings:state', { prefs });
 }
 
 function broadcastCatalog() {
@@ -599,6 +676,7 @@ function handleSnapshot(next) {
   failures = 0;
   if (win && !win.isDestroyed()) win.webContents.send('state', next);
   processAlerts(next);
+  applyFloating();
   applyDailyRotation();
   refreshTrayMenu();
 }
@@ -726,7 +804,6 @@ function createWindow() {
     maximizable: false,
     fullscreenable: false,
     skipTaskbar: true,
-    alwaysOnTop: true,
     hasShadow: false,
     show: false,
     title: 'Buttercup',
@@ -739,7 +816,8 @@ function createWindow() {
     },
   });
   win.setMenuBarVisibility(false);
-  win.setAlwaysOnTop(true, 'floating');
+  floating = false;
+  applyFloating();
   win.setResizable(false);
   win.setMinimumSize(size.width, size.height);
   win.setMaximumSize(size.width, size.height);
@@ -769,8 +847,13 @@ function createWindow() {
 
   win.once('ready-to-show', () => {
     if (!win || win.isDestroyed()) return;
-    win.showInactive();
+    bringForward();
     if (dev) win.webContents.openDevTools({ mode: 'detach' });
+  });
+
+  // On Windows Electron puts her behind the taskbar again at every focus.
+  win.on('focus', () => {
+    if (floating && process.platform === 'win32') putOnTop();
   });
 
   win.on('show', () => {
@@ -805,7 +888,11 @@ function createWindow() {
   });
 
   if (!shotFixture) {
-    pollTimer = setInterval(poll, 2200);
+    pollTimer = setInterval(() => {
+      // A snooze can be over, or the daemon gone, without any news.
+      applyFloating();
+      poll();
+    }, 2200);
     cursorTimer = setInterval(sendCursor, 80);
     sendCursor();
   }
@@ -855,7 +942,7 @@ function createWindow() {
 
 function showWindow() {
   if (!win || win.isDestroyed()) createWindow();
-  else win.showInactive();
+  else bringForward();
   refreshTrayMenu();
 }
 
@@ -865,7 +952,8 @@ function hideWindow() {
 }
 
 function toggleWindow() {
-  if (win && !win.isDestroyed() && win.isVisible()) hideWindow();
+  // Unless she floats she can be covered, and then a click is to find her.
+  if (win && !win.isDestroyed() && win.isVisible() && floatingIsOn()) hideWindow();
   else showWindow();
 }
 
@@ -1114,8 +1202,12 @@ function announceNewerVersion(version) {
   const news = skippedUpdateVersion !== newerVersion && win && !win.isDestroyed() && win.isVisible();
   if (!asked && !news) return;
   skipUpdateVersion(newerVersion);
-  if (asked) showNewerVersion();
-  else win.webContents.send('toast', `Buttercup ${newerVersion} is out. Settings → Updates shows how to get it.`);
+  if (asked) {
+    showNewerVersion();
+    return;
+  }
+  bringForward();
+  win.webContents.send('toast', `Buttercup ${newerVersion} is out. Settings → Updates shows how to get it.`);
 }
 
 async function showNewerVersion() {
@@ -1578,10 +1670,9 @@ function chooseScale(scale) {
 function menuTemplate(fromTray = false) {
   const items = [];
   if (fromTray) {
-    items.push({
-      label: win && !win.isDestroyed() && win.isVisible() ? 'Hide Buttercup' : 'Show Buttercup',
-      click: toggleWindow,
-    });
+    const shown = win && !win.isDestroyed() && win.isVisible();
+    if (shown && !floatingIsOn()) items.push({ label: 'Bring Buttercup to the front', click: showWindow });
+    items.push(shown ? { label: 'Hide Buttercup', click: hideWindow } : { label: 'Show Buttercup', click: showWindow });
   }
   items.push(
     {
@@ -1608,6 +1699,13 @@ function menuTemplate(fromTray = false) {
       })),
     },
     { label: 'Compact mode', type: 'checkbox', checked: mode === 'compact', click: () => setMode(mode === 'compact' ? 'full' : 'compact') },
+    {
+      label: 'Float over other windows',
+      type: 'checkbox',
+      checked: floatingIsOn(),
+      enabled: !floatingIsLocked(),
+      click: () => normalizeAndSavePrefs({ ...prefs, desktop: { ...prefs.desktop, floating: !floatingIsOn() } }),
+    },
     {
       label: 'Size',
       submenu: SCALE_CHOICES.map((choice) => {
@@ -1968,6 +2066,7 @@ ipcMain.handle('settings:get', async () => {
     version: app.getVersion(),
     mode,
     scale: windowState.scale,
+    floatingLocked: floatingIsLocked(),
     notificationsSupported: Notification.isSupported(),
     shortcut: shortcutStatus,
     connection: connectionCache.claude,

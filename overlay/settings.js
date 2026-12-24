@@ -275,7 +275,17 @@
                 `<option value="${option.value}" ${Number(data.scale ?? 1) === option.value ? 'selected' : ''}>${esc(option.label)}</option>`,
             ).join('')}
           </select>
-        </div>`,
+        </div>` +
+          toggleRow(
+            'floating',
+            'Float over other windows',
+            'Switched off, your windows can cover her. She still comes forward when an agent needs you, or when you call her from her tray icon.',
+            prefs.desktop.floating,
+            `data-desktop="floating"${data.floatingLocked ? ' disabled' : ''}`,
+          ) +
+          (data.floatingLocked
+            ? '<p class="note rose">This is a Wayland session, where only the desktop itself can keep a window in front. The switch does nothing here.</p>'
+            : ''),
       ),
       card(
         'Saved looks',
@@ -845,6 +855,11 @@
       scheduleSave();
       return;
     }
+    if (target.matches('[data-desktop]')) {
+      prefs.desktop[target.dataset.desktop] = target.checked;
+      scheduleSave();
+      return;
+    }
     if (target.matches('[data-personality]')) {
       prefs.personality[target.dataset.personality] = target.checked;
       scheduleSave();
@@ -946,6 +961,9 @@
 
   window.buttercupSettings.onState((next) => {
     if (next.prefs) setLocal(next.prefs);
+    // Her menu has this switch too.
+    const floating = $('floating');
+    if (floating) floating.checked = prefs.desktop.floating;
     if (next.shortcut) data.shortcut = next.shortcut;
     if (next.connection) data.connection = next.connection;
     if (next.connections) data.connections = next.connections;

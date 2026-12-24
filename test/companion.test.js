@@ -305,6 +305,18 @@ test('the chosen corner is remembered per display', () => {
   );
 });
 
+test('without floating she still comes forward for an agent that waits for you', () => {
+  const floats = (state) => windowState.floatsNow({ floating: false, needsYou: false, snoozeUntil: null, ...state }, 1000);
+  assert.equal(floats({ floating: true }), true);
+  assert.equal(floats({}), false);
+  assert.equal(floats({ needsYou: true }), true);
+
+  const snoozeUntil = new Date(2000).toISOString();
+  assert.equal(floats({ needsYou: true, snoozeUntil }), false, 'not while her alerts are snoozed');
+  assert.equal(floats({ needsYou: true, snoozeUntil: new Date(1000).toISOString() }), true, 'but once that is over');
+  assert.equal(floats({ floating: true, snoozeUntil }), true, 'a snooze changes nothing for one who floats');
+});
+
 test('parallel requests survive unrelated tools and resolve by stable id', () => {
   const machine = createMachine({ doneHoldMs: 30_000, recentCompletionMs: 5 * 60_000 });
   machine.dispatch(

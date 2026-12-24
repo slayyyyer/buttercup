@@ -7,6 +7,7 @@ import os from 'node:os';
 import path from 'node:path';
 
 import { RUNNING, startInstalled } from './helpers/installed-copy.js';
+import { defaultPrefs } from '../src/prefs.js';
 
 const require = createRequire(import.meta.url);
 const electron = require('electron');
@@ -101,12 +102,21 @@ test('a mention that you could not see does not count', async (t) => {
   const home = throwawayHome(t);
   const start = async (visible) => {
     const copy = await startInstalled({ home, latest: NEWER, ...UNSIGNED });
-    copy.visible = visible;
+    copy.her.visible = visible;
     await copy.firstCheck();
     return copy.toasts;
   };
   assert.deepEqual(await start(false), []);
   assert.equal((await start(true)).length, 1);
+});
+
+test('she comes forward to mention it when your windows can cover her', async (t) => {
+  const home = throwawayHome(t);
+  fs.writeFileSync(path.join(home, 'preferences.json'), JSON.stringify({ ...defaultPrefs(), desktop: { floating: false } }));
+  const copy = await startInstalled({ home, latest: NEWER, ...UNSIGNED });
+  copy.her.leave();
+  await copy.firstCheck();
+  assert.deepEqual([copy.toasts.length, copy.her.front, copy.her.focused], [1, true, false]);
 });
 
 test('the tray entry of an unsigned copy says how to get the new version', async (t) => {
@@ -134,7 +144,7 @@ test('an unsigned copy answers every time you ask for updates', async (t) => {
   const start = (latest) => startInstalled({ home, latest, ...UNSIGNED });
   const ask = async (latest, visible = true) => {
     const copy = await start(latest);
-    copy.visible = visible;
+    copy.her.visible = visible;
     await copy.updateEntry().click();
     return messages(copy);
   };

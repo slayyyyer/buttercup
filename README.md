@@ -125,9 +125,10 @@ npm link             # optional: put `buttercup` on your PATH
 buttercup overlay    # starts the daemon on demand and shows Buttercup
 ```
 
-The overlay is frameless, transparent, and always on top. Drag her wherever
-you like, click her to say hi, right-click for the menu, and use the toolbar at
-her feet for compose, activity, saying hi, compact mode, and settings.
+The overlay is frameless and transparent, and it floats over your other windows
+unless you [switch that off](#floating-over-your-windows). Drag her wherever you
+like, click her to say hi, right-click for the menu, and use the toolbar at her
+feet for compose, activity, saying hi, compact mode, and settings.
 
 The first-run setup window explains the overlay, the global shortcut, the
 Claude connection, and where state lives. Reopen it from the tray or with
@@ -247,6 +248,7 @@ Open **Settings → Companion & wardrobe** to:
 - pick a theme, the color of her pill, panels, and buttons: Plum, Rose,
   Lavender, Mint, Sky, Butter, or Midnight
 - choose one of five sizes, from 80% to 175%
+- choose whether she [floats over your other windows](#floating-over-your-windows)
 - wear built-in looks or save your own, an outfit and a theme together (up to
   **32**)
 - favorite looks, rename/replace/delete saved looks, and choose which saved
@@ -316,6 +318,28 @@ transient presentation categories. Decorations pause while composing, recording,
 or showing activity cards. Settings previews are visual only and do not trigger
 live reactions.
 
+## Floating over your windows
+
+She floats over your other windows, so that you always see her. If you would
+rather have your windows cover her, switch off **Float over other windows** in
+**Settings → Companion & wardrobe** or in her menu. That works at once, at full
+size and in compact mode, and she remembers it.
+
+Switched off, she still comes to the front when an agent needs you, and steps
+back when you have answered. The window you are in keeps the keyboard, and a
+snooze holds her back. You can also get her yourself:
+
+- click her tray icon; where that opens its menu, as on a Mac, choose **Bring
+  Buttercup to the front**
+- press the summon shortcut, which opens the composer
+- start her again
+
+On Windows she also floats over a window that fills the screen. On a Mac she stays
+out of other apps' full-screen spaces. On Linux it takes an X11 session: under
+Wayland only the desktop itself can keep a window in front, so there the switch is
+locked. Your desktop's own window menu can do it instead, with Alt+Space in GNOME
+or Alt+F3 in KDE.
+
 ## Alerts
 
 Request and completion notifications are **off by default**, as are sounds.
@@ -327,11 +351,14 @@ delivery but still marks events seen; they are never replayed later. Idle
 reminders do not create request alerts, and inferred completion events never
 create completion notifications.
 
+With or without notifications, she shows herself that an agent needs you. For that
+she also comes out from [behind your windows](#floating-over-your-windows).
+
 ## Settings
 
 The settings window has six sections:
 
-1. **Companion & wardrobe** — identity, outfit, theme, size, saved looks, rotation
+1. **Companion & wardrobe** — identity, outfit, theme, size, floating, saved looks, rotation
 2. **Personality** — hobbies, gestures, sleep, bubbles, motion, reactions
 3. **Shortcuts** — global summon shortcut and conflict status
 4. **Alerts** — request/completion/sound switches and snooze
@@ -515,7 +542,7 @@ States accepted by `buttercup event`: `idle`, `thinking`, `working`,
 
 | Path | Contents |
 | --- | --- |
-| `~/.buttercup/preferences.json` | v4 identity, looks, personality, shortcuts, alerts, connection, updates |
+| `~/.buttercup/preferences.json` | v4 identity, looks, floating, personality, shortcuts, alerts, connection, updates |
 | `~/.buttercup/state.json` | companion identity, sprite, mood, XP, counters |
 | `~/.buttercup/window.json` | full/compact positions, size (80–175% scale), and the remembered corner per display |
 | `~/.buttercup/config.json` | port, timing, watcher, hatch settings |
@@ -647,6 +674,8 @@ the key is never written to her state or logged.
 - **Buttercup does not appear.** Run `buttercup status`; if the daemon is
   offline, run `buttercup daemon` in a terminal to see the error. Electron must
   be installed (`npm install`).
+- **Buttercup is behind your windows.** Click her tray icon. To keep her in front,
+  switch on **Float over other windows** in **Settings → Companion & wardrobe**.
 - **Port already in use.** Change `port` in `~/.buttercup/config.json`.
 - **Shortcut does nothing.** Open **Settings → Shortcuts**. A conflict with
   another app is reported there; choose a different accelerator.
