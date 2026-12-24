@@ -16,6 +16,13 @@ The current feature list, install steps, adapter setup and configuration live in
 - **On Windows she no longer gets lost behind your windows.** When you started or
   clicked her while something filled the screen, such as a video or a game, she
   dropped behind everything else and stayed there. Now she stays in front.
+- **She is in your screenshots when you want her there.** With **Stay out of
+  screenshots and recordings** switched off, she was still missing from them after
+  every start, until you changed some other setting. Now your choice in
+  **Settings → Personality** holds from the start. Until you switch it off, she
+  stays out of them as before.
+- **Settings follows the size you choose in her menu.** While it was open, its
+  **Size** field kept showing the old one.
 
 ## 6.2.0
 

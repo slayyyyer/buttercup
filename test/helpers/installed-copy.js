@@ -75,6 +75,8 @@ class HerWindow extends EventEmitter {
   floats = false;
   /** In front of the window you are in, for as long as you stay there. */
   front = true;
+  /** Screenshots and recordings show her. */
+  inScreenshots = true;
 
   constructor(system, copy) {
     super();
@@ -117,6 +119,10 @@ class HerWindow extends EventEmitter {
   goBehindTaskbar() {
     if (this.system !== 'Windows' || this.level !== 'floating' || !this.floats) return;
     this.floats = this.front = !this.copy.fullScreen;
+  }
+
+  setContentProtection(on) {
+    this.inScreenshots = !on;
   }
 
   focus() {

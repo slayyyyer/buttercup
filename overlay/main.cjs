@@ -304,7 +304,9 @@ function broadcastPrefs() {
   applyFloating();
   if (win && !win.isDestroyed()) win.webContents.send('prefs', { prefs, ...modePayload() });
   // It saves all of them at once, so it has to know what was changed elsewhere.
-  if (settingsWindow && !settingsWindow.isDestroyed()) settingsWindow.webContents.send('settings:state', { prefs });
+  if (settingsWindow && !settingsWindow.isDestroyed()) {
+    settingsWindow.webContents.send('settings:state', { prefs, scale: windowState.scale });
+  }
 }
 
 function broadcastCatalog() {
@@ -827,7 +829,8 @@ function createWindow() {
   if (process.platform !== 'win32') win.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: false });
   // Keep her out of screenshots and screen recordings where the OS supports it,
   // so an always-on-top overlay cannot land in someone's demo or client call.
-  if (process.platform !== 'linux') win.setContentProtection(true);
+  // Unless you switched that off, it has to hold before she is shown.
+  applyOverlayPrivacy();
 
   win.loadFile(path.join(__dirname, 'index.html'), shotFixture ? { query: { shot: 'frozen' } } : undefined);
 

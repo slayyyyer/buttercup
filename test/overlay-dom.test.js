@@ -897,6 +897,36 @@ test('the switch follows her menu while the settings are open', async () => {
   }
 });
 
+test('a change that comes while the settings are still loading does no harm', async () => {
+  const payload = settingsPayload();
+  const { dom, document, push } = bootSettings(payload);
+  try {
+    assert.doesNotThrow(() => push({ prefs: structuredClone(payload.prefs), scale: 1 }));
+    await waitFor(() => document.getElementById('companion-scale'), 'her size');
+  } finally {
+    dom.window.close();
+  }
+});
+
+test('her size follows her menu while the settings are open', async () => {
+  const { dom, document, push } = bootSettings(settingsPayload());
+  try {
+    await waitFor(() => document.getElementById('companion-scale'), 'her size');
+    const shown = () => document.getElementById('companion-scale').value;
+    push({ scale: 1.25 });
+    assert.equal(shown(), '1.25');
+    push({ update: { newer: '5.2.0' } });
+    assert.equal(shown(), '1.25', 'other news leaves it alone');
+
+    document.querySelector('[data-section="personality"]').click();
+    push({ scale: 0.8 });
+    document.querySelector('[data-section="companion"]').click();
+    assert.equal(shown(), '0.8', 'and you can be elsewhere in them');
+  } finally {
+    dom.window.close();
+  }
+});
+
 const pressed = (document, selector) => [...document.querySelectorAll(selector)].filter((button) => button.getAttribute('aria-pressed') === 'true').map((button) => button.dataset.value);
 
 test('her wardrobe shows her in each outfit, and offers every theme', async () => {
