@@ -38,7 +38,9 @@ function printFor(id, kind, light, deep) {
     moons: `<path d="M12 3 A8 8 0 1 0 20 15 A6 6 0 1 1 12 3 Z" fill="${light}"/><path d="${starPath(22, 22, 3.2)}" fill="${deep}"/>`,
     safetyPins: `<g fill="none" stroke="${light}" stroke-width="1.5" stroke-linecap="round"><path d="M5 5 Q4 2 7 2 L13 10 Q15 13 12 15 L6 7 Q4 5 5 5 Z M20 18 Q19 15 22 15 L27 23 Q29 26 26 27 L21 20 Q19 18 20 18 Z"/></g><circle cx="13" cy="15" r="1.3" fill="${deep}"/><circle cx="27" cy="27" r="1.3" fill="${deep}"/>`,
     skulls: `<g fill="${light}" stroke="${deep}" stroke-width=".7"><path d="M5 9 Q5 4 10 4 Q15 4 15 9 V13 L13 15 H7 L5 13 Z M19 22 Q19 17 24 17 Q28 17 28 22 V25 L26 27 H21 L19 25 Z"/><circle cx="8" cy="10" r="1" fill="${deep}"/><circle cx="12" cy="10" r="1" fill="${deep}"/><circle cx="22" cy="23" r="1" fill="${deep}"/><circle cx="26" cy="23" r="1" fill="${deep}"/></g>`,
+    lace: `<g fill="none" stroke="${light}" stroke-width="1.2" opacity=".86"><path d="M0 14 Q7 3 14 14 Q21 3 28 14 Q21 25 14 14 Q7 25 0 14 Z M7 7 Q14 1 21 7 M7 21 Q14 27 21 21"/></g><circle cx="14" cy="14" r="1.4" fill="${deep}"/>`,
   };
+  if (!shapes[kind]) throw new Error(`Unknown print "${kind}" for ${id}`);
   define(`${id}Print`, `${start}${shapes[kind]}${end}`);
 }
 
