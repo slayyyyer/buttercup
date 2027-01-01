@@ -5,9 +5,9 @@
 cask "buttercup" do
   arch arm: "arm64", intel: "x64"
 
-  version "6.3.0"
-  sha256 arm:   "9816d710ffc700883ef405bd87d2a7eb70f37954c16eea2cfd6ef24caa8cb71e",
-         intel: "970d51568593343a9d455810b8a380532041c3d1ecd1d1460386b11768036265"
+  version "6.4.0"
+  sha256 arm:   "495dbeef99bcfaed20e7bb60a6580e1516e81d1d97579142501f15dc349eaf9e",
+         intel: "cf82dff50a4d58c3ecee52babeb0771fa287569f5ccc7547812b21c0efeb2284"
 
   url "https://github.com/slayyyyer/buttercup/releases/download/v#{version}/Buttercup-#{version}-mac-#{arch}.dmg"
   name "Buttercup"
