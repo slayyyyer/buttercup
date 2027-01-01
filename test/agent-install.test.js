@@ -222,7 +222,7 @@ test('packaged gemini and cursor installs create agent-specific stable launchers
   }
 });
 
-test('buttercup install and uninstall work for gemini and cursor through the CLI', async () => {
+test('buttercup install and uninstall work for gemini, cursor, and codex through the CLI', async () => {
   const project = tempDir('buttercup-agent-cli-');
   const home = tempDir('buttercup-agent-cli-home-');
   const env = { ...process.env, BUTTERCUP_HOME: home };
@@ -244,9 +244,15 @@ test('buttercup install and uninstall work for gemini and cursor through the CLI
     assert.match(removed.stdout, /removed from Cursor/);
     assert.equal(hasButtercupHooks('cursor', readJson(path.join(project, '.cursor', 'hooks.json')), env), false);
 
-    const bad = await runCli(['install', 'codex'], project, env);
-    assert.equal(bad.status, 2);
-    assert.match(bad.stderr, /gemini/);
+    const codex = await runCli(['install', 'codex'], project, env);
+    assert.equal(codex.status, 0, codex.stderr);
+    assert.match(codex.stdout, /installed for Codex/);
+    assert.ok(fs.existsSync(path.join(project, '.codex', 'hooks.json')));
+
+    const removedCodex = await runCli(['uninstall', 'codex'], project, env);
+    assert.equal(removedCodex.status, 0, removedCodex.stderr);
+    assert.match(removedCodex.stdout, /removed from Codex/);
+    assert.equal(hasButtercupHooks('codex', readJson(path.join(project, '.codex', 'hooks.json')), env), false);
   } finally {
     fs.rmSync(project, { recursive: true, force: true });
     fs.rmSync(home, { recursive: true, force: true });
