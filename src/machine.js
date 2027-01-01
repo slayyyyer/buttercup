@@ -157,6 +157,7 @@ export function createMachine({
       id: request.id,
       kind: request.kind,
       label: request.label,
+      source: request.source,
       toolName: request.toolName,
       decisionId: request.decisionId ?? null,
       createdAt: request.createdAt,
@@ -350,6 +351,7 @@ export function createMachine({
       label:
         clean(request.label) ||
         (kind === 'permission' ? 'Claude needs permission' : 'Claude has a question'),
+      source: session.source,
       toolName: clean(request.toolName, 60),
       decisionId: clean(request.decisionId, 96),
       createdAt: now,

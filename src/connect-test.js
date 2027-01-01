@@ -8,7 +8,7 @@ import { agentLauncherPath } from './install.js';
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const BIN = path.join(HERE, '..', 'bin', 'buttercup.js');
 
-const AGENTS = new Set(['claude', 'gemini', 'cursor']);
+const AGENTS = new Set(['claude', 'gemini', 'cursor', 'codex']);
 
 /**
  * The event and payload shape each agent actually sends. Kept next to the
@@ -36,6 +36,17 @@ export function testHook(agent, nonce = 'buttercup-connect') {
         payload: {
           conversation_id: id,
           hook_event_name: 'beforeSubmitPrompt',
+          prompt: 'Buttercup connection check',
+        },
+      };
+    case 'codex':
+      return {
+        agent: 'codex',
+        event: 'UserPromptSubmit',
+        payload: {
+          session_id: id,
+          cwd: process.cwd(),
+          hook_event_name: 'UserPromptSubmit',
           prompt: 'Buttercup connection check',
         },
       };

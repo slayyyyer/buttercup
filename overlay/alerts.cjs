@@ -60,9 +60,17 @@ function createAlertPlanner({ now = Date.now } = {}) {
         suppressed += 1;
         continue;
       }
+      const agentName =
+        request.source === 'codex'
+          ? 'Codex'
+          : request.source === 'gemini'
+            ? 'Gemini CLI'
+            : request.source === 'cursor'
+              ? 'Cursor'
+              : 'Claude';
       notifications.push({
         kind: 'request',
-        title: request.kind === 'permission' ? 'Claude needs permission' : 'Claude has a question',
+        title: request.kind === 'permission' ? `${agentName} needs permission` : `${agentName} has a question`,
         body: request.label || 'A coding agent is waiting for you.',
         sessionId: request.sessionId,
         requestId: request.id,

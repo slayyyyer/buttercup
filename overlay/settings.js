@@ -65,6 +65,11 @@
       description:
         'Adds observational hooks to your user-level Cursor hooks.json. Buttercup does not install Cursor’s preToolUse permission hook, so it can never approve or block a tool call.',
     },
+    codex: {
+      name: 'Codex',
+      description:
+        'Adds asynchronous lifecycle hooks to your user-level Codex hooks.json (or CODEX_HOME). Review and trust the hooks with /hooks in Codex before they run. Buttercup only observes permission requests; Codex keeps its own approval prompt.',
+    },
   };
 
   let data = null;
@@ -478,10 +483,11 @@
           prefs.permissions.claudeDecisions === true,
           'data-permission="claudeDecisions"',
         ) +
-          '<p class="note rose">This is a security control. It only covers live Claude permission requests; Gemini and Cursor remain view-only. Enable it only on a machine where you trust software running as your user.</p>',
+          '<p class="note rose">This is a security control. It only covers live Claude permission requests; Gemini, Cursor, and Codex remain view-only. Enable it only on a machine where you trust software running as your user.</p>',
       ),
       connectionCard('gemini', connections.gemini || {}),
       connectionCard('cursor', connections.cursor || {}),
+      connectionCard('codex', connections.codex || {}),
       card(
         'Freebuff watcher',
         'Freebuff has no hook stream. Buttercup watches the project for file activity and labels those events as inferred.',
@@ -531,7 +537,7 @@
       ),
       card(
         'Documentation',
-        'Setup for Claude Code, Gemini CLI, Cursor, Freebuff inference, and packaging notes live in the README.',
+        'Setup for Claude Code, Gemini CLI, Cursor, Codex, Freebuff inference, and packaging notes live in the README.',
         '<div class="row-actions"><button type="button" class="button" data-docs>Open setup guide</button></div>',
       ),
     ].join('');
@@ -1030,7 +1036,7 @@
       startPreview();
       const connections = Object.values(data.connections || {});
       if (connections.length && connections.every((connection) => connection.state === 'not-installed')) {
-        setTimeout(() => toast('Connect Claude Code, Gemini CLI, or Cursor in Connection.'), 900);
+        setTimeout(() => toast('Connect Claude Code, Gemini CLI, Cursor, or Codex in Connection.'), 900);
       }
     } catch (error) {
       panel.innerHTML = `<section class="card"><h2>Settings could not load</h2><p class="hint">${esc(error.message)}</p></section>`;

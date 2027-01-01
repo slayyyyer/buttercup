@@ -13,13 +13,16 @@ import { runAgentHook } from './hook.js';
 import { loadPrefs } from './prefs.js';
 import {
   CLAUDE_HOOKS,
+  CODEX_HOOKS,
   CURSOR_HOOKS,
   GEMINI_HOOKS,
   installClaude,
+  installCodex,
   installCursor,
   installFreebuff,
   installGemini,
   uninstallClaude,
+  uninstallCodex,
   uninstallCursor,
   uninstallFreebuff,
   uninstallGemini,
@@ -34,7 +37,7 @@ Usage:
   buttercup daemon                          run the daemon in the foreground
   buttercup event <state> [options]         send a state change
       --msg "text"                          speech bubble text
-      --source claude|gemini|cursor|…       who sent it (shown in the bubble)
+      --source claude|gemini|cursor|codex|… who sent it (shown in the bubble)
       --session <id>                        stable identity for concurrent agents
       --cwd <dir>                           project folder the activity card can open
   buttercup hello                           say hi to Buttercup
@@ -46,10 +49,12 @@ Usage:
   buttercup install claude [--global]       wire Claude Code hooks + /buttercup command
   buttercup install gemini [--global]       wire Gemini CLI lifecycle hooks
   buttercup install cursor [--global]       wire Cursor lifecycle hooks
+  buttercup install codex [--global]        wire Codex lifecycle hooks
   buttercup install freebuff                add best-effort event instructions to AGENTS.md
   buttercup uninstall claude [--global]     remove Claude hooks + /buttercup command
   buttercup uninstall gemini [--global]     remove Gemini CLI hooks
   buttercup uninstall cursor [--global]     remove Cursor hooks
+  buttercup uninstall codex [--global]      remove Codex hooks
   buttercup uninstall freebuff              remove them from AGENTS.md
   buttercup help | buttercup version
 
@@ -324,6 +329,7 @@ const HOOK_AGENTS = {
   claude: { label: 'Claude Code', hooks: CLAUDE_HOOKS, install: installClaude },
   gemini: { label: 'Gemini CLI', hooks: GEMINI_HOOKS, install: installGemini },
   cursor: { label: 'Cursor', hooks: CURSOR_HOOKS, install: installCursor },
+  codex: { label: 'Codex', hooks: CODEX_HOOKS, install: installCodex },
 };
 
 function installCommand(agent, flags) {
@@ -346,7 +352,7 @@ function installCommand(agent, flags) {
   }
   const selected = HOOK_AGENTS[agent];
   if (!selected) {
-    fail('buttercup: install supports "claude", "gemini", "cursor", or "freebuff".');
+    fail('buttercup: install supports "claude", "gemini", "cursor", "codex", or "freebuff".');
     return 2;
   }
   try {
@@ -395,15 +401,17 @@ function uninstallCommand(agent, flags) {
       return 1;
     }
   }
-  if (agent === 'gemini' || agent === 'cursor') {
+  if (agent === 'gemini' || agent === 'cursor' || agent === 'codex') {
     try {
-      const result = (agent === 'gemini' ? uninstallGemini : uninstallCursor)({
+      const label = agent === 'gemini' ? 'Gemini CLI' : agent === 'cursor' ? 'Cursor' : 'Codex';
+      const uninstall = agent === 'gemini' ? uninstallGemini : agent === 'cursor' ? uninstallCursor : uninstallCodex;
+      const result = uninstall({
         global: Boolean(flags.global),
       });
       if (!result.removedHooks) {
-        print(`Nothing to remove for ${agent === 'gemini' ? 'Gemini CLI' : 'Cursor'} (${result.scope} scope).`);
+        print(`Nothing to remove for ${label} (${result.scope} scope).`);
       } else {
-        print(`buttercup removed from ${agent === 'gemini' ? 'Gemini CLI' : 'Cursor'} (${result.scope} scope)`);
+        print(`buttercup removed from ${label} (${result.scope} scope)`);
         print(`  hooks removed  ${result.removedHooks}`);
       }
       for (const note of result.notes) print(`  note  ${note}`);
@@ -414,7 +422,7 @@ function uninstallCommand(agent, flags) {
     }
   }
   if (agent !== 'claude') {
-    fail('buttercup: uninstall supports "claude", "gemini", "cursor", or "freebuff".');
+    fail('buttercup: uninstall supports "claude", "gemini", "cursor", "codex", or "freebuff".');
     return 2;
   }
   try {
@@ -469,7 +477,7 @@ export async function main(argv = process.argv.slice(2)) {
       return hatchCommand(args.slice(1).join(' ').trim(), config);
     case 'hook': {
       const rest = args.slice(1);
-      const agent = ['claude', 'gemini', 'cursor'].includes(rest[0]) ? rest[0] : 'claude';
+      const agent = ['claude', 'gemini', 'cursor', 'codex'].includes(rest[0]) ? rest[0] : 'claude';
       return runAgentHook(agent, agent === rest[0] ? rest[1] : rest[0]);
     }
     case 'install':

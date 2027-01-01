@@ -448,7 +448,8 @@
     if (request.cwd) {
       actions.append(makeButton('Show project', 'focus-session', { session: request.sessionId, cwd: request.cwd }));
     }
-    actions.append(makeButton('Open Claude', 'open-claude'), makeButton('Dismiss', 'dismiss', { session: request.sessionId }, true));
+    if (request.source !== 'codex') actions.append(makeButton('Open Claude', 'open-claude'));
+    actions.append(makeButton('Dismiss', 'dismiss', { session: request.sessionId }, true));
     card.append(top, message, actions);
     return card;
   }
@@ -511,7 +512,7 @@
     message.textContent = completion.message || (completion.observed === 'inferred' ? 'Repository changes settled; no test result was observed.' : 'The agent finished responding.');
     const actions = document.createElement('div');
     actions.className = 'card-actions';
-    actions.append(makeButton('Open Claude', 'open-claude'));
+    if (completion.source !== 'codex') actions.append(makeButton('Open Claude', 'open-claude'));
     card.append(top, message, actions);
     return card;
   }
@@ -529,7 +530,7 @@
         notice.className = 'notice';
         notice.textContent = requests.some((request) => request.decisionId)
           ? 'Allow once and Deny answer Claude’s live permission request. Show project opens its folder; Open Claude starts a new composer.'
-          : 'Show project opens the folder that session reported. Opening Claude starts a new composer; neither resolves the request.';
+          : 'Show project opens the folder that session reported. Opening Claude starts a new composer; neither resolves the request. Codex approval stays in Codex.';
         body.append(notice);
       }
       requests.forEach((request) => body.append(requestCard(request)));
@@ -542,7 +543,7 @@
         empty.className = 'empty';
         empty.textContent = state.offline
           ? 'The local daemon is offline. Buttercup reconnects automatically when it returns.'
-          : 'No agent activity right now. Start Claude Code, Gemini CLI, Cursor, or a Freebuff session and Buttercup will follow along.';
+          : 'No agent activity right now. Start Claude Code, Gemini CLI, Cursor, Codex, or a Freebuff session and Buttercup will follow along.';
         body.append(empty);
       }
     } else {

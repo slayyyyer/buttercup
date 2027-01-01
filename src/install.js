@@ -71,6 +71,22 @@ export const CURSOR_HOOKS = [
   { event: 'stop' },
 ];
 
+/** Codex lifecycle hooks are observational; async keeps Buttercup out of the turn. */
+export const CODEX_HOOKS = [
+  { event: 'SessionStart' },
+  { event: 'UserPromptSubmit' },
+  { event: 'PreToolUse' },
+  { event: 'PermissionRequest' },
+  { event: 'PostToolUse' },
+  { event: 'PreCompact' },
+  { event: 'PostCompact' },
+  { event: 'SubagentStart' },
+  { event: 'SubagentStop' },
+  { event: 'Stop' },
+  { event: 'Interrupt' },
+  { event: 'SessionEnd' },
+];
+
 function quote(value) {
   return `"${String(value).replace(/\\/g, '/')}"`;
 }
@@ -84,7 +100,7 @@ export function launcherPath(env = process.env) {
 }
 
 export function agentLauncherPath(agent = 'claude', env = process.env) {
-  const suffixes = { claude: '', gemini: '-gemini', cursor: '-cursor' };
+  const suffixes = { claude: '', gemini: '-gemini', cursor: '-cursor', codex: '-codex' };
   const suffix = suffixes[agent] ?? `-${agent}`;
   const name = `buttercup-hook${suffix}${process.platform === 'win32' ? '.cmd' : ''}`;
   return buttercupFile(path.join('bin', name), env);
@@ -135,6 +151,12 @@ const QUIET = {
     'case "$1" in',
     `  beforeSubmitPrompt) answer='{"continue":true}' ;;`,
     "  *) answer='{}' ;;",
+    'esac',
+  ],
+  codex: [
+    'case "$1" in',
+    `  Stop|SubagentStop) answer='{"continue":true}' ;;`,
+    "  *) answer='' ;;",
     'esac',
   ],
 };
@@ -240,7 +262,7 @@ export function startsThisCopy(agent, env = process.env) {
 
 /** Make the launchers that are there start the copy that is running. */
 export function refreshLaunchers({ env = process.env } = {}) {
-  for (const agent of ['claude', 'gemini', 'cursor', null]) {
+  for (const agent of ['claude', 'gemini', 'cursor', 'codex', null]) {
     const file = launcherFile(agent, env);
     if (fs.existsSync(file) && !startsThisCopy(agent, env)) writeLauncher(file, agent, env);
   }
@@ -277,6 +299,30 @@ export function cursorPaths({ cwd = process.cwd(), global = false } = {}) {
   return { settings: path.join(base, 'hooks.json') };
 }
 
+export function codexPaths({ cwd = process.cwd(), global = false, env = process.env } = {}) {
+  const base = global
+    ? path.resolve(env.CODEX_HOME || path.join(os.homedir(), '.codex'))
+    : path.join(cwd, '.codex');
+  return { settings: path.join(base, 'hooks.json'), config: path.join(base, 'config.toml') };
+}
+
+export function codexHooksDisabled(configPath) {
+  let text;
+  try {
+    text = fs.readFileSync(configPath, 'utf8');
+  } catch {
+    return false;
+  }
+  const lines = text.split(/\r?\n/);
+  const start = lines.findIndex((line) => line.trim() === '[features]');
+  if (start < 0) return false;
+  for (const line of lines.slice(start + 1)) {
+    if (/^\s*\[/.test(line)) return false;
+    if (/^\s*hooks\s*=\s*false\s*(?:#.*)?$/i.test(line)) return true;
+  }
+  return false;
+}
+
 function readSettings(file) {
   let text;
   try {
@@ -306,6 +352,23 @@ function commandOwnsAgent(command, agent, env) {
 function isButtercupHook(entry, env, agent = 'claude') {
   const hooks = Array.isArray(entry?.hooks) ? entry.hooks : [];
   return hooks.some((hook) => commandOwnsAgent(hook?.command, agent, env));
+}
+
+/** Remove just Buttercup's command from a Codex matcher group, preserving peers. */
+function withoutButtercupHandler(entry, agent, env) {
+  if (Array.isArray(entry?.hooks)) {
+    const kept = entry.hooks.filter((hook) => !commandOwnsAgent(hook?.command, agent, env));
+    if (!kept.length) return null;
+    return kept.length === entry.hooks.length ? entry : { ...entry, hooks: kept };
+  }
+  return commandOwnsAgent(entry?.command, agent, env) ? null : entry;
+}
+
+function buttercupHandlerCount(entry, agent, env) {
+  if (Array.isArray(entry?.hooks)) {
+    return entry.hooks.filter((hook) => commandOwnsAgent(hook?.command, agent, env)).length;
+  }
+  return commandOwnsAgent(entry?.command, agent, env) ? 1 : 0;
 }
 
 function isButtercupCursorEntry(entry, env) {
@@ -828,6 +891,134 @@ export function uninstallCursor({ cwd = process.cwd(), global = false, env = pro
   return result;
 }
 
+/** Merge observational command hooks into Codex's hooks.json. */
+export function installCodex({
+  cwd = process.cwd(),
+  global = false,
+  env = process.env,
+  now = Date.now(),
+  packaged = false,
+} = {}) {
+  const paths = codexPaths({ cwd, global, env });
+  const scope = global ? 'user' : 'project';
+  const result = {
+    agent: 'codex',
+    scope,
+    settingsPath: paths.settings,
+    backups: [],
+    changed: [],
+    notes: [],
+    hooks: CODEX_HOOKS.map((hook) => hook.event),
+    launcher: null,
+    skipped: false,
+  };
+
+  if (codexHooksDisabled(paths.config)) {
+    result.skipped = true;
+    result.notes.push('Codex hooks are disabled by [features].hooks = false in config.toml. Buttercup left hooks.json untouched.');
+    return result;
+  }
+  const { text, data } = readSettings(paths.settings);
+  const launcher = packaged ? ensureLauncher({ env, packaged, agent: 'codex' }) : null;
+  result.launcher = launcher;
+  if (packaged && !launcher) {
+    result.notes.push('The stable Codex launcher could not be created; hooks may not run until this is fixed.');
+  }
+
+  const settings = { ...data };
+  const existingHooks =
+    settings.hooks && typeof settings.hooks === 'object' && !Array.isArray(settings.hooks) ? settings.hooks : {};
+  const hooks = { ...existingHooks };
+
+  for (const { event } of CODEX_HOOKS) {
+    const current = Array.isArray(hooks[event]) ? hooks[event] : [];
+    const kept = current.map((entry) => withoutButtercupHandler(entry, 'codex', env)).filter(Boolean);
+    const sessionEnd = event === 'SessionEnd';
+    const command = hookCommand(event, { env, packaged, launcher, agent: 'codex' });
+    hooks[event] = [
+      ...kept,
+      {
+        hooks: [
+          {
+            type: 'command',
+            command,
+            ...(process.platform === 'win32' ? { commandWindows: `& ${command}` } : {}),
+            timeout: sessionEnd || event === 'Interrupt' ? 3 : 10,
+            ...(!sessionEnd ? { async: true } : {}),
+          },
+        ],
+      },
+    ];
+  }
+  settings.hooks = hooks;
+
+  const nextSettings = `${JSON.stringify(settings, null, 2)}\n`;
+  if (nextSettings !== text) {
+    if (text.trim()) result.backups.push(backup(paths.settings, now));
+    writeFile(paths.settings, nextSettings);
+    result.changed.push(paths.settings);
+  }
+
+  recordInstall(
+    {
+      kind: 'codex',
+      scope,
+      settings: paths.settings,
+      launcher,
+      backups: result.backups,
+      installedAt: new Date(now).toISOString(),
+    },
+    env,
+  );
+
+  if (global) result.notes.push('user scope applies to every Codex project using this CODEX_HOME');
+  if (launcher) result.notes.push(`stable launcher: ${launcher}`);
+  result.notes.push('Codex requires you to review and trust new hook definitions with /hooks before they run.');
+  result.notes.push('Buttercup only observes permission requests; Codex still asks you to approve them.');
+  if (fs.existsSync(paths.config)) {
+    result.notes.push('Codex also has config.toml at this scope; inline [hooks] entries are merged and may cause a startup warning.');
+  }
+  return result;
+}
+
+export function uninstallCodex({ cwd = process.cwd(), global = false, env = process.env } = {}) {
+  const paths = codexPaths({ cwd, global, env });
+  const scope = global ? 'user' : 'project';
+  const result = {
+    agent: 'codex',
+    scope,
+    settingsPath: paths.settings,
+    removedHooks: 0,
+    changed: [],
+    notes: [],
+  };
+
+  if (fs.existsSync(paths.settings)) {
+    const { text, data } = readSettings(paths.settings);
+    if (data.hooks && typeof data.hooks === 'object' && !Array.isArray(data.hooks)) {
+      const hooks = { ...data.hooks };
+      for (const event of Object.keys(hooks)) {
+        const list = Array.isArray(hooks[event]) ? hooks[event] : [];
+        result.removedHooks += list.reduce((count, entry) => count + buttercupHandlerCount(entry, 'codex', env), 0);
+        const kept = list.map((entry) => withoutButtercupHandler(entry, 'codex', env)).filter(Boolean);
+        if (kept.length) hooks[event] = kept;
+        else delete hooks[event];
+      }
+      data.hooks = hooks;
+      if (!Object.keys(hooks).length) delete data.hooks;
+
+      const nextSettings = `${JSON.stringify(data, null, 2)}\n`;
+      if (nextSettings !== text) {
+        writeFile(paths.settings, nextSettings);
+        result.changed.push(paths.settings);
+      }
+    }
+  }
+
+  forgetInstall('codex', scope, env);
+  return result;
+}
+
 /**
  * Connect the agents again that an installed copy had connected under her old
  * name, for every project on this machine. An agent that was open during the
@@ -838,7 +1029,7 @@ export function reconnectAgents({ env = process.env } = {}) {
   const folder = FORMER.formerHome(env);
   if (!folder) return [];
   const suffix = process.platform === 'win32' ? '.cmd' : '';
-  const launchers = { hook: 'claude', 'hook-gemini': 'gemini', 'hook-cursor': 'cursor', cli: null };
+  const launchers = { hook: 'claude', 'hook-gemini': 'gemini', 'hook-cursor': 'cursor', 'hook-codex': 'codex', cli: null };
   for (const [name, agent] of Object.entries(launchers)) {
     const file = path.join(folder, 'bin', `${FORMER.ID}-${name}${suffix}`);
     if (fs.existsSync(file)) writeLauncher(file, agent, env);
@@ -849,9 +1040,10 @@ export function reconnectAgents({ env = process.env } = {}) {
     claude: [claudePaths, installClaude],
     gemini: [geminiPaths, installGemini],
     cursor: [cursorPaths, installCursor],
+    codex: [codexPaths, installCodex],
   };
   for (const [agent, [paths, install]] of Object.entries(agents)) {
-    const { settings } = paths({ global: true });
+    const { settings } = paths({ global: true, env });
     const connected = () => hookCommands(readSettings(settings).data).some((command) => FORMER.isHook(command, agent));
     try {
       if (connected()) install({ global: true, env, packaged: true });

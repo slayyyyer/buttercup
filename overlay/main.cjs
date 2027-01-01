@@ -1312,6 +1312,12 @@ const AGENT_CONNECTIONS = {
     settings: () => path.join(os.homedir(), '.cursor', 'hooks.json'),
     missing: 'Cursor hooks.json was not found yet.',
   },
+  codex: {
+    name: 'Codex',
+    settings: () => path.resolve(process.env.CODEX_HOME || path.join(os.homedir(), '.codex'), 'hooks.json'),
+    config: () => path.resolve(process.env.CODEX_HOME || path.join(os.homedir(), '.codex'), 'config.toml'),
+    missing: 'Codex hooks.json was not found yet.',
+  },
 };
 
 async function connectionStatus(agent = 'claude') {
@@ -1322,6 +1328,17 @@ async function connectionStatus(agent = 'claude') {
   const settingsPath = meta.settings();
   const launcher = installApi.agentLauncherPath(agent, process.env);
   const lastPath = path.join(HOME, `hook-last-${agent}.json`);
+  if (agent === 'codex' && installApi.codexHooksDisabled(meta.config())) {
+    return {
+      agent,
+      name: meta.name,
+      state: 'disabled',
+      detail: 'Codex hooks are disabled by [features].hooks = false in config.toml.',
+      settingsPath,
+      launcher,
+      lastHookAt: null,
+    };
+  }
   let data = null;
   try {
     data = JSON.parse(fs.readFileSync(settingsPath, 'utf8'));
@@ -1559,16 +1576,18 @@ async function settingsAction(type, payload = {}) {
         return { ok: true, prefs };
       }
       case 'connection': {
-        const agent = ['claude', 'gemini', 'cursor'].includes(payload.agent) ? payload.agent : 'claude';
+        const agent = ['claude', 'gemini', 'cursor', 'codex'].includes(payload.agent) ? payload.agent : 'claude';
         const installers = {
           claude: installApi.installClaude,
           gemini: installApi.installGemini,
           cursor: installApi.installCursor,
+          codex: installApi.installCodex,
         };
         const uninstallers = {
           claude: installApi.uninstallClaude,
           gemini: installApi.uninstallGemini,
           cursor: installApi.uninstallCursor,
+          codex: installApi.uninstallCodex,
         };
         connectionCache = null;
         if (payload.operation === 'test') {

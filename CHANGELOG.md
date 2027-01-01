@@ -4,6 +4,13 @@ Release notes for every version, newest first. Up to 4.0.0 she was called Buffy.
 The current feature list, install steps, adapter setup and configuration live in
 [README.md](README.md).
 
+## 6.5.0
+
+- **Buttercup now follows Codex.** Connect her from Settings or the CLI and she
+  reflects Codex turns, tools, subagents, and permission requests. Codex keeps
+  its own approval prompt, and its hook definitions must be reviewed with
+  `/hooks` before they run.
+
 ## 6.4.0
 
 - **She has twenty more looks.** Ten sweet dresses add strawberries, ribbons,

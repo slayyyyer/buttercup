@@ -1,7 +1,7 @@
 # Buttercup
 
 A little painter who lives on your desktop and watches your coding agent: Claude
-Code, Gemini CLI, Cursor, Freebuff, or anything else that can run a shell
+Code, Gemini CLI, Cursor, Codex, Freebuff, or anything else that can run a shell
 command. She paints while it works, taps on the glass when it needs you, and can
 carry a prompt into Claude without sending it for you.
 
@@ -19,6 +19,7 @@ carry a prompt into Claude without sending it for you.
 Claude Code ──hooks──────────┐
 Gemini CLI ──hooks───────────┤
 Cursor ──hooks───────────────┤
+Codex ──hooks────────────────┤
 Freebuff ──AGENTS.md─────────┤
 repo edits ──watcher─────────┼──► HTTP + SSE 127.0.0.1:4517 ──► daemon ──► ~/.buttercup/state.json
 a script ──buttercup─────────┘                                    │
@@ -26,12 +27,12 @@ a script ──buttercup─────────┘                          
 ```
 
 Buttercup is not a chatbot. Agents send events; the daemon owns the state and
-the overlay draws it. Claude, Gemini CLI, and Cursor hooks are explicit. The
+the overlay draws it. Claude, Gemini CLI, Cursor, and Codex hooks are explicit. The
 Freebuff watcher is inferred and labeled as such.
 
 ## Status
 
-The latest release is **v6.4.0**. The 2.0 line rebuilt the companion around an
+The latest release is **v6.5.0**. The 2.0 line rebuilt the companion around an
 asset-driven character system and a request-aware session model; 2.1 added a
 real size control and kept compact mode inside its window; 2.2 added reactions,
 project jumps, sound choices, and per-display corners; 3.3 reads two more local
@@ -53,6 +54,7 @@ painter:
 - [x] opt-in daily rotation that starts the next local day and skips looks she no longer has
 - [x] default-off request/completion notifications, sounds, and 15m/1h/4h snooze
 - [x] packaged Claude hook installer with a stable launcher and health distinctions
+- [x] Codex lifecycle hooks with a stable launcher, connection health, and view-only permission signals
 - [x] draft-aware update guard and explicit deferred-update resume
 - [x] Freebuff's own session database read read-only, so a running turn is explicit
 - [x] a zero-config Claude transcript fallback that yields to installed hooks
@@ -60,7 +62,7 @@ painter:
 - [x] pose hysteresis so a tool boundary cannot strobe the art
 - [x] readiness reported per adapter in `/health`, `/state`, and `buttercup status`
 
-Every release from 2.0.1 through 6.4.0 is written up in
+Every release from 2.0.1 through 6.5.0 is written up in
 [CHANGELOG.md](CHANGELOG.md).
 
 ## Requirements
@@ -101,12 +103,12 @@ day. If it says that you already have the latest one, run `brew update` first.
 
 ### Direct installers
 
-Buttercup **6.4.0** ships for Windows, macOS, and Linux:
+Buttercup **6.5.0** ships for Windows, macOS, and Linux:
 
-- **Windows 10/11 (x64):** [installer](https://github.com/slayyyyer/buttercup/releases/download/v6.4.0/Buttercup-6.4.0-win-x64.exe) · [SHA-256](https://github.com/slayyyyer/buttercup/releases/download/v6.4.0/Buttercup-6.4.0-win-x64.exe.sha256)
-- **macOS Apple silicon:** [dmg](https://github.com/slayyyyer/buttercup/releases/download/v6.4.0/Buttercup-6.4.0-mac-arm64.dmg) · [SHA-256](https://github.com/slayyyyer/buttercup/releases/download/v6.4.0/Buttercup-6.4.0-mac-arm64.dmg.sha256)
-- **macOS Intel:** [dmg](https://github.com/slayyyyer/buttercup/releases/download/v6.4.0/Buttercup-6.4.0-mac-x64.dmg) · [SHA-256](https://github.com/slayyyyer/buttercup/releases/download/v6.4.0/Buttercup-6.4.0-mac-x64.dmg.sha256)
-- **Linux x64:** [AppImage](https://github.com/slayyyyer/buttercup/releases/download/v6.4.0/Buttercup-6.4.0-linux-x86_64.AppImage) · [SHA-256](https://github.com/slayyyyer/buttercup/releases/download/v6.4.0/Buttercup-6.4.0-linux-x86_64.AppImage.sha256)
+- **Windows 10/11 (x64):** [installer](https://github.com/slayyyyer/buttercup/releases/download/v6.5.0/Buttercup-6.5.0-win-x64.exe) · [SHA-256](https://github.com/slayyyyer/buttercup/releases/download/v6.5.0/Buttercup-6.5.0-win-x64.exe.sha256)
+- **macOS Apple silicon:** [dmg](https://github.com/slayyyyer/buttercup/releases/download/v6.5.0/Buttercup-6.5.0-mac-arm64.dmg) · [SHA-256](https://github.com/slayyyyer/buttercup/releases/download/v6.5.0/Buttercup-6.5.0-mac-arm64.dmg.sha256)
+- **macOS Intel:** [dmg](https://github.com/slayyyyer/buttercup/releases/download/v6.5.0/Buttercup-6.5.0-mac-x64.dmg) · [SHA-256](https://github.com/slayyyyer/buttercup/releases/download/v6.5.0/Buttercup-6.5.0-mac-x64.dmg.sha256)
+- **Linux x64:** [AppImage](https://github.com/slayyyyer/buttercup/releases/download/v6.5.0/Buttercup-6.5.0-linux-x86_64.AppImage) · [SHA-256](https://github.com/slayyyyer/buttercup/releases/download/v6.5.0/Buttercup-6.5.0-linux-x86_64.AppImage.sha256)
 
 The packaged app includes Buttercup, the local daemon, and stable hook and CLI
 launchers, so Claude Code does **not** need a Node checkout. Open **Settings →
@@ -395,7 +397,7 @@ The settings window has six sections:
 2. **Personality** — hobbies, gestures, sleep, bubbles, motion, reactions
 3. **Shortcuts** — global summon shortcut and conflict status
 4. **Alerts** — request/completion/sound switches and snooze
-5. **Connection** — Claude, Gemini CLI, and Cursor hook health with a **Send a test event** button per agent, Claude permission decisions, Freebuff watcher, daemon status
+5. **Connection** — Claude, Gemini CLI, Cursor, and Codex hook health with a **Send a test event** button per agent, Claude permission decisions, Freebuff watcher, daemon status
 6. **Updates** — current version, update check, install guard (on a Mac: how to get a new version)
 
 The right-hand preview draws her at full size with selectable poses, so wardrobe
@@ -465,8 +467,8 @@ Claude's own prompt for up to eight seconds; if nobody answers, the hook exits
 without a decision and Claude's normal prompt appears. If the overlay is not
 connected, Buttercup does not wait at all.
 
-The response is limited to Claude Code. Gemini permission notifications and
-Cursor hooks stay view-only because neither exposes a safe response channel. The
+The response is limited to Claude Code. Gemini, Cursor, and Codex stay
+view-only; Codex keeps its own approval prompt. The
 daemon requires a local control token for decisions, rejects browser `Origin`
 requests, and removes the action as soon as the hook times out or the request is
 resolved. The token is written to `~/.buttercup/runtime.json`; it is not an
@@ -525,6 +527,37 @@ not make those decisions. Cursor's `beforeSubmitPrompt` receives
 changing the action. Cursor reloads `hooks.json` when it changes; restart Cursor
 if it was already open and does not pick up the hooks.
 
+## Codex
+
+Use **Settings → Connection → Connect Codex**. The packaged app merges hooks into
+the **user-level** `~/.codex/hooks.json` (or `$CODEX_HOME/hooks.json` when
+`CODEX_HOME` is set). From a checkout, use `buttercup install codex --global`;
+without `--global` it writes project hooks to `.codex/hooks.json`. Existing
+Codex hook groups are preserved and Buttercup's own entries can be removed with
+`buttercup uninstall codex [--global]`.
+
+Codex requires you to review and trust new or changed hook definitions with
+`/hooks` before they run. Buttercup's in-turn hooks run asynchronously so they
+do not delay the turn; Codex runs `SessionEnd` synchronously. Its
+`PermissionRequest` signal can show that Codex is waiting, while Codex keeps
+its normal approval prompt; Buttercup does not allow or deny the request.
+
+| Codex event | Buttercup behavior |
+| --- | --- |
+| `SessionStart` | session visibility |
+| `UserPromptSubmit` | thinking |
+| `PreToolUse` / `PostToolUse` | working, with the tool category; reported tool failures become errors |
+| `PermissionRequest` | needs you; approval stays in Codex |
+| `PreCompact` / `PostCompact` | compacting |
+| `SubagentStart` / `SubagentStop` | delegating |
+| `Stop` / `Interrupt` | completion or interrupted turn |
+| `SessionEnd` | session ended; clears its requests |
+
+If the same Codex configuration level has both `hooks.json` and inline
+`[hooks]` entries in `config.toml`, Codex merges them and may show a startup
+warning. Buttercup writes only `hooks.json` and reports when a `config.toml`
+exists at that level.
+
 ## Freebuff
 
 Freebuff has no user-installable lifecycle hook stream. Buttercup uses two
@@ -562,9 +595,11 @@ daemon restarts to apply the change.
 | `buttercup install claude [--global]` | Merge Claude hooks and `/buttercup` |
 | `buttercup install gemini [--global]` | Merge Gemini CLI lifecycle hooks |
 | `buttercup install cursor [--global]` | Merge Cursor observational hooks |
+| `buttercup install codex [--global]` | Merge Codex lifecycle hooks |
 | `buttercup uninstall claude [--global]` | Remove only Buttercup's Claude hooks |
 | `buttercup uninstall gemini [--global]` | Remove only Buttercup's Gemini hooks |
 | `buttercup uninstall cursor [--global]` | Remove only Buttercup's Cursor hooks |
+| `buttercup uninstall codex [--global]` | Remove only Buttercup's Codex hooks |
 | `buttercup install freebuff` | Add best-effort AGENTS.md instructions |
 | `buttercup uninstall freebuff` | Remove only those instructions |
 
@@ -714,6 +749,9 @@ the key is never written to her state or logged.
   another app is reported there; choose a different accelerator.
 - **Claude connection says installed but no event.** Start a Claude Code
   session. "Connected" requires an event within the last 30 minutes.
+- **Codex connection says installed but no event.** Review and trust Buttercup's
+  hook definitions with `/hooks`, then start a Codex session. Check that
+  `[features].hooks` is not set to `false` in `config.toml`.
 - **Hooks are disabled.** Claude's `disableAllHooks` is on. Buttercup leaves the
   settings untouched and reports the disabled state.
 - **Allow once / Deny is missing.** Enable **Settings → Connection → Permission

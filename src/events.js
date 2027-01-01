@@ -504,10 +504,145 @@ export function mapCursorHook(eventName, payload = {}) {
   }
 }
 
+/** Map Codex lifecycle hooks without returning a permission decision to Codex. */
+export function mapCodexHook(eventName, payload = {}) {
+  const event = String(eventName || payload.hook_event_name || '').toLowerCase();
+  const common = {
+    observed: 'explicit',
+    sessionId: clean(payload.session_id || payload.sessionId, 96) || undefined,
+    cwd: clean(payload.cwd, 512) || undefined,
+  };
+  const tool = clean(payload.tool_name || payload.toolName, 60) || 'a tool';
+  const toolUseId = clean(payload.tool_use_id || payload.tool_call_id || payload.call_id, 120) || undefined;
+  const response = payload.tool_response;
+  const failed = Boolean(
+    response &&
+      typeof response === 'object' &&
+      (response.is_error === true || response.error || (Number.isFinite(response.exit_code) && response.exit_code !== 0)),
+  );
+
+  switch (event) {
+    case 'sessionstart':
+      return {
+        ...common,
+        state: 'idle',
+        informational: true,
+        source: 'codex',
+        category: 'session-end',
+        message: 'Codex session started',
+      };
+    case 'userpromptsubmit':
+      return {
+        ...common,
+        state: 'thinking',
+        message: 'thinking about your prompt',
+        source: 'codex',
+        category: 'thinking',
+      };
+    case 'pretooluse':
+      return {
+        ...common,
+        state: 'working',
+        message: `using ${tool}`,
+        source: 'codex',
+        category: categoryForTool(tool),
+        toolName: tool,
+        toolUseId,
+        resolveRequests: toolUseId ? [toolUseId] : undefined,
+      };
+    case 'permissionrequest': {
+      const label = `Codex is waiting for permission to use ${tool}`;
+      return {
+        ...common,
+        state: 'needs-you',
+        message: label,
+        source: 'codex',
+        category: 'permission',
+        toolName: tool,
+        toolUseId,
+        request: {
+          id: toolUseId,
+          kind: 'permission',
+          label,
+          toolName: tool,
+          toolUseId,
+        },
+      };
+    }
+    case 'posttooluse':
+      return {
+        ...common,
+        state: failed ? 'error' : 'working',
+        message: failed ? `${tool} failed` : `${tool} finished`,
+        source: 'codex',
+        category: failed ? 'error' : categoryForTool(tool),
+        toolName: tool,
+        toolUseId,
+        resolveRequests: toolUseId ? [toolUseId] : undefined,
+      };
+    case 'precompact':
+    case 'postcompact':
+      return {
+        ...common,
+        state: 'working',
+        message: 'compacting context',
+        source: 'codex',
+        category: 'compacting',
+      };
+    case 'subagentstart': {
+      const label = clean(payload.agent_type, 40) || 'subagent';
+      return {
+        ...common,
+        state: 'working',
+        message: `${label} started`,
+        source: 'codex',
+        category: 'delegating',
+      };
+    }
+    case 'subagentstop': {
+      const label = clean(payload.agent_type, 40) || 'subagent';
+      return {
+        ...common,
+        state: 'working',
+        message: `${label} finished`,
+        source: 'codex',
+        category: 'delegating',
+      };
+    }
+    case 'stop':
+    case 'interrupt':
+      return {
+        ...common,
+        state: 'done',
+        message: event === 'interrupt' ? 'turn interrupted' : 'turn finished',
+        source: 'codex',
+        category: 'completion',
+        observed: 'explicit',
+        interrupted: event === 'interrupt',
+        completionMessage: 'turn finished',
+      };
+    case 'sessionend': {
+      const reason = clean(payload.reason, 40);
+      return {
+        ...common,
+        state: 'idle',
+        message: reason ? `session ended (${reason})` : 'session ended',
+        source: 'codex',
+        category: 'session-end',
+        resolveAllRequests: true,
+        sessionEnded: true,
+      };
+    }
+    default:
+      return null;
+  }
+}
+
 export function mapAgentHook(agent, eventName, payload = {}) {
   const key = String(agent || 'claude').toLowerCase();
   if (key === 'gemini') return mapGeminiHook(eventName, payload);
   if (key === 'cursor') return mapCursorHook(eventName, payload);
+  if (key === 'codex') return mapCodexHook(eventName, payload);
   return mapClaudeHook(eventName, payload);
 }
 

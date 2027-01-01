@@ -11,7 +11,7 @@ cask "buttercup" do
 
   url "https://github.com/slayyyyer/buttercup/releases/download/v#{version}/Buttercup-#{version}-mac-#{arch}.dmg"
   name "Buttercup"
-  desc "Desktop companion for Claude Code, Gemini CLI, Cursor, and Freebuff"
+  desc "Desktop companion for Claude Code, Gemini CLI, Cursor, Codex, and Freebuff"
   homepage "https://github.com/slayyyyer/buttercup"
 
   # macOS lets only signed apps update themselves, so while Buttercup's builds are

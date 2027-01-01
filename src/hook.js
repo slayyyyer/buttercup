@@ -9,7 +9,7 @@ import { loadPrefs } from './prefs.js';
 
 export { mapAgentHook, mapClaudeHook, mapClaudeEvent };
 
-const AGENTS = new Set(['claude', 'gemini', 'cursor']);
+const AGENTS = new Set(['claude', 'gemini', 'cursor', 'codex']);
 const DECISION_WAIT_MS = 8000;
 
 function clean(value, max = 180) {
@@ -82,9 +82,8 @@ export function recordHookSeen(agent, event, payload, env, { delivered = false }
 }
 
 /**
- * Gemini parses stdout as JSON and requires a silent, valid object. Cursor also
- * reads JSON from stdout, and a blocking hook that returns invalid JSON can
- * block the agent. Claude expects no stdout at all.
+ * Gemini and Cursor read JSON from stdout. Codex also requires a JSON no-op for
+ * Stop and SubagentStop; Claude expects no output.
  */
 function writeHookOutput(agent, eventName) {
   if (agent === 'gemini') {
@@ -97,6 +96,10 @@ function writeHookOutput(agent, eventName) {
     } else {
       process.stdout.write('{}\n');
     }
+    return;
+  }
+  if (agent === 'codex' && ['stop', 'subagentstop'].includes(String(eventName || '').toLowerCase())) {
+    process.stdout.write('{"continue":true}\n');
   }
 }
 
