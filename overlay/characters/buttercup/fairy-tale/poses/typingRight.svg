@@ -15,11 +15,19 @@
 <feTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves="3" seed="11" result="n"/>
 <feColorMatrix in="n" type="matrix" values="0 0 0 0 1  0 0 0 0 0.96  0 0 0 0 0.98  0 0 0.28 0 -0.16" result="hi"/>
 <feColorMatrix in="n" type="matrix" values="0 0 0 0 0.8  0 0 0 0 0.36  0 0 0 0 0.3  0 -0.21 0 0 0.09" result="lo"/>
+<feGaussianBlur in="SourceAlpha" stdDeviation="0.99" result="bump"/>
+<feDiffuseLighting in="bump" surfaceScale="5" diffuseConstant="0.8" lighting-color="#fff" result="reliefLight"><feDistantLight azimuth="225" elevation="52"/></feDiffuseLighting>
+<feComponentTransfer in="reliefLight" result="reliefTone"><feFuncR type="linear" slope="0.24" intercept="0.76"/><feFuncG type="linear" slope="0.24" intercept="0.76"/><feFuncB type="linear" slope="0.24" intercept="0.76"/></feComponentTransfer>
+<feComposite in="reliefTone" in2="SourceAlpha" operator="in" result="reliefShape"/>
+<feBlend in="SourceGraphic" in2="reliefShape" mode="multiply" result="lit"/>
+<feSpecularLighting in="bump" surfaceScale="5" specularConstant="0.2" specularExponent="18" lighting-color="#fff" result="specular"><feDistantLight azimuth="225" elevation="52"/></feSpecularLighting>
+<feComposite in="specular" in2="SourceAlpha" operator="in" result="specularShape"/>
 <feGaussianBlur in="SourceGraphic" stdDeviation="1" result="thin"/><feComposite in="SourceGraphic" in2="thin" operator="out" result="band"/>
 <feComponentTransfer in="band" result="band2"><feFuncA type="linear" slope="2.1" intercept="-0.06"/></feComponentTransfer>
 <feFlood flood-color="#cf6a58" flood-opacity="0.62"/><feComposite in2="band2" operator="in" result="fineLine"/>
-<feMerge result="tex"><feMergeNode in="SourceGraphic"/><feMergeNode in="rimShade"/><feMergeNode in="shade"/><feMergeNode in="shine"/><feMergeNode in="hi"/><feMergeNode in="lo"/><feMergeNode in="fineLine"/></feMerge>
-<feComposite in="tex" in2="SourceGraphic" operator="in"/>
+<feMerge result="tex"><feMergeNode in="lit"/><feMergeNode in="rimShade"/><feMergeNode in="shade"/><feMergeNode in="shine"/><feMergeNode in="hi"/><feMergeNode in="lo"/><feMergeNode in="fineLine"/></feMerge>
+<feBlend in="tex" in2="specularShape" mode="screen" result="glossed"/>
+<feComposite in="glossed" in2="SourceGraphic" operator="in"/>
 </filter>
 <linearGradient id="skinBody" gradientUnits="userSpaceOnUse" x1="0" y1="312" x2="0" y2="600"><stop offset="0" stop-color="#fbd8c9"/><stop offset=".3" stop-color="#fde3d7"/><stop offset="1" stop-color="#f6c9b7"/></linearGradient>
 <filter id="soft4" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4"/></filter>
@@ -40,11 +48,19 @@
 <feTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves="3" seed="19" result="n"/>
 <feColorMatrix in="n" type="matrix" values="0 0 0 0 1  0 0 0 0 0.96  0 0 0 0 0.98  0 0 0.35 0 -0.2" result="hi"/>
 <feColorMatrix in="n" type="matrix" values="0 0 0 0 0.5  0 0 0 0 0.26  0 0 0 0 0.1  0 -0.35 0 0 0.15" result="lo"/>
+<feGaussianBlur in="SourceAlpha" stdDeviation="1.1" result="bump"/>
+<feDiffuseLighting in="bump" surfaceScale="5" diffuseConstant="0.8" lighting-color="#fff" result="reliefLight"><feDistantLight azimuth="225" elevation="52"/></feDiffuseLighting>
+<feComponentTransfer in="reliefLight" result="reliefTone"><feFuncR type="linear" slope="0.24" intercept="0.76"/><feFuncG type="linear" slope="0.24" intercept="0.76"/><feFuncB type="linear" slope="0.24" intercept="0.76"/></feComponentTransfer>
+<feComposite in="reliefTone" in2="SourceAlpha" operator="in" result="reliefShape"/>
+<feBlend in="SourceGraphic" in2="reliefShape" mode="multiply" result="lit"/>
+<feSpecularLighting in="bump" surfaceScale="5" specularConstant="0.2" specularExponent="18" lighting-color="#fff" result="specular"><feDistantLight azimuth="225" elevation="52"/></feSpecularLighting>
+<feComposite in="specular" in2="SourceAlpha" operator="in" result="specularShape"/>
 <feGaussianBlur in="SourceGraphic" stdDeviation="1" result="thin"/><feComposite in="SourceGraphic" in2="thin" operator="out" result="band"/>
 <feComponentTransfer in="band" result="band2"><feFuncA type="linear" slope="2.1" intercept="-0.06"/></feComponentTransfer>
 <feFlood flood-color="#7d431a" flood-opacity="0.62"/><feComposite in2="band2" operator="in" result="fineLine"/>
-<feMerge result="tex"><feMergeNode in="SourceGraphic"/><feMergeNode in="rimShade"/><feMergeNode in="shade"/><feMergeNode in="shine"/><feMergeNode in="hi"/><feMergeNode in="lo"/><feMergeNode in="fineLine"/></feMerge>
-<feComposite in="tex" in2="SourceGraphic" operator="in"/>
+<feMerge result="tex"><feMergeNode in="lit"/><feMergeNode in="rimShade"/><feMergeNode in="shade"/><feMergeNode in="shine"/><feMergeNode in="hi"/><feMergeNode in="lo"/><feMergeNode in="fineLine"/></feMerge>
+<feBlend in="tex" in2="specularShape" mode="screen" result="glossed"/>
+<feComposite in="glossed" in2="SourceGraphic" operator="in"/>
 </filter>
 <filter id="paperFelt" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB">
 <feGaussianBlur in="SourceGraphic" stdDeviation="4" result="soft"/>
@@ -63,11 +79,19 @@
 <feTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves="3" seed="16" result="n"/>
 <feColorMatrix in="n" type="matrix" values="0 0 0 0 1  0 0 0 0 0.96  0 0 0 0 0.98  0 0 0.21 0 -0.12" result="hi"/>
 <feColorMatrix in="n" type="matrix" values="0 0 0 0 0.6  0 0 0 0 0.3  0 0 0 0 0.16  0 -0.21 0 0 0.09" result="lo"/>
+<feGaussianBlur in="SourceAlpha" stdDeviation="0.9" result="bump"/>
+<feDiffuseLighting in="bump" surfaceScale="5" diffuseConstant="0.8" lighting-color="#fff" result="reliefLight"><feDistantLight azimuth="225" elevation="52"/></feDiffuseLighting>
+<feComponentTransfer in="reliefLight" result="reliefTone"><feFuncR type="linear" slope="0.24" intercept="0.76"/><feFuncG type="linear" slope="0.24" intercept="0.76"/><feFuncB type="linear" slope="0.24" intercept="0.76"/></feComponentTransfer>
+<feComposite in="reliefTone" in2="SourceAlpha" operator="in" result="reliefShape"/>
+<feBlend in="SourceGraphic" in2="reliefShape" mode="multiply" result="lit"/>
+<feSpecularLighting in="bump" surfaceScale="5" specularConstant="0.2" specularExponent="18" lighting-color="#fff" result="specular"><feDistantLight azimuth="225" elevation="52"/></feSpecularLighting>
+<feComposite in="specular" in2="SourceAlpha" operator="in" result="specularShape"/>
 <feGaussianBlur in="SourceGraphic" stdDeviation="1" result="thin"/><feComposite in="SourceGraphic" in2="thin" operator="out" result="band"/>
 <feComponentTransfer in="band" result="band2"><feFuncA type="linear" slope="2.1" intercept="-0.06"/></feComponentTransfer>
 <feFlood flood-color="#a97c8e" flood-opacity="0.62"/><feComposite in2="band2" operator="in" result="fineLine"/>
-<feMerge result="tex"><feMergeNode in="SourceGraphic"/><feMergeNode in="rimShade"/><feMergeNode in="shade"/><feMergeNode in="shine"/><feMergeNode in="hi"/><feMergeNode in="lo"/><feMergeNode in="fineLine"/></feMerge>
-<feComposite in="tex" in2="SourceGraphic" operator="in"/>
+<feMerge result="tex"><feMergeNode in="lit"/><feMergeNode in="rimShade"/><feMergeNode in="shade"/><feMergeNode in="shine"/><feMergeNode in="hi"/><feMergeNode in="lo"/><feMergeNode in="fineLine"/></feMerge>
+<feBlend in="tex" in2="specularShape" mode="screen" result="glossed"/>
+<feComposite in="glossed" in2="SourceGraphic" operator="in"/>
 </filter>
 <linearGradient id="easelWood" gradientUnits="userSpaceOnUse" x1="10" y1="110" x2="120" y2="620"><stop offset="0" stop-color="#f3cf9c"/><stop offset=".5" stop-color="#dfa868"/><stop offset="1" stop-color="#c98a4c"/></linearGradient>
 <filter id="roseFelt" x="-25%" y="-25%" width="150%" height="150%" color-interpolation-filters="sRGB">
@@ -87,11 +111,19 @@
 <feTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves="3" seed="28" result="n"/>
 <feColorMatrix in="n" type="matrix" values="0 0 0 0 1  0 0 0 0 0.96  0 0 0 0 0.98  0 0 0.28 0 -0.16" result="hi"/>
 <feColorMatrix in="n" type="matrix" values="0 0 0 0 0.6  0 0 0 0 0.3  0 0 0 0 0.16  0 -0.21 0 0 0.09" result="lo"/>
+<feGaussianBlur in="SourceAlpha" stdDeviation="0.9" result="bump"/>
+<feDiffuseLighting in="bump" surfaceScale="5" diffuseConstant="0.8" lighting-color="#fff" result="reliefLight"><feDistantLight azimuth="225" elevation="52"/></feDiffuseLighting>
+<feComponentTransfer in="reliefLight" result="reliefTone"><feFuncR type="linear" slope="0.24" intercept="0.76"/><feFuncG type="linear" slope="0.24" intercept="0.76"/><feFuncB type="linear" slope="0.24" intercept="0.76"/></feComponentTransfer>
+<feComposite in="reliefTone" in2="SourceAlpha" operator="in" result="reliefShape"/>
+<feBlend in="SourceGraphic" in2="reliefShape" mode="multiply" result="lit"/>
+<feSpecularLighting in="bump" surfaceScale="5" specularConstant="0.2" specularExponent="18" lighting-color="#fff" result="specular"><feDistantLight azimuth="225" elevation="52"/></feSpecularLighting>
+<feComposite in="specular" in2="SourceAlpha" operator="in" result="specularShape"/>
 <feGaussianBlur in="SourceGraphic" stdDeviation="1" result="thin"/><feComposite in="SourceGraphic" in2="thin" operator="out" result="band"/>
 <feComponentTransfer in="band" result="band2"><feFuncA type="linear" slope="2.1" intercept="-0.06"/></feComponentTransfer>
 <feFlood flood-color="#b3124f" flood-opacity="0.62"/><feComposite in2="band2" operator="in" result="fineLine"/>
-<feMerge result="tex"><feMergeNode in="SourceGraphic"/><feMergeNode in="rimShade"/><feMergeNode in="shade"/><feMergeNode in="shine"/><feMergeNode in="hi"/><feMergeNode in="lo"/><feMergeNode in="fineLine"/></feMerge>
-<feComposite in="tex" in2="SourceGraphic" operator="in"/>
+<feMerge result="tex"><feMergeNode in="lit"/><feMergeNode in="rimShade"/><feMergeNode in="shade"/><feMergeNode in="shine"/><feMergeNode in="hi"/><feMergeNode in="lo"/><feMergeNode in="fineLine"/></feMerge>
+<feBlend in="tex" in2="specularShape" mode="screen" result="glossed"/>
+<feComposite in="glossed" in2="SourceGraphic" operator="in"/>
 </filter>
 <filter id="roseLeafFelt" x="-25%" y="-25%" width="150%" height="150%" color-interpolation-filters="sRGB">
 <feGaussianBlur in="SourceGraphic" stdDeviation="2.4" result="soft"/>
@@ -110,11 +142,19 @@
 <feTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves="3" seed="30" result="n"/>
 <feColorMatrix in="n" type="matrix" values="0 0 0 0 1  0 0 0 0 0.96  0 0 0 0 0.98  0 0 0.28 0 -0.16" result="hi"/>
 <feColorMatrix in="n" type="matrix" values="0 0 0 0 0.6  0 0 0 0 0.3  0 0 0 0 0.16  0 -0.21 0 0 0.09" result="lo"/>
+<feGaussianBlur in="SourceAlpha" stdDeviation="0.9" result="bump"/>
+<feDiffuseLighting in="bump" surfaceScale="5" diffuseConstant="0.8" lighting-color="#fff" result="reliefLight"><feDistantLight azimuth="225" elevation="52"/></feDiffuseLighting>
+<feComponentTransfer in="reliefLight" result="reliefTone"><feFuncR type="linear" slope="0.24" intercept="0.76"/><feFuncG type="linear" slope="0.24" intercept="0.76"/><feFuncB type="linear" slope="0.24" intercept="0.76"/></feComponentTransfer>
+<feComposite in="reliefTone" in2="SourceAlpha" operator="in" result="reliefShape"/>
+<feBlend in="SourceGraphic" in2="reliefShape" mode="multiply" result="lit"/>
+<feSpecularLighting in="bump" surfaceScale="5" specularConstant="0.2" specularExponent="18" lighting-color="#fff" result="specular"><feDistantLight azimuth="225" elevation="52"/></feSpecularLighting>
+<feComposite in="specular" in2="SourceAlpha" operator="in" result="specularShape"/>
 <feGaussianBlur in="SourceGraphic" stdDeviation="1" result="thin"/><feComposite in="SourceGraphic" in2="thin" operator="out" result="band"/>
 <feComponentTransfer in="band" result="band2"><feFuncA type="linear" slope="2.1" intercept="-0.06"/></feComponentTransfer>
 <feFlood flood-color="#1f5a35" flood-opacity="0.8"/><feComposite in2="band2" operator="in" result="fineLine"/>
-<feMerge result="tex"><feMergeNode in="SourceGraphic"/><feMergeNode in="rimShade"/><feMergeNode in="shade"/><feMergeNode in="shine"/><feMergeNode in="hi"/><feMergeNode in="lo"/><feMergeNode in="fineLine"/></feMerge>
-<feComposite in="tex" in2="SourceGraphic" operator="in"/>
+<feMerge result="tex"><feMergeNode in="lit"/><feMergeNode in="rimShade"/><feMergeNode in="shade"/><feMergeNode in="shine"/><feMergeNode in="hi"/><feMergeNode in="lo"/><feMergeNode in="fineLine"/></feMerge>
+<feBlend in="tex" in2="specularShape" mode="screen" result="glossed"/>
+<feComposite in="glossed" in2="SourceGraphic" operator="in"/>
 </filter>
 <filter id="bloomFelt" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB">
 <feGaussianBlur in="SourceGraphic" stdDeviation="6" result="soft"/>
@@ -133,11 +173,19 @@
 <feTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves="3" seed="93" result="n"/>
 <feColorMatrix in="n" type="matrix" values="0 0 0 0 1  0 0 0 0 0.96  0 0 0 0 0.98  0 0 0.28 0 -0.16" result="hi"/>
 <feColorMatrix in="n" type="matrix" values="0 0 0 0 0.5  0 0 0 0 0.24  0 0 0 0 0.5  0 -0.21 0 0 0.09" result="lo"/>
+<feGaussianBlur in="SourceAlpha" stdDeviation="1.32" result="bump"/>
+<feDiffuseLighting in="bump" surfaceScale="5" diffuseConstant="0.8" lighting-color="#fff" result="reliefLight"><feDistantLight azimuth="225" elevation="52"/></feDiffuseLighting>
+<feComponentTransfer in="reliefLight" result="reliefTone"><feFuncR type="linear" slope="0.24" intercept="0.76"/><feFuncG type="linear" slope="0.24" intercept="0.76"/><feFuncB type="linear" slope="0.24" intercept="0.76"/></feComponentTransfer>
+<feComposite in="reliefTone" in2="SourceAlpha" operator="in" result="reliefShape"/>
+<feBlend in="SourceGraphic" in2="reliefShape" mode="multiply" result="lit"/>
+<feSpecularLighting in="bump" surfaceScale="5" specularConstant="0.2" specularExponent="18" lighting-color="#fff" result="specular"><feDistantLight azimuth="225" elevation="52"/></feSpecularLighting>
+<feComposite in="specular" in2="SourceAlpha" operator="in" result="specularShape"/>
 <feGaussianBlur in="SourceGraphic" stdDeviation="1" result="thin"/><feComposite in="SourceGraphic" in2="thin" operator="out" result="band"/>
 <feComponentTransfer in="band" result="band2"><feFuncA type="linear" slope="2.1" intercept="-0.06"/></feComponentTransfer>
 <feFlood flood-color="#9a4fa8" flood-opacity="0.62"/><feComposite in2="band2" operator="in" result="fineLine"/>
-<feMerge result="tex"><feMergeNode in="SourceGraphic"/><feMergeNode in="rimShade"/><feMergeNode in="shade"/><feMergeNode in="shine"/><feMergeNode in="hi"/><feMergeNode in="lo"/><feMergeNode in="fineLine"/></feMerge>
-<feComposite in="tex" in2="SourceGraphic" operator="in"/>
+<feMerge result="tex"><feMergeNode in="lit"/><feMergeNode in="rimShade"/><feMergeNode in="shade"/><feMergeNode in="shine"/><feMergeNode in="hi"/><feMergeNode in="lo"/><feMergeNode in="fineLine"/></feMerge>
+<feBlend in="tex" in2="specularShape" mode="screen" result="glossed"/>
+<feComposite in="glossed" in2="SourceGraphic" operator="in"/>
 </filter></defs><g transform="translate(0 -22)"><g filter="url(#woodFelt)"><path d="M44 154 L44 622" fill="none" stroke="url(#easelWood)" stroke-width="8" stroke-linecap="round"/><path d="M38 162 L4 640" fill="none" stroke="url(#easelWood)" stroke-width="9" stroke-linecap="round"/><path d="M50 162 L84 640" fill="none" stroke="url(#easelWood)" stroke-width="9" stroke-linecap="round"/><path d="M18 512 L70 512" fill="none" stroke="url(#easelWood)" stroke-width="7" stroke-linecap="round"/></g>
 <g filter="url(#paperFelt)"><rect x="-14" y="170" width="116" height="112" rx="5" fill="#fffaf4"/></g><rect x="-9.5" y="174.5" width="107" height="103" rx="3" fill="#dcf0fb"/>
 <path d="M-9.5 250.72 Q18.32 239.72 46.14 248.72 T97.5 245.72 V274.5 Q97.5 277.5 94.5 277.5 H-6.5 Q-9.5 277.5 -9.5 274.5 Z" fill="#cdeec9"/>

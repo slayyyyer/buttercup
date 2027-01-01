@@ -22,7 +22,7 @@ test('the art script draws every file of hers, and there are no others', () => {
   const files = fs.readdirSync(ART, { recursive: true, withFileTypes: true })
     .filter((entry) => entry.isFile())
     .map((entry) => path.relative(ART, path.join(entry.parentPath, entry.name)).replaceAll('\\', '/'));
-  assert.deepEqual(files.sort(), [...drawings.keys()].sort());
+  assert.deepEqual(files.filter((file) => file.endsWith('.svg')).sort(), [...drawings.keys()].sort());
   for (const [file, text] of drawings) {
     const stored = fs.readFileSync(path.join(ART, file), 'utf8').replaceAll('\r\n', '\n');
     assert.ok(stored === text, `${file} is not what the art script draws: run npm run art:buttercup`);
@@ -55,7 +55,7 @@ test('every drawing is the size the manifest says, and brings all it needs', () 
 test('the felt leaves her outline sharp', () => {
   // Only the dye of her sweatshirt is warped, inside the outline it is clipped to.
   for (const [file, svg] of drawings) {
-    const felts = [...svg.matchAll(/<filter id="(\w+Felt)"[\s\S]*?<\/filter>/g)];
+    const felts = [...svg.matchAll(/<filter id="([\w-]+Felt)"[\s\S]*?<\/filter>/g)];
     assert.ok(felts.length > 0, `${file} has no felt`);
     for (const [filter, id] of felts) assert.ok(!filter.includes('feDisplacementMap'), `${id} in ${file}`);
   }

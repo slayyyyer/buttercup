@@ -4,7 +4,14 @@ Release notes for every version, newest first. Up to 4.0.0 she was called Buffy.
 The current feature list, install steps, adapter setup and configuration live in
 [README.md](README.md).
 
-## Unreleased
+## 6.3.0
+
+- **She has thirteen more outfits.** Love letter pairs a heart-print dress with a
+  rose cardigan, Puddle jumper brings a raincoat and boots, and Tea garden adds
+  a gingham pinafore with a scalloped apron. Ten more looks bring blue checks,
+  lemon dots, lavender stars, peach ruffles, mint confetti, rose hearts, daisies,
+  cocoa bows, cloud prints, and a midnight star skirt. The wardrobe now has
+  twenty-four outfits to mix with her seven colors.
 
 - **You choose whether she floats over your windows.** So far she always did, and
   she still does until you switch off **Float over other windows**, in

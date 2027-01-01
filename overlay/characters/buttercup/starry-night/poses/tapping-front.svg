@@ -15,11 +15,19 @@
 <feTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves="3" seed="11" result="n"/>
 <feColorMatrix in="n" type="matrix" values="0 0 0 0 1  0 0 0 0 0.96  0 0 0 0 0.98  0 0 0.28 0 -0.16" result="hi"/>
 <feColorMatrix in="n" type="matrix" values="0 0 0 0 0.8  0 0 0 0 0.36  0 0 0 0 0.3  0 -0.21 0 0 0.09" result="lo"/>
+<feGaussianBlur in="SourceAlpha" stdDeviation="0.99" result="bump"/>
+<feDiffuseLighting in="bump" surfaceScale="5" diffuseConstant="0.8" lighting-color="#fff" result="reliefLight"><feDistantLight azimuth="225" elevation="52"/></feDiffuseLighting>
+<feComponentTransfer in="reliefLight" result="reliefTone"><feFuncR type="linear" slope="0.24" intercept="0.76"/><feFuncG type="linear" slope="0.24" intercept="0.76"/><feFuncB type="linear" slope="0.24" intercept="0.76"/></feComponentTransfer>
+<feComposite in="reliefTone" in2="SourceAlpha" operator="in" result="reliefShape"/>
+<feBlend in="SourceGraphic" in2="reliefShape" mode="multiply" result="lit"/>
+<feSpecularLighting in="bump" surfaceScale="5" specularConstant="0.2" specularExponent="18" lighting-color="#fff" result="specular"><feDistantLight azimuth="225" elevation="52"/></feSpecularLighting>
+<feComposite in="specular" in2="SourceAlpha" operator="in" result="specularShape"/>
 <feGaussianBlur in="SourceGraphic" stdDeviation="1" result="thin"/><feComposite in="SourceGraphic" in2="thin" operator="out" result="band"/>
 <feComponentTransfer in="band" result="band2"><feFuncA type="linear" slope="2.1" intercept="-0.06"/></feComponentTransfer>
 <feFlood flood-color="#cf6a58" flood-opacity="0.62"/><feComposite in2="band2" operator="in" result="fineLine"/>
-<feMerge result="tex"><feMergeNode in="SourceGraphic"/><feMergeNode in="rimShade"/><feMergeNode in="shade"/><feMergeNode in="shine"/><feMergeNode in="hi"/><feMergeNode in="lo"/><feMergeNode in="fineLine"/></feMerge>
-<feComposite in="tex" in2="SourceGraphic" operator="in"/>
+<feMerge result="tex"><feMergeNode in="lit"/><feMergeNode in="rimShade"/><feMergeNode in="shade"/><feMergeNode in="shine"/><feMergeNode in="hi"/><feMergeNode in="lo"/><feMergeNode in="fineLine"/></feMerge>
+<feBlend in="tex" in2="specularShape" mode="screen" result="glossed"/>
+<feComposite in="glossed" in2="SourceGraphic" operator="in"/>
 </filter>
 <linearGradient id="skinBody" gradientUnits="userSpaceOnUse" x1="0" y1="312" x2="0" y2="600"><stop offset="0" stop-color="#fbd8c9"/><stop offset=".3" stop-color="#fde3d7"/><stop offset="1" stop-color="#f6c9b7"/></linearGradient>
 <linearGradient id="skinHand" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fee6db"/><stop offset="1" stop-color="#f8cbb9"/></linearGradient>
@@ -40,11 +48,19 @@
 <feTurbulence type="fractalNoise" baseFrequency="0.75" numOctaves="3" seed="88" result="n"/>
 <feColorMatrix in="n" type="matrix" values="0 0 0 0 1  0 0 0 0 0.96  0 0 0 0 0.98  0 0 0.35 0 -0.2" result="hi"/>
 <feColorMatrix in="n" type="matrix" values="0 0 0 0 0.05  0 0 0 0 0.07  0 0 0 0 0.2  0 -0.21 0 0 0.09" result="lo"/>
+<feGaussianBlur in="SourceAlpha" stdDeviation="1.98" result="bump"/>
+<feDiffuseLighting in="bump" surfaceScale="5" diffuseConstant="0.8" lighting-color="#fff" result="reliefLight"><feDistantLight azimuth="225" elevation="52"/></feDiffuseLighting>
+<feComponentTransfer in="reliefLight" result="reliefTone"><feFuncR type="linear" slope="0.24" intercept="0.76"/><feFuncG type="linear" slope="0.24" intercept="0.76"/><feFuncB type="linear" slope="0.24" intercept="0.76"/></feComponentTransfer>
+<feComposite in="reliefTone" in2="SourceAlpha" operator="in" result="reliefShape"/>
+<feBlend in="SourceGraphic" in2="reliefShape" mode="multiply" result="lit"/>
+<feSpecularLighting in="bump" surfaceScale="5" specularConstant="0.2" specularExponent="18" lighting-color="#fff" result="specular"><feDistantLight azimuth="225" elevation="52"/></feSpecularLighting>
+<feComposite in="specular" in2="SourceAlpha" operator="in" result="specularShape"/>
 <feGaussianBlur in="SourceGraphic" stdDeviation="1" result="thin"/><feComposite in="SourceGraphic" in2="thin" operator="out" result="band"/>
 <feComponentTransfer in="band" result="band2"><feFuncA type="linear" slope="2.1" intercept="-0.06"/></feComponentTransfer>
 <feFlood flood-color="#0b1036" flood-opacity="0.62"/><feComposite in2="band2" operator="in" result="fineLine"/>
-<feMerge result="tex"><feMergeNode in="SourceGraphic"/><feMergeNode in="rimShade"/><feMergeNode in="shade"/><feMergeNode in="shine"/><feMergeNode in="hi"/><feMergeNode in="lo"/><feMergeNode in="fineLine"/></feMerge>
-<feComposite in="tex" in2="SourceGraphic" operator="in"/>
+<feMerge result="tex"><feMergeNode in="lit"/><feMergeNode in="rimShade"/><feMergeNode in="shade"/><feMergeNode in="shine"/><feMergeNode in="hi"/><feMergeNode in="lo"/><feMergeNode in="fineLine"/></feMerge>
+<feBlend in="tex" in2="specularShape" mode="screen" result="glossed"/>
+<feComposite in="glossed" in2="SourceGraphic" operator="in"/>
 </filter>
 <linearGradient id="velvetBlue" gradientUnits="userSpaceOnUse" x1="0" y1="340" x2="0" y2="430"><stop offset="0" stop-color="#4256b4"/><stop offset="1" stop-color="#2c3a88"/></linearGradient></defs><g transform="translate(0 -22)"><g filter="url(#handFelt)"><g transform="translate(203 452) rotate(96)"><g transform="translate(-12.5 6) rotate(-42)"><rect x="-4.3" y="-15" width="8.6" height="21" rx="4.3" fill="url(#skinHand)"/><ellipse cx="0" cy="-10.4" rx="2.5" ry="3" fill="#ff6fa3"/></g>
 <g transform="translate(-9.8 -8) rotate(-5)"><rect x="-4.3" y="-15" width="8.6" height="21" rx="4.3" fill="url(#skinHand)"/><ellipse cx="0" cy="-10.4" rx="2.5" ry="3" fill="#ff6fa3"/></g><g transform="translate(-3.4 -10) rotate(-2)"><rect x="-4.3" y="-18.5" width="8.6" height="24.5" rx="4.3" fill="url(#skinHand)"/><ellipse cx="0" cy="-13.9" rx="2.5" ry="3" fill="#ff6fa3"/></g><g transform="translate(3.2 -10) rotate(2)"><rect x="-4.3" y="-17.5" width="8.6" height="23.5" rx="4.3" fill="url(#skinHand)"/><ellipse cx="0" cy="-12.9" rx="2.5" ry="3" fill="#ff6fa3"/></g><g transform="translate(9.4 -8) rotate(6)"><rect x="-4" y="-13" width="8" height="19" rx="4" fill="url(#skinHand)"/><ellipse cx="0" cy="-8.4" rx="2.5" ry="3" fill="#ff6fa3"/></g>

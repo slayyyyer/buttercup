@@ -51,6 +51,10 @@ import fairyTale from './outfits/fairy-tale.mjs';
 import mermaid from './outfits/mermaid.mjs';
 import pajamaParty from './outfits/pajama-party.mjs';
 import rockShow from './outfits/rock-show.mjs';
+import loveLetter from './outfits/love-letter.mjs';
+import puddleJumper from './outfits/puddle-jumper.mjs';
+import teaGarden from './outfits/tea-garden.mjs';
+import miniCollection from './outfits/mini-collection.mjs';
 
 const BUTTERCUP = path.resolve(import.meta.dirname, '..', '..', 'overlay', 'characters', 'buttercup');
 export const OUTFITS = {
@@ -65,6 +69,10 @@ export const OUTFITS = {
   mermaid,
   'pajama-party': pajamaParty,
   'rock-show': rockShow,
+  'love-letter': loveLetter,
+  'puddle-jumper': puddleJumper,
+  'tea-garden': teaGarden,
+  ...miniCollection,
 };
 const HAIR = { up, down, braid, ponytail, braids, buns };
 export const POSES = Object.keys(poses);

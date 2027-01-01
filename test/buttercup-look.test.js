@@ -38,6 +38,8 @@ test('no outfit she has had as a painter ever leaves her wardrobe, so every look
     ['studio', 'cherry-dress'], // 5.0.0
     ['midnight-rose', 'snow-day', 'garden-day', 'roller-rink'], // 6.1.0
     ['starry-night', 'fairy-tale', 'mermaid', 'pajama-party', 'rock-show'], // 6.2.0
+    ['love-letter', 'puddle-jumper', 'tea-garden'], // added outfits
+    ['bluebell-check', 'lemon-drop', 'lavender-moon', 'peach-ruffle', 'mint-twirl', 'rosewater', 'daisy-sunshine', 'cocoa-bow', 'cloudberry', 'star-sprinkle'], // more skirts and dresses
   ].flat();
   for (const outfit of had) assert.equal(catalog.isLookAvailable({ outfit, theme: 'plum' }, 'buttercup'), true, outfit);
 });

@@ -114,10 +114,10 @@ test('the wardrobe on the website is the one in the app', () => {
 });
 
 test('the website and the README count her outfits and her colors right', () => {
-  const words = ['none', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty'];
+  const words = ['none', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty', 'twenty-one', 'twenty-two', 'twenty-three', 'twenty-four'];
   const right = { outfits: Object.keys(buttercup.wardrobe).length, colors: buttercup.themes.length, themes: buttercup.themes.length };
   for (const file of ['docs/index.html', 'README.md']) {
-    const counts = [...text(file).matchAll(/\b(\w+) (outfits|colors|themes)\b/g)].filter(([, word]) => words.includes(word.toLowerCase()));
+    const counts = [...text(file).matchAll(/(?<![\w-])(\w+(?:-\w+)?) (outfits|colors|themes)\b/g)].filter(([, word]) => words.includes(word.toLowerCase()));
     assert.ok(counts.some(([, , kind]) => kind === 'outfits'), file);
     for (const [phrase, word, kind] of counts) assert.equal(words.indexOf(word.toLowerCase()), right[kind], `${file} says “${phrase}”`);
   }
