@@ -55,6 +55,8 @@ import loveLetter from './outfits/love-letter.mjs';
 import puddleJumper from './outfits/puddle-jumper.mjs';
 import teaGarden from './outfits/tea-garden.mjs';
 import miniCollection from './outfits/mini-collection.mjs';
+import sweetCollection from './outfits/sweet-collection.mjs';
+import altScene from './outfits/alt-scene.mjs';
 
 const BUTTERCUP = path.resolve(import.meta.dirname, '..', '..', 'overlay', 'characters', 'buttercup');
 export const OUTFITS = {
@@ -73,6 +75,8 @@ export const OUTFITS = {
   'puddle-jumper': puddleJumper,
   'tea-garden': teaGarden,
   ...miniCollection,
+  ...sweetCollection,
+  ...altScene,
 };
 const HAIR = { up, down, braid, ponytail, braids, buns };
 export const POSES = Object.keys(poses);

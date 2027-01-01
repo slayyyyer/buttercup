@@ -31,7 +31,7 @@ Freebuff watcher is inferred and labeled as such.
 
 ## Status
 
-The latest release is **v6.3.0**. The 2.0 line rebuilt the companion around an
+The latest release is **v6.4.0**. The 2.0 line rebuilt the companion around an
 asset-driven character system and a request-aware session model; 2.1 added a
 real size control and kept compact mode inside its window; 2.2 added reactions,
 project jumps, sound choices, and per-display corners; 3.3 reads two more local
@@ -41,7 +41,7 @@ painter:
 
 - [x] felt artwork in layers, drawn by one engine for the overlay, the settings
   preview, and the website
-- [x] twenty-four outfits, each with its own hair, and seven themes that color her
+- [x] forty-four outfits, each with its own hair, and seven themes that color her
   pill, panels, and buttons
 - [x] poses: idle, thinking, typing left/right, happy, wave, sleepy, reading, tea, gardening
 - [x] reactions: flustered, tapping, squish, waiting, and an explicit-only celebrate
@@ -60,7 +60,7 @@ painter:
 - [x] pose hysteresis so a tool boundary cannot strobe the art
 - [x] readiness reported per adapter in `/health`, `/state`, and `buttercup status`
 
-Every release from 2.0.1 through 6.3.0 is written up in
+Every release from 2.0.1 through 6.4.0 is written up in
 [CHANGELOG.md](CHANGELOG.md).
 
 ## Requirements
@@ -101,12 +101,12 @@ day. If it says that you already have the latest one, run `brew update` first.
 
 ### Direct installers
 
-Buttercup **6.3.0** ships for Windows, macOS, and Linux:
+Buttercup **6.4.0** ships for Windows, macOS, and Linux:
 
-- **Windows 10/11 (x64):** [installer](https://github.com/slayyyyer/buttercup/releases/download/v6.3.0/Buttercup-6.3.0-win-x64.exe) · [SHA-256](https://github.com/slayyyyer/buttercup/releases/download/v6.3.0/Buttercup-6.3.0-win-x64.exe.sha256)
-- **macOS Apple silicon:** [dmg](https://github.com/slayyyyer/buttercup/releases/download/v6.3.0/Buttercup-6.3.0-mac-arm64.dmg) · [SHA-256](https://github.com/slayyyyer/buttercup/releases/download/v6.3.0/Buttercup-6.3.0-mac-arm64.dmg.sha256)
-- **macOS Intel:** [dmg](https://github.com/slayyyyer/buttercup/releases/download/v6.3.0/Buttercup-6.3.0-mac-x64.dmg) · [SHA-256](https://github.com/slayyyyer/buttercup/releases/download/v6.3.0/Buttercup-6.3.0-mac-x64.dmg.sha256)
-- **Linux x64:** [AppImage](https://github.com/slayyyyer/buttercup/releases/download/v6.3.0/Buttercup-6.3.0-linux-x86_64.AppImage) · [SHA-256](https://github.com/slayyyyer/buttercup/releases/download/v6.3.0/Buttercup-6.3.0-linux-x86_64.AppImage.sha256)
+- **Windows 10/11 (x64):** [installer](https://github.com/slayyyyer/buttercup/releases/download/v6.4.0/Buttercup-6.4.0-win-x64.exe) · [SHA-256](https://github.com/slayyyyer/buttercup/releases/download/v6.4.0/Buttercup-6.4.0-win-x64.exe.sha256)
+- **macOS Apple silicon:** [dmg](https://github.com/slayyyyer/buttercup/releases/download/v6.4.0/Buttercup-6.4.0-mac-arm64.dmg) · [SHA-256](https://github.com/slayyyyer/buttercup/releases/download/v6.4.0/Buttercup-6.4.0-mac-arm64.dmg.sha256)
+- **macOS Intel:** [dmg](https://github.com/slayyyyer/buttercup/releases/download/v6.4.0/Buttercup-6.4.0-mac-x64.dmg) · [SHA-256](https://github.com/slayyyyer/buttercup/releases/download/v6.4.0/Buttercup-6.4.0-mac-x64.dmg.sha256)
+- **Linux x64:** [AppImage](https://github.com/slayyyyer/buttercup/releases/download/v6.4.0/Buttercup-6.4.0-linux-x86_64.AppImage) · [SHA-256](https://github.com/slayyyyer/buttercup/releases/download/v6.4.0/Buttercup-6.4.0-linux-x86_64.AppImage.sha256)
 
 The packaged app includes Buttercup, the local daemon, and stable hook and CLI
 launchers, so Claude Code does **not** need a Node checkout. Open **Settings →
@@ -225,7 +225,7 @@ stays quiet rather than guessing.
 Open **Settings → Companion & wardrobe** to:
 
 - change her name and pronouns
-- pick one of her twenty-four outfits, and preview her in every pose:
+- pick one of her forty-four outfits, and preview her in every pose:
   - **Studio day**: a tie-dye sweater, ripped jeans, and two brushes in her bun
   - **Cherry dress**: a cherry print, a pink cardigan, and her hair down
   - **Midnight rose**: a little black dress, lace gloves, red boots, and a rose
@@ -245,6 +245,39 @@ Open **Settings → Companion & wardrobe** to:
     scrunchie
   - **Rock show**: a leather jacket, pink tulle, fishnets, and two braids with
     pink streaks
+  - **Love letter**: a heart-print dress, rose cardigan, and a tiny bow in her bun
+  - **Puddle jumper**: a sky-blue raincoat, sunny toggles, striped lining, and rain boots
+  - **Tea garden**: a rose gingham pinafore, scalloped apron, and daisies in her braid
+  - **Bluebell check**: blue gingham, a sailor collar, ballet slippers, and a flower in her braid
+  - **Lemon drop**: a sunny dotted dress with scalloped hems, sneakers, and a pink bow
+  - **Lavender moon**: a starry lilac top and deep-purple skirt with gold boots
+  - **Peach ruffle**: a daisy-print peach dress, ruffled collar, and rose hair clip
+  - **Mint twirl**: a mint sailor blouse, confetti skirt, and comfy trainers
+  - **Rosewater**: a rose-pink wrap dress with tiny hearts, a sash, and a matching rose
+  - **Daisy sunshine**: a mint blouse and golden daisy skirt with cheerful yellow boots
+  - **Cocoa bow**: a cocoa heart-print skirt, soft ruffled collar, and gold belt
+  - **Cloudberry**: fluffy cloud prints, a lavender bubble skirt, and pearl ponytail ties
+  - **Star sprinkle**: a rose-pink top, midnight star skirt, gold boots, and starry tights
+  - **Strawberry picnic**: a strawberry skirt, little cream apron, and a bow in her braid
+  - **Ribbon parade**: a blue tiered skirt, tiny bows, and a rosy ruffle collar
+  - **Poppy patch**: a red poppy skirt, soft green blouse, and rain boots
+  - **Pearl ball**: a lilac tiered party dress, pearl hair ties, and golden boots
+  - **Swan lake**: a swan-print petal skirt, sailor collar, and ballet slippers
+  - **Sugarplum tutu**: a purple double-tier tutu with tiny stars and satin shoes
+  - **Apricot bloom**: a warm apricot tulip dress with a scalloped hem
+  - **Berry cobbler**: a blueberry skirt with cherry prints and comfy trainers
+  - **Cupcake cotton**: a candy-pink diamond skirt, lilac sailor top, and twin braids
+  - **Garden party**: a patchwork green skirt, petal apron, and yellow boots
+  - **Static star**: a hot-pink top, midnight pleats, star tights, and gold boots
+  - **Electric heart**: a black heart skirt, neon sleeves, and silver safety-pin clips
+  - **Checkered chaos**: a pink checkerboard skirt, violet sailor top, and star tights
+  - **Midnight melody**: dark stripes, violet layers, braided pins, and gold boots
+  - **Neon vamp**: a bat-print red skirt, dark cuffs, pink studs, and a bat clip
+  - **Scene sweetheart**: a pink plaid skirt, teal belt, and an oversized hair bow
+  - **Punk picnic**: a safety-pin wrap skirt, green top, and studded pockets
+  - **Moon bunny**: a crescent-print skirt, bubble hem, and fluffy slippers
+  - **Glitter grunge**: a tiny skull skirt, green studs, patches, and star tights
+  - **Velvet rose**: a dark rose dress with lace trim and a matching flower clip
 - pick a theme, the color of her pill, panels, and buttons: Plum, Rose,
   Lavender, Mint, Sky, Butter, or Midnight
 - choose one of five sizes, from 80% to 175%

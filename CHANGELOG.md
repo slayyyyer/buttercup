@@ -4,6 +4,13 @@ Release notes for every version, newest first. Up to 4.0.0 she was called Buffy.
 The current feature list, install steps, adapter setup and configuration live in
 [README.md](README.md).
 
+## 6.4.0
+
+- **She has twenty more looks.** Ten sweet dresses add strawberries, ribbons,
+  poppies and party skirts; a separate alt-scene capsule adds checkerboard,
+  plaid, bat prints, safety pins and spooky-cute details. Her wardrobe now has
+  forty-four outfits.
+
 ## 6.3.0
 
 - **She has thirteen more outfits.** Love letter pairs a heart-print dress with a

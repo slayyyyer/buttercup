@@ -114,7 +114,7 @@ test('the wardrobe on the website is the one in the app', () => {
 });
 
 test('the website and the README count her outfits and her colors right', () => {
-  const words = ['none', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty', 'twenty-one', 'twenty-two', 'twenty-three', 'twenty-four'];
+  const words = ['none', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty', 'twenty-one', 'twenty-two', 'twenty-three', 'twenty-four', 'twenty-five', 'twenty-six', 'twenty-seven', 'twenty-eight', 'twenty-nine', 'thirty', 'thirty-one', 'thirty-two', 'thirty-three', 'thirty-four', 'thirty-five', 'thirty-six', 'thirty-seven', 'thirty-eight', 'thirty-nine', 'forty', 'forty-one', 'forty-two', 'forty-three', 'forty-four'];
   const right = { outfits: Object.keys(buttercup.wardrobe).length, colors: buttercup.themes.length, themes: buttercup.themes.length };
   for (const file of ['docs/index.html', 'README.md']) {
     const counts = [...text(file).matchAll(/(?<![\w-])(\w+(?:-\w+)?) (outfits|colors|themes)\b/g)].filter(([, word]) => words.includes(word.toLowerCase()));
