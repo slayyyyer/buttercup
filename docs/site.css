@@ -351,6 +351,26 @@ pre:focus-visible {
 [data-outfit="moon-bunny"] { --head: 11%; }
 [data-outfit="checkered-chaos"] { --head: 8%; }
 [data-outfit="garden-party"] { --head: 20%; }
+[data-outfit="bunny-biscuit"],
+[data-outfit="rose-macaroon"],
+[data-outfit="mint-teacake"],
+[data-outfit="peachy-pearls"],
+[data-outfit="swan-princess"],
+[data-outfit="pocketful-posies"],
+[data-outfit="seashell-sugar"],
+[data-outfit="poppy-parade"],
+[data-outfit="plum-petal"] { --head: 20%; }
+[data-outfit="petal-princess"],
+[data-outfit="cherry-sundae"],
+[data-outfit="strawberry-milk"],
+[data-outfit="candy-shoppe"] { --head: 14%; }
+[data-outfit="cloud-pudding"],
+[data-outfit="lilac-lullaby"],
+[data-outfit="cotton-candy-day"],
+[data-outfit="daisy-dreamer"] { --head: 11%; }
+[data-outfit="honey-bow"],
+[data-outfit="sugar-plum-ruffle"],
+[data-outfit="clementine-bow"] { --head: 8%; }
 
 /* No thin line of night where two sections meet between two pixels. */
 section + section {

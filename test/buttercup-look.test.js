@@ -112,7 +112,7 @@ test('a surprise is always another outfit, in any theme, and now and then a favo
   let favorites = 0;
   let seed = 7;
   const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  for (let i = 0; i < 400; i += 1) {
+  for (let i = 0; i < 1200; i += 1) {
     const look = catalog.randomLook('buttercup', character, random);
     outfits.add(look.outfit);
     themes.add(look.theme);
@@ -120,7 +120,7 @@ test('a surprise is always another outfit, in any theme, and now and then a favo
   }
   assert.deepEqual([...outfits].sort(), Object.keys(buttercup.wardrobe).filter((outfit) => outfit !== 'studio').sort());
   assert.deepEqual([...themes].sort(), [...buttercup.themes].sort());
-  assert.ok(favorites > 150 && favorites < 260, `her favorite came up ${favorites} times in 400`);
+  assert.ok(favorites > 450 && favorites < 750, `her favorite came up ${favorites} times in 1200`);
 });
 
 test('daily rotation goes through every look she can wear, and over the ones from her old wardrobe', () => {

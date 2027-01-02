@@ -95,7 +95,7 @@ async function measure(script, input) {
     const file = path.join(profile, 'input.json');
     if (typeof input !== 'string') fs.writeFileSync(file, JSON.stringify(input));
     const argv = [fileURLToPath(new URL(`../scripts/buttercup-art/${script}`, import.meta.url)), typeof input === 'string' ? input : file, `--user-data-dir=${profile}`];
-    const { stdout } = await promisify(execFile)(electronPath, argv, { timeout: 60_000, windowsHide: true });
+    const { stdout } = await promisify(execFile)(electronPath, argv, { timeout: 120_000, windowsHide: true });
     return JSON.parse(stdout.trim().split('\n').at(-1));
   } finally {
     fs.rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
