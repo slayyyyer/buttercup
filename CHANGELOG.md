@@ -4,6 +4,12 @@ Release notes for every version, newest first. Up to 4.0.0 she was called Buffy.
 The current feature list, install steps, adapter setup and configuration live in
 [README.md](README.md).
 
+## 6.6.0
+
+- **She has twenty more outfits.** Two sweet capsules add strawberry prints,
+  swan skirts, bows, aprons, bright candy colours, and cozy slippers. Buttercup
+  now has sixty-four looks to choose from.
+
 ## 6.5.0
 
 - **Buttercup now follows Codex.** Connect her from Settings or the CLI and she

@@ -6,7 +6,7 @@
 
 @font-face {
   font-family: "Buttercup";
-  src: url("art/buttercup.woff?v=6.5.0") format("woff");
+  src: url("art/buttercup.woff?v=6.6.0") format("woff");
   font-display: swap;
 }
 
@@ -561,13 +561,13 @@ h1 span {
 
 .hill-near {
   bottom: -40px;
-  background-image: url("art/hill-near.webp?v=6.5.0");
+  background-image: url("art/hill-near.webp?v=6.6.0");
 }
 
 .hill-far {
   bottom: 70px;
   height: 232px;
-  background-image: url("art/hill-far.webp?v=6.5.0");
+  background-image: url("art/hill-far.webp?v=6.6.0");
   background-position-x: calc(50% + 240px);
   background-size: 1600px 232px;
 }
@@ -674,9 +674,9 @@ h1 span {
   --low: 8px;
   height: 480px;
   background:
-    url("art/hill-near.webp?v=6.5.0") 58% 100% / 1200px 201px repeat-x,
-    url("art/hill-far.webp?v=6.5.0") 20% calc(100% - 96px) / 1200px 174px repeat-x,
-    url("art/cloud-big.webp?v=6.5.0") 88% 84px / 220px no-repeat,
+    url("art/hill-near.webp?v=6.6.0") 58% 100% / 1200px 201px repeat-x,
+    url("art/hill-far.webp?v=6.6.0") 20% calc(100% - 96px) / 1200px 174px repeat-x,
+    url("art/cloud-big.webp?v=6.6.0") 88% 84px / 220px no-repeat,
     linear-gradient(#a9d9f6, #e4f4fc 70%);
   grid-column: span 7;
 }
@@ -717,7 +717,7 @@ h1 span {
   --low: 6px;
   --at: 46%;
   background:
-    url("art/hill-near.webp?v=6.5.0") 12% 100% / 900px 151px repeat-x,
+    url("art/hill-near.webp?v=6.6.0") 12% 100% / 900px 151px repeat-x,
     linear-gradient(#bfe2f7, #eaf6fc 70%);
   grid-column: span 4;
 }
@@ -730,8 +730,8 @@ h1 span {
   --low: 6px;
   height: 420px;
   background:
-    url("art/hill-night.webp?v=6.5.0") 50% 100% / 1200px 201px repeat-x,
-    url("art/moon.webp?v=6.5.0") 16% 60px / 140px no-repeat,
+    url("art/hill-night.webp?v=6.6.0") 50% 100% / 1200px 201px repeat-x,
+    url("art/moon.webp?v=6.6.0") 16% 60px / 140px no-repeat,
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='260' fill='%23fff3cf' shape-rendering='crispEdges'%3E%3Cpath d='M30 40h4v4h-4zM120 90h4v4h-4zM210 30h4v4h-4zM300 110h4v4h-4zM380 50h4v4h-4zM70 160h4v4h-4zM250 180h4v4h-4zM340 220h4v4h-4zM160 230h4v4h-4z'/%3E%3C/svg%3E"),
     linear-gradient(#2f2547, #5a4a86);
   grid-column: 1 / -1;
@@ -775,7 +775,7 @@ h1 span {
 .frame {
   --wood: linear-gradient(#c98f55 0 0) 50%;
   border: var(--thick) solid;
-  border-image: url("art/frame.webp?v=6.5.0") 80 / var(--thick);
+  border-image: url("art/frame.webp?v=6.6.0") 80 / var(--thick);
   background:
     var(--behind) padding-box,
     var(--wood) / 100% calc(100% - var(--thick) * 0.8) no-repeat border-box,
@@ -889,7 +889,7 @@ figcaption strong {
   position: relative;
   max-width: 560px;
   margin: 0 auto;
-  background: url("art/palette.webp?v=6.5.0") center / 100% 100% no-repeat;
+  background: url("art/palette.webp?v=6.6.0") center / 100% 100% no-repeat;
   aspect-ratio: 600 / 540;
 }
 
@@ -1107,7 +1107,7 @@ dt {
   z-index: -1;
   grid-column: 1 / -1;
   margin: -40px calc(var(--side) * -1) 0;
-  background: url("art/hill-night.webp?v=6.5.0") repeat-x calc(50% - 60px) 0 / 1600px 268px;
+  background: url("art/hill-night.webp?v=6.6.0") repeat-x calc(50% - 60px) 0 / 1600px 268px;
 }
 
 .foot {
@@ -1171,7 +1171,7 @@ dt {
     bottom: 0;
     height: 388px;
     background-color: transparent;
-    background-image: url("art/hill-near.webp?v=6.5.0"), linear-gradient(var(--grass) 0 0);
+    background-image: url("art/hill-near.webp?v=6.6.0"), linear-gradient(var(--grass) 0 0);
     background-position: calc(50% - 190px) 0, 0 100%;
     background-size: 1600px 268px, 100% 124px;
   }
